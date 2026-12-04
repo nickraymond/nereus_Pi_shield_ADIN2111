@@ -44,7 +44,7 @@ new `docs/JLC_ORDER_2026-12-04.md`, README, TRACKER (S11), checklist, `docs/desi
   fabrication note is six short lines in the freed space (`scripts/step28_cover_fab_note_space.py`); ERC 11.
 - Later (Nick's comment on the picture): views 80 → 112 mm wide, outline note off, bottom view dimensions the
   mounting holes (58.00 × 23.00 mm, 4x Ø 2.7 mm drill from the board file; the old note said 2.75)
-  (`scripts/step29_cover_views_larger.py`); ERC 11.
+  (`scripts/step29_cover_views_larger.py`); then a 4x R3.0 mm corner callout on the top view. ERC 11.
 **Next:** EE confirms the swaps and the R15 / R16 alternate; rebaseline check.sh figures; merge after the order is placed.
 
 ---

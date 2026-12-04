@@ -7,7 +7,7 @@ Replaces the data of the cover's board picture (same place, scale and pixel size
 
 Facts from the board file: Edge.Cuts x 113.47..178.47 (65.00 mm), y 89.34..128.84 (39.50 mm); H1..H4 at
 x 116.97 / 174.97, y 92.84 / 115.84 (58.00 x 23.00 mm, 3.50 mm in from the left, right and top edges); drill 2.7 mm
-(MountingHole_2.7mm_M2.5).
+(MountingHole_2.7mm_M2.5); corner arcs R 3.00 (e.g. end 116.47 89.34 from the left edge 113.47).
 """
 import base64
 import io
@@ -22,6 +22,7 @@ SCH = os.path.join(HERE, "..", "Nereus_Pi_Shield_Adin2111.kicad_sch")
 KCLI = "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
 OUT = sys.argv[1]
 W_MM, H_MM = 65.00, 39.50
+RADIUS = 3.0                                                   # Edge.Cuts corner arcs
 HOLES_X, HOLES_Y, DRILL = (3.50, 61.50), (3.50, 26.50), 2.7   # from the board's left / top edge, mm
 IMG_AT = "(at 260.35 111.14)"
 SCALE = 0.916592
@@ -92,6 +93,14 @@ f_lbl = font(5.0)
 canvas.paste(top, (left_x, y0), top)
 dim_h(d, left_x, left_x + vw, y0, y0 - px(9), "%.2f mm" % W_MM)
 dim_v(canvas, d, y0, y0 + vh, left_x, left_x - px(7), "%.2f mm" % H_MM, left=True)
+# corner radius callout from the lower left corner (Edge.Cuts arc mid 114.349 / 127.961: R 3.00)
+cx, cy = left_x + int(round(0.879 * k)), y0 + int(round(38.621 * k))
+ex, ey = left_x + px(10), y0 + vh + px(7)
+d.line([(cx, cy), (ex, ey)], fill="black", width=LW)
+call = "4x R%.1f mm" % RADIUS
+f_c = font(4.2)
+d.line([(ex, ey), (ex + d.textlength(call, font=f_c) + px(1), ey)], fill="black", width=LW)
+d.text((ex + px(0.5), ey - px(5.4)), call, fill="black", font=f_c)
 name = "TOP VIEW"
 d.text((left_x + (vw - d.textlength(name, font=f_lbl)) / 2, y0 + vh + px(5)), name, fill="black", font=f_lbl)
 
