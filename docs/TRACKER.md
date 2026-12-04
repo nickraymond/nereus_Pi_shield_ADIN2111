@@ -783,6 +783,23 @@ file names`, `BOM: … (53 rows)`, exit 0. Open `docs/design-review/schematic.pd
 every title block) and `board.pdf` (9 pages). In KiCad (worktree until merged):
 `open ~/Documents/GitHub/nereus_Pi_shield_ADIN2111/.claude/worktrees/trusting-dubinsky-3449c4/Nereus_Pi_Shield_Adin2111/Nereus_Pi_Shield_Adin2111.kicad_pro`
 
+
+---
+
+### S11 — First build at JLC, order of 2026-12-04  `[~]`
+*Nick, 2026-12-04: EE drop on a dated branch, Fabrication Toolkit, walk through the JLC order, then the docs; merge to
+main once the order is placed. Branch `2026-12-04`. Board `067d1f9` stays frozen.*
+- [x] EE drop `pi_adin_shield_mbella_3.zip` on branch `2026-12-04` (e3044e4); R47 150 Ω and the LCSC field rename (50dae91); board fields synced (067d1f9)
+- [x] Production files from Fabrication Toolkit 5.3.1 (605e8e4); STEP model (3284607)
+- [x] JLC order walked through with Nick: inventory parts, two shortfall swaps, rotation corrections in the viewer
+- [x] Docs: `docs/JLC_ORDER_2026-12-04.md` (settings, stackup, inventory parts and cost, swaps, DNP, rotations, open items);
+      cover sheet with fresh top / bottom renders, the JLC061611-1080E stackup table and fabrication notes (step 26);
+      U1 `LCSC Part` → C56341494. ERC 11 before and after; netlist differs in U1's LCSC field only
+- [ ] EE confirms the swaps (R34 → C11549, 100 kΩ → C25741) and the R15 / R16 alternate for 20 boards (C873769)
+- [ ] Open with Nick: JLC dimension 75 × 71.5 vs 65 × 39.5 mm; finish OSP (ordered) vs ENIG (board file); KiCad stackup ≠ JLC061611-1080E
+- [ ] `tools/check.sh` recorded figures are S10's (ERC 39, 143 parts); the EE drop moved them (ERC 11, 160 parts, 121 nets, DRC 2 / 48 / 0 / parity 1, board thickness 1.56888): rebaseline
+- [ ] Merge `2026-12-04` to main once the order is placed (Nick)
+
 ---
 
 ## Nick-owned (not agent work — listed so the boundary is clear)
