@@ -945,8 +945,8 @@
           },
           {
             "group_by": false,
-            "label": "Planned LCSC",
-            "name": "PLANNED LCSC",
+            "label": "LCSC Part",
+            "name": "LCSC Part",
             "show": true
           },
           {
@@ -1065,8 +1065,8 @@
         },
         {
           "group_by": false,
-          "label": "Planned LCSC",
-          "name": "PLANNED LCSC",
+          "label": "LCSC Part",
+          "name": "LCSC Part",
           "show": true
         },
         {
@@ -2175,7 +2175,7 @@
         },
         {
           "group_by": false,
-          "label": "Planned LCSC",
+          "label": "LCSC Part",
           "name": "Planned LCSC",
           "show": false
         },

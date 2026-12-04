@@ -1886,7 +1886,7 @@
 					)
 				)
 			)
-			(property "PLANNED LCSC" "C1848341"
+			(property "LCSC Part" "C1848341"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3054,7 +3054,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C138033"
+		(property "LCSC Part" "C138033"
 			(at 152.4 119.38 0)
 			(hide yes)
 			(show_name no)
@@ -3453,7 +3453,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C47129"
+		(property "LCSC Part" "C47129"
 			(at 256.54 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -4089,7 +4089,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C7055151"
+		(property "LCSC Part" "C7055151"
 			(at 152.4 146.05 0)
 			(hide yes)
 			(show_name no)
@@ -4697,7 +4697,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C6111655"
+		(property "LCSC Part" "C6111655"
 			(at 193.04 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -5407,7 +5407,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C7055151"
+		(property "LCSC Part" "C7055151"
 			(at 292.1 187.96 0)
 			(hide yes)
 			(show_name no)
@@ -5628,7 +5628,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C3757753"
+		(property "LCSC Part" "C3757753"
 			(at 292.1 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -6137,7 +6137,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C77058"
+		(property "LCSC Part" "C77058"
 			(at 271.78 135.89 0)
 			(hide yes)
 			(show_name no)
@@ -6420,7 +6420,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C274897"
+		(property "LCSC Part" "C274897"
 			(at 160.02 163.83 0)
 			(hide yes)
 			(show_name no)
@@ -6565,7 +6565,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C1848341"
+		(property "LCSC Part" "C1848341"
 			(at 226.06 149.86 0)
 			(hide yes)
 			(show_name no)
@@ -7027,7 +7027,7 @@
 				)
 			)
 		)
-		(property "PLANNED LCSC" "C77058"
+		(property "LCSC Part" "C77058"
 			(at 127 113.03 0)
 			(hide yes)
 			(show_name no)
