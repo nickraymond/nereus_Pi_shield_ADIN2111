@@ -8021,7 +8021,7 @@
 	)
 	(text "PCB STACKUP  JLC061611-1080E  (6 layers, 1.6 mm, 1 oz outer / 1 oz inner)"
 		(exclude_from_sim no)
-		(at 305.00 218.20 0)
+		(at 305.00 216.20 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -8033,7 +8033,7 @@
 		(uuid "e6d5bdfa-ff37-4838-9626-9fe23ec48720")
 	)
 	(table
-		(column_count 3)
+		(column_count 4)
 		(border
 			(external yes)
 			(header yes)
@@ -8050,420 +8050,829 @@
 				(type solid)
 			)
 		)
-		(column_widths 24 40 36)
-		(row_heights 3.4 3.2 3.2 3.2 3.2 3.2 3.2 3.2)
-		(uuid "c4f18a98-e564-41b1-8871-e47c2f590961")
+		(column_widths 24 20 26 30)
+		(row_heights 2.9 2.55 2.55 2.55 2.55 2.55 2.55 2.55 2.55 2.55 2.55 2.55)
+		(uuid "fb46dbd1-32a5-4fae-8707-ccc173e90b1c")
 		(cells
-			(table_cell "Layer"
+			(table_cell "KiCad layer"
 				(exclude_from_sim no)
-				(at 305.00 219.00 0)
-				(size 24.00 3.40)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 305.00 217.00 0)
+				(size 24.00 2.90)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 						(bold yes)
 					)
 					(justify left top)
 				)
-				(uuid "b6e9701d-a947-489e-96fe-9f7cfbebcf10")
+				(uuid "6e0b8ece-b4c7-486b-a1b6-6b4890d5131e")
+			)
+			(table_cell "JLC layer"
+				(exclude_from_sim no)
+				(at 329.00 217.00 0)
+				(size 20.00 2.90)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+						(bold yes)
+					)
+					(justify left top)
+				)
+				(uuid "fea9d8d1-e1c6-459a-aa4c-b650930d89b6")
 			)
 			(table_cell "Material"
 				(exclude_from_sim no)
-				(at 329.00 219.00 0)
-				(size 40.00 3.40)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 349.00 217.00 0)
+				(size 26.00 2.90)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 						(bold yes)
 					)
 					(justify left top)
 				)
-				(uuid "9c0a9a6e-b541-4d82-86df-ffd089bd8ba4")
+				(uuid "d53de81a-4536-4b3b-8b74-8479bde14305")
 			)
 			(table_cell "Thickness, mm"
 				(exclude_from_sim no)
-				(at 369.00 219.00 0)
-				(size 36.00 3.40)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 375.00 217.00 0)
+				(size 30.00 2.90)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 						(bold yes)
 					)
 					(justify left top)
 				)
-				(uuid "bca183c2-c82c-4367-853a-2e1713b6751a")
+				(uuid "c4609320-638e-438a-9c99-2f1e2750f561")
+			)
+			(table_cell "F.Cu"
+				(exclude_from_sim no)
+				(at 305.00 219.90 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "31c41351-56da-4982-8c24-081ff6862ea3")
 			)
 			(table_cell "L1 top"
 				(exclude_from_sim no)
-				(at 305.00 222.40 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 329.00 219.90 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "a1e8ea4e-b574-4b08-a95b-062bcc3e90b1")
+				(uuid "0d39d468-0fb1-4109-8b66-ee3d34bfc2fe")
 			)
 			(table_cell "Copper 1 oz"
 				(exclude_from_sim no)
-				(at 329.00 222.40 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 349.00 219.90 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "2a508da4-def5-4861-b7d6-98baf090a22d")
+				(uuid "27d8ef8c-c8f6-4825-90a5-0eebb48b42d9")
 			)
 			(table_cell "0.035"
 				(exclude_from_sim no)
-				(at 369.00 222.40 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 375.00 219.90 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "99181a50-2268-4ce9-ac21-974d151d5556")
+				(uuid "1f1b4a71-a852-44e5-abdd-3d45564f0785")
+			)
+			(table_cell "dielectric 1"
+				(exclude_from_sim no)
+				(at 305.00 222.45 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "106d82b8-c50a-43a3-aebf-46aff0d7e4fc")
 			)
 			(table_cell "Prepreg"
 				(exclude_from_sim no)
-				(at 305.00 225.60 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 329.00 222.45 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "7155f972-0278-407d-b538-0c1309a09719")
+				(uuid "df7a4003-2c07-4f42-9da0-31b866adb596")
 			)
 			(table_cell "1080 + 1080"
 				(exclude_from_sim no)
-				(at 329.00 225.60 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 349.00 222.45 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "6babc986-a241-4350-8ce9-be61c7a88c87")
+				(uuid "47da943b-3df4-45bd-b073-1de882c82d0b")
 			)
 			(table_cell "0.084 + 0.069"
 				(exclude_from_sim no)
-				(at 369.00 225.60 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 375.00 222.45 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "9aac2c13-a2e2-474e-a747-15d5ef63d3c8")
+				(uuid "7b2ef311-82a3-4022-aa03-e5acf25dacff")
 			)
-			(table_cell "L2 / core / L3"
+			(table_cell "In1.Cu"
 				(exclude_from_sim no)
-				(at 305.00 228.80 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 305.00 225.00 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "de9a2643-081e-46a2-827f-277f02a5b911")
+				(uuid "bb241e4c-22e6-4fda-9c21-2a3343279321")
 			)
-			(table_cell "Cu 1 oz / FR-4 / Cu 1 oz"
+			(table_cell "L2"
 				(exclude_from_sim no)
-				(at 329.00 228.80 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 329.00 225.00 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "15b95ba3-0bb0-4d42-a483-c066fba4c7e1")
-			)
-			(table_cell "0.030 / 0.45 / 0.030"
-				(exclude_from_sim no)
-				(at 369.00 228.80 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "cc8d6da0-f0d6-4917-b67f-710422d47116")
-			)
-			(table_cell "Prepreg"
-				(exclude_from_sim no)
-				(at 305.00 232.00 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "210f3d7c-64ff-4758-a365-4cbc86d776cd")
-			)
-			(table_cell "1080 + 1080"
-				(exclude_from_sim no)
-				(at 329.00 232.00 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "412a9dd4-0043-4f78-b5f4-138000c71dfc")
-			)
-			(table_cell "0.069 + 0.069"
-				(exclude_from_sim no)
-				(at 369.00 232.00 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "8f2b19cb-a480-4546-a991-747b2625d6fc")
-			)
-			(table_cell "L4 / core / L5"
-				(exclude_from_sim no)
-				(at 305.00 235.20 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "64959653-0fda-46d9-9bd6-44a7e423b3cb")
-			)
-			(table_cell "Cu 1 oz / FR-4 / Cu 1 oz"
-				(exclude_from_sim no)
-				(at 329.00 235.20 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "b3755d67-712f-4fac-9f58-8c7a1eee8052")
-			)
-			(table_cell "0.030 / 0.45 / 0.030"
-				(exclude_from_sim no)
-				(at 369.00 235.20 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "bba97376-4de7-4c12-8ced-bd65259f12ba")
-			)
-			(table_cell "Prepreg"
-				(exclude_from_sim no)
-				(at 305.00 238.40 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "191c3a79-3e8d-4c5a-be65-3b04089cfe0b")
-			)
-			(table_cell "1080 + 1080"
-				(exclude_from_sim no)
-				(at 329.00 238.40 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "729998f9-e93b-462e-bbcb-82bc066ce3e7")
-			)
-			(table_cell "0.069 + 0.084"
-				(exclude_from_sim no)
-				(at 369.00 238.40 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "fbe5b3cc-050c-4be2-8d5f-3170d9d152e7")
-			)
-			(table_cell "L6 bottom"
-				(exclude_from_sim no)
-				(at 305.00 241.60 0)
-				(size 24.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
-				(span 1 1)
-				(fill
-					(type none)
-				)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left top)
-				)
-				(uuid "c6b18fdc-25d5-4b7b-992a-a57fcdd75691")
+				(uuid "2c9e0b70-4cf8-4729-a89f-a31b3f90274b")
 			)
 			(table_cell "Copper 1 oz"
 				(exclude_from_sim no)
-				(at 329.00 241.60 0)
-				(size 40.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 349.00 225.00 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "8eb7a877-2bc0-487e-b835-29954bcefd24")
+				(uuid "1c518fff-1a39-40c9-b838-3292233eed27")
+			)
+			(table_cell "0.030"
+				(exclude_from_sim no)
+				(at 375.00 225.00 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "f4b2c51b-7474-43bc-8edd-741010db682b")
+			)
+			(table_cell "dielectric 2"
+				(exclude_from_sim no)
+				(at 305.00 227.55 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "1db02afa-2a4f-4484-a42c-c324e3b927b7")
+			)
+			(table_cell "Core"
+				(exclude_from_sim no)
+				(at 329.00 227.55 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "4c50c868-3179-4cc6-b6c2-362c3a5636c1")
+			)
+			(table_cell "FR-4"
+				(exclude_from_sim no)
+				(at 349.00 227.55 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "b059a862-026c-4061-b3fd-a8cd9925cf80")
+			)
+			(table_cell "0.45"
+				(exclude_from_sim no)
+				(at 375.00 227.55 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "5f61c3e0-6c43-4c39-b568-3dc7d1680126")
+			)
+			(table_cell "In2.Cu"
+				(exclude_from_sim no)
+				(at 305.00 230.10 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "b7944466-456b-44eb-90af-6ea14bc11a30")
+			)
+			(table_cell "L3"
+				(exclude_from_sim no)
+				(at 329.00 230.10 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "1fe73275-4288-4f73-88de-6c85b88d82e0")
+			)
+			(table_cell "Copper 1 oz"
+				(exclude_from_sim no)
+				(at 349.00 230.10 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "48e72cb5-6595-4674-bf5b-55433a308ce7")
+			)
+			(table_cell "0.030"
+				(exclude_from_sim no)
+				(at 375.00 230.10 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "3c30aa7a-18bc-4a67-a780-504fb8932dd8")
+			)
+			(table_cell "dielectric 3"
+				(exclude_from_sim no)
+				(at 305.00 232.65 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "dd6094c7-3def-411b-97c4-6a743f7c1c1a")
+			)
+			(table_cell "Prepreg"
+				(exclude_from_sim no)
+				(at 329.00 232.65 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "1b6f0d8d-e79c-4f57-b1fe-d95448d2d1ca")
+			)
+			(table_cell "1080 + 1080"
+				(exclude_from_sim no)
+				(at 349.00 232.65 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "513f7f45-d5f5-4aa3-abae-b87af369b293")
+			)
+			(table_cell "0.069 + 0.069"
+				(exclude_from_sim no)
+				(at 375.00 232.65 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "f210eeb4-4ca3-4fbb-917d-4b75079db6fa")
+			)
+			(table_cell "In3.Cu"
+				(exclude_from_sim no)
+				(at 305.00 235.20 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "c42c8def-0d45-47c9-8c5f-227a5405eed2")
+			)
+			(table_cell "L4"
+				(exclude_from_sim no)
+				(at 329.00 235.20 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "8ac0e616-9b3d-4900-bda0-682e0eb9617b")
+			)
+			(table_cell "Copper 1 oz"
+				(exclude_from_sim no)
+				(at 349.00 235.20 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "d312e2bc-90a0-429f-9b30-a4a7306a3c39")
+			)
+			(table_cell "0.030"
+				(exclude_from_sim no)
+				(at 375.00 235.20 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "614b0b4c-2ce9-414f-84bd-5b07c87a14b8")
+			)
+			(table_cell "dielectric 4"
+				(exclude_from_sim no)
+				(at 305.00 237.75 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "a3e943c1-8a2c-4f36-a8c3-0134c7f6ed4b")
+			)
+			(table_cell "Core"
+				(exclude_from_sim no)
+				(at 329.00 237.75 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "9c140e0c-9be6-49da-a468-0a32e1efaa4a")
+			)
+			(table_cell "FR-4"
+				(exclude_from_sim no)
+				(at 349.00 237.75 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "4056ab8c-7328-409f-89a4-c7fd23d253c8")
+			)
+			(table_cell "0.45"
+				(exclude_from_sim no)
+				(at 375.00 237.75 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "12724401-253e-4bae-8da3-db96c1aaf3c5")
+			)
+			(table_cell "In4.Cu"
+				(exclude_from_sim no)
+				(at 305.00 240.30 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "b0aeca86-d0c8-4568-bd3b-385dee4749e1")
+			)
+			(table_cell "L5"
+				(exclude_from_sim no)
+				(at 329.00 240.30 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "11c6342c-2e4b-4c1d-97a3-bd5b02e575e1")
+			)
+			(table_cell "Copper 1 oz"
+				(exclude_from_sim no)
+				(at 349.00 240.30 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "539c5363-981c-40b2-ace1-569c3201baac")
+			)
+			(table_cell "0.030"
+				(exclude_from_sim no)
+				(at 375.00 240.30 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "cf87989a-653e-4e08-8a82-016cc98d663b")
+			)
+			(table_cell "dielectric 5"
+				(exclude_from_sim no)
+				(at 305.00 242.85 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "a36aaecb-cf7e-4c4f-a69a-4990564a9222")
+			)
+			(table_cell "Prepreg"
+				(exclude_from_sim no)
+				(at 329.00 242.85 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "3158166d-b19c-4978-aefa-0fa40b3e93a7")
+			)
+			(table_cell "1080 + 1080"
+				(exclude_from_sim no)
+				(at 349.00 242.85 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "5eea6928-53f7-4363-a43f-bcb40b3b2b3a")
+			)
+			(table_cell "0.069 + 0.084"
+				(exclude_from_sim no)
+				(at 375.00 242.85 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "1c40adf0-3ac1-4f98-acca-06cfcebc6e07")
+			)
+			(table_cell "B.Cu"
+				(exclude_from_sim no)
+				(at 305.00 245.40 0)
+				(size 24.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "bc82fb6e-8932-499b-acce-7fe67dd62c2f")
+			)
+			(table_cell "L6 bottom"
+				(exclude_from_sim no)
+				(at 329.00 245.40 0)
+				(size 20.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "79ef6056-0b71-4608-87f7-7482b0504805")
+			)
+			(table_cell "Copper 1 oz"
+				(exclude_from_sim no)
+				(at 349.00 245.40 0)
+				(size 26.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
+				(span 1 1)
+				(fill
+					(type none)
+				)
+				(effects
+					(font
+						(size 1.10 1.10)
+					)
+					(justify left top)
+				)
+				(uuid "67db5f41-9f7e-4db1-80ec-3ffa6807d5c4")
 			)
 			(table_cell "0.035"
 				(exclude_from_sim no)
-				(at 369.00 241.60 0)
-				(size 36.00 3.20)
-				(margins 0.6 0.6 0.6 0.6)
+				(at 375.00 245.40 0)
+				(size 30.00 2.55)
+				(margins 0.5 0.5 0.5 0.5)
 				(span 1 1)
 				(fill
 					(type none)
 				)
 				(effects
 					(font
-						(size 1.27 1.27)
+						(size 1.10 1.10)
 					)
 					(justify left top)
 				)
-				(uuid "efbc4805-cb07-4233-9842-dbef01df9d8b")
+				(uuid "0cec3fb3-5247-49e7-99fa-26eaa8b81830")
 			)
 		)
 	)

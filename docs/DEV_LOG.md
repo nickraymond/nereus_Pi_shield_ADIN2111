@@ -38,6 +38,8 @@ new `docs/JLC_ORDER_2026-12-04.md`, README, TRACKER (S11), checklist, `docs/desi
 - JLC's order shows 75 × 71.5 mm for a 65 × 39.5 mm board; finish OSP vs ENIG in the board file; the board's KiCad
   stackup is not JLC061611-1080E. Listed as open items.
 - The board file has an uncommitted change from Nick's KiCad (`solder_mask_min_width` line removed); left alone, not committed.
+- Later (Nick's ask): the cover's stackup table has one row per KiCad layer with its name (F.Cu, dielectric 1 … B.Cu)
+  beside JLC's layer (`scripts/step27_stackup_kicad_layers.py`); ERC 11.
 **Next:** EE confirms the swaps and the R15 / R16 alternate; rebaseline check.sh figures; merge after the order is placed.
 
 ---
