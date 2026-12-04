@@ -208,17 +208,6 @@
 		)
 		(uuid "987b7b03-4c33-478f-862d-2f49e0b326a6")
 	)
-	(text "65.00 x 39.50 x 1.6 mm"
-		(exclude_from_sim no)
-		(at 68.58 225.8822 0)
-		(effects
-			(font
-				(size 3.048 3.048)
-			)
-			(justify left bottom)
-		)
-		(uuid "b4f83ee2-d90e-4347-b948-dce6adef1c21")
-	)
 	(text "1  Cover\n2  Top-Level\n3  ADIN2111 (Single-Pair Ethernet)\n4  Load Switch (payload port)\n5  PoDL (Power over Data Line)\n6  Bus Power Monitor\n7  Power (buck converters)\n8  Motor driver + ADC"
 		(exclude_from_sim no)
 		(at 25.4 102.87 0)
@@ -251,19 +240,6 @@
 			(justify left bottom)
 		)
 		(uuid "edc0225b-6f0a-4029-8f23-42e91d9c2754")
-	)
-	(text "DIMENSIONS:"
-		(exclude_from_sim no)
-		(at 25.4 225.8822 0)
-		(effects
-			(font
-				(size 3.048 3.048)
-				(thickness 0.6096)
-				(bold yes)
-			)
-			(justify left bottom)
-		)
-		(uuid "f21416d8-7faf-4df5-9036-960b9ed4d24b")
 	)
 	(text "EXAMPLE LOADS"
 		(exclude_from_sim no)
@@ -8876,9 +8852,9 @@
 			)
 		)
 	)
-	(text "FABRICATION (JLC order 2026-12-04):"
+	(text "FABRICATION (JLC order 2026-12-04)"
 		(exclude_from_sim no)
-		(at 25.40 231.50 0)
+		(at 25.40 222.50 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -8889,9 +8865,9 @@
 		)
 		(uuid "98b285a9-92ca-4d5c-bd7b-4476c836176f")
 	)
-	(text "FR-4 TG155, 6 layers, 1.6 mm, stackup JLC061611-1080E, 1 oz outer / 1 oz inner. Vias epoxy filled and capped;\nsmallest via 0.2 mm hole (0.3 / 0.35 mm pad). Green mask, white silkscreen, surface finish as ordered (OSP).\nAssembly: JLC Standard PCBA, both sides. Order details: docs/JLC_ORDER_2026-12-04.md"
+	(text "FR-4 TG155, 6 layers, 1.6 mm thick\nStackup JLC061611-1080E, 1 oz outer / 1 oz inner (table at right)\nVias epoxy filled and capped; smallest via 0.2 mm hole, 0.3 / 0.35 mm pad\nGreen mask, white silkscreen, surface finish OSP (as ordered)\nAssembly: JLC Standard PCBA, both sides\nOrder details: docs/JLC_ORDER_2026-12-04.md"
 		(exclude_from_sim no)
-		(at 25.40 240.60 0)
+		(at 25.40 238.80 0)
 		(effects
 			(font
 				(size 1.524 1.524)
