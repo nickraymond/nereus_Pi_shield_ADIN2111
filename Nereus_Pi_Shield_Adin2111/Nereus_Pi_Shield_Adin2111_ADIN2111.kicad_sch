@@ -3248,7 +3248,7 @@
 		)
 		(uuid "888b4238-a826-4e39-ad8f-23990ca09fe8")
 	)
-	(text "ADIN status LEDs (D25): D8 red = ADIN powered (ADIN_VDDIO on).\nD9 / D10 yellow-green = port 1 / port 2 link/activity, ADIN pins 21 / 48, active low.\nOff until the Pi enables each port's LED_1 over SPI; port 2 is also asleep until woken.\nR3 / R5 keep the TX2P4_EN straps high (1.0 V p-p). Cut JP2 to disable all three LEDs."
+	(text "ADIN status LEDs (D25): \n\nD8 red = ADIN powered (ADIN_VDDIO on).\nD9 / D10 yellow-green = port 1 / port 2 link/activity, ADIN pins 21 / 48, active low.\nOff until the Pi enables each port's LED_1 over SPI; port 2 is also asleep until woken.\nR3 / R5 keep the TX2P4_EN straps high (1.0 V p-p). Cut JP2 to disable all three LEDs.\nCut JP2 to disable LEDs"
 		(exclude_from_sim no)
 		(at 285.75 228.6 0)
 		(effects
@@ -3492,12 +3492,6 @@
 		(uuid "af98721f-78cb-4457-aed2-47b9d0eea8cb")
 	)
 	(junction
-		(at 77.47 74.93)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "c0b7e5d6-7c2a-4e16-b89e-62f6c0e9ae38")
-	)
-	(junction
 		(at 181.61 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -3514,12 +3508,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d7bbc690-c5e3-49af-ab0d-afe06c56c720")
-	)
-	(junction
-		(at 168.91 105.5878)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "f57deca9-f2cd-4a4c-a02e-96a8982382fc")
 	)
 	(junction
 		(at 306.07 180.34)
@@ -3760,6 +3748,26 @@
 			(type default)
 		)
 		(uuid "2480ac05-1305-4494-b779-0713fb9b28b6")
+	)
+	(wire
+		(pts
+			(xy 69.85 92.71) (xy 69.85 92.8878)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "25a376bd-4655-46b7-ad53-96cd644518ad")
+	)
+	(wire
+		(pts
+			(xy 41.91 95.4278) (xy 77.47 95.4278)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "29848d19-1f39-4ad0-9ee5-2e64d090d21b")
 	)
 	(wire
 		(pts
@@ -4093,7 +4101,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 74.0172) (xy 77.47 75.1078)
+			(xy 77.47 74.93) (xy 77.47 75.1078)
 		)
 		(stroke
 			(width 0)
@@ -4223,7 +4231,7 @@
 	)
 	(wire
 		(pts
-			(xy 77.47 92.8878) (xy 68.58 92.8878)
+			(xy 69.85 92.71) (xy 52.07 92.71)
 		)
 		(stroke
 			(width 0)
@@ -4240,16 +4248,6 @@
 			(type default)
 		)
 		(uuid "9c2e297b-5686-4c4b-baa1-cfc8cf4f1760")
-	)
-	(wire
-		(pts
-			(xy 168.91 105.5878) (xy 168.91 105.6078)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9d26956e-d45b-4042-860e-b6aec84d5b45")
 	)
 	(wire
 		(pts
@@ -4493,6 +4491,16 @@
 	)
 	(wire
 		(pts
+			(xy 41.91 95.25) (xy 41.91 95.4278)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0cd0dcb-751f-41e3-b090-f1b7daacdcd1")
+	)
+	(wire
+		(pts
 			(xy 144.78 199.39) (xy 134.62 199.39)
 		)
 		(stroke
@@ -4573,7 +4581,7 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 95.4278) (xy 77.47 95.4278)
+			(xy 34.29 95.25) (xy 41.91 95.25)
 		)
 		(stroke
 			(width 0)
@@ -4670,6 +4678,16 @@
 			(type default)
 		)
 		(uuid "e7714a37-c778-4795-880e-6c25520fb538")
+	)
+	(wire
+		(pts
+			(xy 69.85 92.8878) (xy 77.47 92.8878)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e8481151-d0d4-4055-bcba-cdb938fc7ff4")
 	)
 	(wire
 		(pts
@@ -5372,7 +5390,7 @@
 	)
 	(hierarchical_label "BM2_DATA_N"
 		(shape passive)
-		(at 68.58 92.8878 180)
+		(at 52.07 92.71 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -5405,7 +5423,7 @@
 	)
 	(hierarchical_label "BM2_DATA_P"
 		(shape passive)
-		(at 68.58 95.4278 180)
+		(at 34.29 95.25 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -8037,7 +8055,7 @@
 				)
 			)
 		)
-		(property "Footprint" "nereus:SolderJumper-2_R1210_Bridged_NetTie"
+		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm"
 			(at 295.91 180.34 0)
 			(hide yes)
 			(show_name no)
@@ -19898,7 +19916,7 @@
 				)
 			)
 		)
-		(property "Value" "RC0402FR-071KL"
+		(property "Value" "RC0402JR-07150RL"
 			(at 195.072 76.962 0)
 			(hide yes)
 			(show_name no)
@@ -19932,7 +19950,7 @@
 				)
 			)
 		)
-		(property "Description" "1k 0402, series resistor ADIN P1_LED_0 to Pi GPIO16 (ADIN_TIMER)"
+		(property "Description" "150Ω 0402, series resistor ADIN P1_LED_0 to Pi GPIO16 (ADIN_TIMER)"
 			(at 203.2 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -19955,7 +19973,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "PART NUMBER" "RC0402FR-071KL"
+		(property "PART NUMBER" "RC0402JR-07150RL"
 			(at 195.072 76.962 0)
 			(hide yes)
 			(show_name no)
@@ -19967,7 +19985,7 @@
 				(justify left bottom)
 			)
 		)
-		(property "ALTIUM_VALUE" "1k"
+		(property "ALTIUM_VALUE" "150 Ohm"
 			(at 200.66 78.486 90)
 			(show_name no)
 			(do_not_autoplace no)
