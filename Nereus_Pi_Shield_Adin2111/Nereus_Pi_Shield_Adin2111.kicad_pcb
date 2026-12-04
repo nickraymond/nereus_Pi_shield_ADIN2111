@@ -532,6 +532,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C86817"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6267c166-b23d-4abe-9f78-79cda18bcc6f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*CAPC1608X100X20ML10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/42fef02a-ed04-4ac5-afd5-7a77411b90a6")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -900,6 +913,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "ecbc661d-829a-4043-9057-1c536a2ee2e3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C5210749"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "23b14917-2c46-4b9f-a488-7bc21d8b95bc")
 			(effects
 				(font
 					(size 1 1)
@@ -2400,6 +2426,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C166520"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "0e7661ea-95ba-4666-be48-83659b89e61b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-CRCW0402-e3-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/8a2dd92c-dc5e-4d82-a1d0-d2228fc87d1f")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -3298,6 +3337,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C268016"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7e531f8e-81a6-4de7-8d22-d29bb287d366")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-0603-L_1_6_0_2-W_0_8_0-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/d92b1457-44c5-48b9-8e9c-57099fddc73e")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -4160,6 +4212,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" ""
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "10866a6a-846c-4c7b-89b5-360f971cca5f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4438bd76-a20f-415b-b0f8-735de9c274a1")
 		(sheetname "/Top-Level Schematic/")
 		(sheetfile "Nereus_Pi_Shield_Adin2111_TopLevel.kicad_sch")
@@ -4391,6 +4456,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "82ae385b-ca7c-4c16-af46-85d84c5bcae7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C2289"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3308084f-f176-479f-a3e4-30b99414f9f1")
 			(effects
 				(font
 					(size 1 1)
@@ -5056,6 +5134,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C138687"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "7c104cc0-0b00-4c87-af1c-4f5cafa7afde")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-CL32-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/aa09c03f-eeb6-4b53-8410-080a34b30321")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -5497,6 +5588,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C114763"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4516878f-f901-40aa-a6b6-9ebdcc319874")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/5666d8e0-a700-48ea-bfeb-c867e3f4f4f0")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -5804,6 +5908,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "506ebd5f-3331-4049-9b81-89373e187f60")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C160404"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8821a12b-bbc7-4481-82a1-d40b7acb3ec4")
 			(effects
 				(font
 					(size 1 1)
@@ -6334,6 +6451,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "7fe6638d-1d4c-4616-90a5-a01b19114efc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C3226961"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "50a3c0d4-e3d2-4b05-9837-0e95f538bc67")
 			(effects
 				(font
 					(size 1 1)
@@ -8694,6 +8824,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6b35c126-7c03-42fc-bed2-2564902c0603")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T05*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/ce1df36b-ce6c-4399-8948-d53bfba6fb19")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -9041,6 +9184,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C2286"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d1379747-b1d9-463b-9790-121c1d38af2d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "LED* LED_SMD:* LED_THT:*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/95d42bdb-e58b-49e7-a942-3d392670bd87")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -9346,6 +9502,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C2289"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6a9bfc7f-10e9-4bcf-9986-9cdc81c1ea4f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "LED* LED_SMD:* LED_THT:*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/4363fcaf-fecb-4575-bf87-1d9d0e141f29")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -9633,6 +9802,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "5824ec76-9f49-4a21-922e-1a4c280b7a09")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C17230195"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "29ae07eb-4b10-4e01-9127-a546e83d445c")
 			(effects
 				(font
 					(size 1 1)
@@ -10061,6 +10243,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C514175"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6e694539-8faa-4ab2-ad9f-544f934f284e")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -10647,6 +10842,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C335105"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e4365882-8f8d-4289-9cd5-b3b3a97763fc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-0603-L_1_6_0_2-W_0_8_0-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/99e40c6d-8afd-4c01-b24e-968a2fcc9ca5")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -10865,6 +11073,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "8c04bfab-8d1b-45e6-9210-75a81d55b1bf")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C6496096"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "bd93160f-cc50-45f8-861d-aecd86db67fe")
 			(effects
 				(font
 					(size 1 1)
@@ -11630,6 +11851,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C60489"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "419be81f-1ded-4871-a9a2-62d2c9954e47")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-RC0402-0_4-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/b7ce41f6-a4f9-49dc-8826-217431bc3cd0")
 		(sheetname "/Top-Level Schematic/")
@@ -12010,6 +12244,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C189895"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "f04e5ed9-1b83-478b-ac5f-387c1e2b833b")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -13024,6 +13271,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C92059"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "8f4c91bb-bb3a-4334-9af3-7ebd29e656bd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-FTD-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/5bc2be71-9f28-4531-a810-6151819794ec")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -13501,6 +13761,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1cf40cb1-ed65-496e-a509-cc47b4ccbee3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C6496096"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "50df5381-2ba7-4cd6-add4-5d30c3e0a14a")
 			(effects
 				(font
 					(size 1 1)
@@ -14387,6 +14660,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C60489"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "e249dc80-5005-4393-bd25-fc1102fef757")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-RC0402-0_4-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/f60879b8-1dc7-467d-8ea3-421f001806b3")
 		(sheetname "/Top-Level Schematic/")
@@ -14787,6 +15073,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "5578c1e4-9ee5-431e-ba04-96a42d384b3b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C4354923"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "d971a37f-f5eb-4241-add8-9eb298d9b307")
 			(effects
 				(font
 					(size 1 1)
@@ -15658,6 +15957,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C77058"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "3e7cdd69-0a18-4ef1-b853-a623f97cd297")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-GRM188-0_1-e0_2_0_5-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/e8408030-5c8e-43e6-8852-66f93675102c")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -16374,6 +16686,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C86817"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "dd6c4561-b50c-4813-9a75-4a446155344f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*CAPC1608X100X20ML10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/5c1d2db0-3295-4ca9-8bf0-ccc56d686ff4")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -16625,6 +16950,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "1133ec4e-f863-41be-966a-36667849a8db")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C4354923"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "2438a368-ba6d-4463-af15-aa66fddab207")
 			(effects
 				(font
 					(size 1 1)
@@ -17307,6 +17645,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "e59c8ffd-74f3-424f-845f-978c6b84b455")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C5210749"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "540b6fe5-a5db-48c1-b8a9-8573aa693bc3")
 			(effects
 				(font
 					(size 1 1)
@@ -18524,6 +18875,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C7055151"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "04af0e84-08d1-4f7d-9017-30723fa4e1ba")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-RMCF0402-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/aa2e5fd2-5ce2-4fa3-8009-f5e411b52828")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -19270,6 +19634,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C313962"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "b79d9e2e-3d88-4b01-bc6a-7cfacd67edba")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*CRCW08057R50FKEAHP-Footprint-1*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/1168e7ea-b343-4b42-83ef-710a3a41bfe4")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -19801,6 +20178,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C268016"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "4219d097-d9a2-4611-a00e-f2ebee064eca")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-0603-L_1_6_0_2-W_0_8_0-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/e2a79d18-f66f-41e3-9ec4-8987dedd3259")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -20181,6 +20571,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C189895"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "a7a835f7-61d1-4f23-9b2f-b8ee70baa71b")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -20837,6 +21240,19 @@
 			(layer "F.Fab")
 			(hide yes)
 			(uuid "b0b072ca-c588-4dbc-8e60-b93a800f08e5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C7083040"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "46b868d5-704f-4a02-8674-0a78ca57ccbe")
 			(effects
 				(font
 					(size 1 1)
@@ -21647,6 +22063,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C59461"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "00bab7ea-c308-4574-a535-77f62eb6816d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*CAPC1608X100X20ML10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/65ac7f51-e73a-49d2-a948-5330cf4a97d7")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -21982,6 +22411,19 @@
 			(effects
 				(font
 					(size 1.27 1.27)
+					(thickness 0.15)
+				)
+			)
+		)
+		(property "LCSC Part" "C189895"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "45a122d7-2125-44de-be6f-443e709ae8e8")
+			(effects
+				(font
+					(size 1 1)
 					(thickness 0.15)
 				)
 			)
@@ -22996,6 +23438,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C92059"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "514bf39f-7ee2-4568-8750-16d73298d6e4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-FTD-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/db734681-0291-45aa-8814-515d86d3e821")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -23931,6 +24386,19 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C17230195"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "F.Fab")
+			(hide yes)
+			(uuid "6f313434-7ee4-4de2-bf2b-dcc37a56d031")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+			)
+		)
 		(property ki_fp_filters "*FP-PA5432_472NLT-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/7362980f-3dcb-412c-95be-4f9728325305")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -24807,6 +25275,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C163478"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "3e48af84-ab48-45d6-aae0-7fb7cd151248")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-RMCF0402-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/a55dbf6a-bae4-4de2-ba72-247c36637abc")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -25615,6 +26097,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "43450d85-9726-45cc-b27f-a21a4b2c421e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0d1a3ea2-bc58-4d27-be38-0c8bb310dd46")
 			(effects
 				(font
 					(size 1 1)
@@ -26471,6 +26967,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C469527"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ce2cc952-735a-4d5c-917c-2bded60e3b5d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-GRM188-0_1-e0_2_0_5-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/2bdbb1f9-8763-4442-92ba-7ef4d1d425e1")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -26905,6 +27415,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "035113a9-9e9a-4799-a6ea-bab271ff5582")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C2977589"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "39837bdf-b070-4720-9d57-abac18c5671d")
 			(effects
 				(font
 					(size 1 1)
@@ -28171,6 +28695,20 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C386109"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "97695b13-9542-42c7-be0f-1f2b0eb6bad4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/96dcc5f0-44e9-425c-96bf-e18c168bd0da")
 		(sheetname "/Top-Level Schematic/Motor + ADC/")
 		(sheetfile "Nereus_Pi_Shield_Adin2111_MotorADC.kicad_sch")
@@ -28383,6 +28921,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C137968"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2ff29f6c-c51d-4346-8a15-b1cd2fb6192f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/7f740aa1-4616-4307-847b-fb785351ced7")
@@ -29654,6 +30206,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C6111655"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7bf10efe-0e2c-46e0-bd60-e4031933515e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-RMCF0402-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/88b52f49-f75c-49c9-bb64-69fc0a9e38b4")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -30533,6 +31099,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C342785"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ac2c5d4f-7e9c-41aa-b3a6-34f52005b52c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL32-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/b2dc19bb-a67e-44f9-88f2-777882cea805")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -31249,6 +31829,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1b5838f1-8d73-4ede-8ca1-0f59747388b8")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/cc7b8cb5-fc21-4159-8caf-6ed6c58e1118")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -31693,6 +32287,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "4a3128e7-911b-4dd2-9081-0d62d1068714")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C114759"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "aafd44e5-97b6-418c-9e88-8805579801ad")
 			(effects
 				(font
 					(size 1 1)
@@ -32502,6 +33110,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C86817"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9c8b4410-5f8f-4cd1-b2b0-055df8d41ea3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/5792fd65-63f3-4810-b1a8-da879da8063e")
@@ -33637,6 +34259,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9a57cfbc-90b9-4129-bcd7-4201cec9b483")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T05*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e37a628b-a90e-417b-8283-6d7a6bbdf672")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -33976,6 +34612,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "99b1f740-66c7-4797-83fc-0eb1280bf6c6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C1848341"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "01802cf2-a52b-42d3-b5f8-6fc94c93f11c")
 			(effects
 				(font
 					(size 1 1)
@@ -34500,6 +35150,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "e47c775d-eb2b-41d7-b04d-423be1f55f5b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C3757753"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "003a1fc8-14d6-4129-9285-c019e70b46d8")
 			(effects
 				(font
 					(size 1 1)
@@ -35381,6 +36045,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C3681248"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9036adc1-a79f-4025-a899-7df954697f15")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/d3cc9946-1305-47f6-bfdb-35b910f7648a")
@@ -36898,6 +37576,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "e2080757-e545-411e-9893-0953eee1f2b2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T05*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/ce3d93c1-ac87-4565-b070-6753f0c90c6d")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -37388,6 +38080,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "36314faa-ac0a-42e6-918a-2f5367543824")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C2181610"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0134adf5-c8f9-4440-8ad0-0623946d344e")
 			(effects
 				(font
 					(size 1 1)
@@ -38508,6 +39214,20 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C60489"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a57dce69-e4ec-44b2-a8a9-8bb51f748f2f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/22bef6f9-031e-495f-bc7b-89581c1ada91")
 		(sheetname "/Top-Level Schematic/Motor + ADC/")
 		(sheetfile "Nereus_Pi_Shield_Adin2111_MotorADC.kicad_sch")
@@ -39214,6 +39934,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "12018c3c-6624-4132-8bc0-f24250e8be0c")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "fad56a20-eb40-4314-bbd9-e0deec3c591b")
 			(effects
 				(font
 					(size 1 1)
@@ -39972,6 +40706,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "07a584e4-6f4c-4ca2-89d8-6d2b2a2f7c59")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C76996"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "68257631-d7e6-4440-9f9e-c2b5d19bb7f5")
 			(effects
 				(font
 					(size 1 1)
@@ -40836,6 +41584,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "606bfdc0-4d63-4e70-8bff-65debc5cff41")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C705627"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "73efa9b8-23e3-4e33-a9d1-3b0d61e1f3f1")
 			(effects
 				(font
 					(size 1 1)
@@ -42049,6 +42811,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c6b6bd01-19cf-4449-bb42-f3bc9644d2e9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e2c5c750-4af3-4cd1-a5e3-19719d1b1216")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -42625,6 +43401,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C2181610"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "b7929583-4a5a-420a-8908-19741e83230a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*CAPC2013X145X50LL20T25*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/813cba41-cccf-46cf-bb09-9a31ba5c0c57")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -43119,6 +43909,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "633d7cc2-3132-4aab-a975-1767e70aefcc")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C313962"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "b5c62f9d-8956-4fd3-88ff-cec051170e28")
 			(effects
 				(font
 					(size 1 1)
@@ -43779,6 +44583,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c6fc08ca-1fd5-4324-9e50-b735cc6dcddd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/63acbc26-bd8d-42bc-960d-c87c0bfc73de")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -44051,7 +44869,7 @@
 		(uuid "49cbc87e-6841-40f8-815e-ad428cd2c9ec")
 		(at 135.0011 102.4536 90)
 		(property "Reference" "TP20"
-			(at -1.3544 -0.0011 0)
+			(at 0.0036 -2.4511 0)
 			(layer "B.SilkS")
 			(uuid "54b7171e-8974-40db-8e44-d224cef5d755")
 			(effects
@@ -44970,6 +45788,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C14445"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "54eebe54-4d95-4a82-a049-688572f4a8f2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e0f65ec0-b11b-45fc-b5bc-c0a6a57df504")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -45776,6 +46608,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "ee21e7d0-ab53-4816-805f-41e32aa2a488")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C911382"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "f4fade31-d818-4e9b-abae-587c2605bc50")
 			(effects
 				(font
 					(size 1 1)
@@ -47294,6 +48140,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0b413dc3-21b4-4745-8f25-0ed878a305cb")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T05*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/b23db1bc-24cf-4f8f-b786-522dcba47904")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -47910,6 +48770,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "e5f8d553-1788-4aaf-81f0-918929aeef37")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C14445"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "994633c8-5b25-4833-87c9-986db8283dfb")
 			(effects
 				(font
 					(size 1 1)
@@ -48804,6 +49678,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C7055151"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4483bf8b-072f-416b-906f-c8bd8a08ec64")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-RMCF0402-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/3d6571d7-6036-4123-b9bd-07ce3a0b10eb")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -49682,6 +50570,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C342785"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "6d70928d-e640-4b05-a552-75028bd2106b")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL32-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/96d93a03-81b6-414c-9f23-4b883cf77a49")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -50530,6 +51432,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "4a8a22f9-005e-4039-a77c-2981e1988283")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C122547"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "3bc4a5b2-926e-4799-be8a-944586589587")
 			(effects
 				(font
 					(size 1 1)
@@ -51423,6 +52339,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C597304"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "cb2d60e5-c4ba-4111-8411-f34448576baa")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-0805-L_2_01_0_2-W_1_25-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/ad241296-1449-4412-ac1a-9081f1a5f859")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -52287,6 +53217,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C597304"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "5d68b370-6ccb-4092-91a5-d17ac3431b70")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-0805-L_2_01_0_2-W_1_25-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/5de85b80-0912-4d23-ae85-c182b6b0e613")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -53084,6 +54028,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1cc42c8d-7667-4280-a018-49740918ed61")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T05*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/9579a79d-1787-46f7-a7ff-569f173ba4bc")
 		(sheetname "/Top-Level Schematic/")
@@ -53450,6 +54408,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "4ee943ab-83b3-41a5-b71e-5fc8c3554d2f")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C114759"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4ce7f65a-f499-4eaa-bc54-f24251c6cf27")
 			(effects
 				(font
 					(size 1 1)
@@ -53925,6 +54897,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C274897"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2b7805eb-a8f8-45b7-ae82-1837d2304e13")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/c439e87d-2977-464d-92de-a0f6a813682c")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -54320,6 +55306,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "c968099d-d377-4f96-99f0-0a75fdf60edd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C2150198"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0ccec33b-ce13-4f14-8221-3d098ee48aac")
 			(effects
 				(font
 					(size 1 1)
@@ -55907,6 +56907,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "04eb5d0d-bb6b-45fe-85a1-889a33c2f805")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e58b76e0-cbf1-45e5-bb07-1731bceca2af")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -56321,6 +57335,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "e79fc300-fafe-43f2-8dbc-fe9e9c85c5f9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C2150198"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0c046ecb-310e-4bff-8870-4c54da378c4a")
 			(effects
 				(font
 					(size 1 1)
@@ -57461,6 +58489,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C77058"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "642cd0fb-3eb3-4ba3-8314-3169484a536d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-GRM188-0_1-e0_2_0_5-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/7b3fb62d-1623-4a67-a9a4-8b3cd3afd012")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -58325,6 +59367,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C597304"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1f73be72-d89b-4266-9c3b-d56261a0b245")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-0805-L_2_01_0_2-W_1_25-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/11325683-8a83-46a0-a064-b3aba6ad1d7c")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -59021,6 +60077,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "42d73d63-4d10-4bb3-a2c7-303b3b9ba111")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/b7759097-e9e5-490d-ac64-34ed3cfe8dff/6143abd5-c193-4b41-9cd7-0f159fa11c05")
 		(sheetname "/Top-Level Schematic/PoDL/Power Monitor/")
@@ -59394,6 +60464,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7d5094ea-d6cf-4b33-981e-cf9a56f5f470")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/530242b5-a0c9-46fc-8c2c-32c1757fb9f3")
@@ -60234,6 +61318,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "ca8d7b0e-ee71-41d4-8260-41020417af69")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C106997"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7d483463-2a22-4f47-b1a1-ff15e5ef26b9")
 			(effects
 				(font
 					(size 1 1)
@@ -61441,6 +62539,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C597304"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d2aa0670-0bfb-40db-b605-f96524610526")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-0805-L_2_01_0_2-W_1_25-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/4abd1870-9d24-44cb-8f6b-43b1eef1493e")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -62012,6 +63124,20 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C468683"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1606b8cf-0246-4f3b-ae5c-9d070eb3cde3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "TSSOP*3x3mm*P0.5mm*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/116f86c0-9eaf-46a7-8f4b-b58c611d1855")
 		(sheetname "/Top-Level Schematic/Motor + ADC/")
@@ -62469,7 +63595,7 @@
 				(justify mirror)
 			)
 		)
-		(property "PLANNED MPN" "RC0402FR-071KL"
+		(property "PLANNED MPN" "RC0402JR-07150RL"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -62483,7 +63609,7 @@
 				(justify mirror)
 			)
 		)
-		(property "SOURCING" "JLC stock (read 2026-11-11)"
+		(property "SOURCING" "JLC stock (read 2026-12-04)"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
@@ -62525,12 +63651,26 @@
 				(justify mirror)
 			)
 		)
-		(property "PLANNED NOTE" "As specified: 1 kΩ (Nick, 2026-11-11); in JLC stock (read 2026-11-11)"
+		(property "PLANNED NOTE" "150 Ω, EE change of 2026-12-04; Yageo RC0402JR-07150RL, JLC C137918, in JLC stock 23,928 (read 2026-12-04)"
 			(at 0 0 90)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "454eafb9-3ec3-4902-be44-e5d868b07ebd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C137918"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a031f744-9f9c-4f87-8655-c31b01ba2640")
 			(effects
 				(font
 					(size 1 1)
@@ -62869,6 +64009,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "8778090a-10d0-4d72-871a-d27a421c2f03")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C5447660"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "aa3f9db2-70d8-4ba8-9751-0dfe0c113394")
 			(effects
 				(font
 					(size 1 1)
@@ -63682,6 +64836,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "3916785b-93b1-49b0-affa-ab5e7374cc11")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C7055151"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "8c1a2376-1c29-4523-927e-b7dad7976815")
 			(effects
 				(font
 					(size 1 1)
@@ -64557,6 +65725,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C7055151"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "6808d5f7-1643-4fa0-b09a-5493fd020678")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-RMCF0402-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/7ca1f4f1-e64c-4459-9b1f-39667811f35c")
 		(sheetname "/Top-Level Schematic/")
@@ -65352,6 +66534,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ef645af0-4049-461b-b41c-b78e3845b671")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T05*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/6752a891-a19f-4f48-8847-2a544957ac3e")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -65657,6 +66853,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C86817"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "0b4f35fe-bc29-4423-97e1-c091f8b1e8ed")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/a2d695fc-bfda-4048-9f8d-e4ca8fd2941c")
@@ -66247,6 +67457,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C77058"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "4877738d-f078-4f0d-98eb-682ae4f64d23")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-GRM188-0_1-e0_2_0_5-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/d6f7f502-bc82-4b9f-b10b-1992ab881e2a")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -66669,6 +67893,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "2f5724c9-f609-470e-96ea-2cb9a256c89e")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C114759"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "71aeb3b3-0a10-42b2-a42b-3a5ccf970d84")
 			(effects
 				(font
 					(size 1 1)
@@ -67342,6 +68580,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "7f449ca0-e0f8-4da5-b2bb-cd7cf1ae498a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C77058"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d4311fdd-0880-4ef1-9af0-7dc592788b42")
 			(effects
 				(font
 					(size 1 1)
@@ -68158,6 +69410,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C106997"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "78c291dc-c9d3-43ee-b7e6-7f7ba77672ac")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/94999505-b5cc-4767-99ac-b7ba5942dd8d")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -68856,6 +70122,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C47129"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "051fda19-f4fb-4cdf-bf05-3da6b3f0ad38")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/2fc1e49d-deb7-49a1-92ca-50595f131041")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -69230,6 +70510,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C7055151"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "5ab0d2d6-1b48-4234-9469-00bea00e9449")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/656a8484-a068-47de-82c3-84c932b54d9e")
@@ -69659,6 +70953,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C138033"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9993880a-d7bd-436e-84c9-706bfa08a7be")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "R_*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/257b8004-43cc-4db5-9d7a-c8d11ae22a57")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -69932,6 +71240,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "9d1c9d30-2f71-471f-ab6e-25ddc33b841a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C6851222"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "efb0f6fb-4afa-4d7d-a295-bf8c728ab78f")
 			(effects
 				(font
 					(size 1 1)
@@ -70669,6 +71991,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ec059d6c-f723-4766-9b8a-2c74d95b42f7")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/869179de-3cdb-4460-9088-1da5ed23f2e5")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -71042,6 +72378,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "9ade4f2d-4237-4927-81f6-9c8db1e11356")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/b1f0b1e4-07e1-4fca-8ea3-25b3389999eb")
@@ -72119,6 +73469,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C77058"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "27de869b-5f29-42e6-bf85-cfb083bd1454")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-GRM188-0_1-e0_2_0_5-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/c7831528-f0a3-4ef0-807c-45964c3ded89/f3b69e86-726c-4d31-9a46-5aaed8e41429")
 		(sheetname "/Top-Level Schematic/Load Switch/")
@@ -72899,6 +74263,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C113784"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "42d8bf6f-7109-4928-9bee-3292de428da1")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CC0402-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e4ea24bc-1490-4da7-b820-5321d1561131")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -73517,6 +74895,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "ab1da1cf-59e9-4fa4-b1ad-160840ff31e3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C2482319"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "93c2c9b1-a9c4-42df-8a46-da1fe31f901f")
 			(effects
 				(font
 					(size 1 1)
@@ -74647,6 +76039,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d069764e-74b5-43f1-9382-88da95a6ede4")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/360452f1-eed7-4f55-97a2-2ba57670b1ef")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -75482,6 +76888,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C60489"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "a0aaead1-590a-4d8c-abb9-b8e086ba8741")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-RC0402-0_4-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/b7759097-e9e5-490d-ac64-34ed3cfe8dff/63b07409-48dd-4d4a-a697-53d100fe0d34")
 		(sheetname "/Top-Level Schematic/PoDL/Power Monitor/")
@@ -76276,6 +77696,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C911382"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7270df9c-ea61-48d2-968f-fd2bcaaaf0bd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-SOD-323-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/d681d21c-6c91-491b-b1b2-6ecac1c0d18e")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -77032,6 +78466,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "8351db9e-6906-4812-bfc7-fc2ab9085097")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e3732ec4-64af-40e8-bb4f-479c20e40bb0")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -77740,6 +79188,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "8a69235c-dd6e-4668-bf80-1311bae078fa")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "da56c3b3-bd9f-4427-8d6e-ca29aab6e6ed")
 			(effects
 				(font
 					(size 1 1)
@@ -78624,6 +80086,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "f85b6283-0ef1-4ec6-94ca-976840253909")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C7055151"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "c0d4d770-b376-44a7-8dec-9ad29386a562")
 			(effects
 				(font
 					(size 1 1)
@@ -79594,6 +81070,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C166520"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "d0ac0f6a-b395-4ae9-b6f5-fa536e883bd3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CRCW0402-e3-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/7a05ce00-44a5-425b-83ae-133ef47208cb")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -80290,6 +81780,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "cdf3429c-09d9-4ea4-ac98-8a5257d86a42")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CL278-IPC_C*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/e6f347bc-1cdc-4d7b-9d19-4c868ca0592f")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -80661,6 +82165,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C60489"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "bfcd1144-8bc4-4833-a9df-b992149c6ec6")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/0d51e3d0-4d92-45f3-8ec6-5c14f11a3dff")
@@ -81447,6 +82965,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "7be695bc-fc84-4fd9-adcc-0d4f3e60a0fd")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C400631"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "7aba0142-7543-4f1b-a97e-5083ee8dd6e7")
 			(effects
 				(font
 					(size 1 1)
@@ -82261,6 +83793,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C705627"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "ff68d025-63b8-4a19-8876-725348e246d5")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-RR0510-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/a31c5b59-6e77-4130-b11e-1392851c8b62/2d1f652f-7479-45f9-856d-08b584c9ce7b")
 		(sheetname "/Top-Level Schematic/PoDL/")
@@ -83033,6 +84579,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C844880"
+			(at 0 0 0)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2c8c3347-be67-4bdc-b78b-348d5af84ba3")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CRCW1210-e3-IPC_B*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/8067e6fd-efdb-48c3-8fdd-83b2ed79c5d7")
 		(sheetname "/Top-Level Schematic/")
@@ -83462,6 +85022,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "0a21fce1-6752-432b-aab4-7e7b20302fad")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C337893"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "fd3d95bf-0cba-4251-9a8f-dbec21cc3b11")
 			(effects
 				(font
 					(size 1 1)
@@ -84126,6 +85700,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C114763"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "55ae2d81-2b12-4c7d-a420-5d85723c2731")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25LL05T10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/4eeafcb7-a684-4b4d-adeb-0d10d663bf3a/7b4c7fd0-ea4b-4608-ab62-fe606b07491c")
 		(sheetname "/Top-Level Schematic/Power Regulators/")
@@ -84454,6 +86042,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "24f85b25-a9d7-4cea-9809-5a2ce917b75a")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C883133"
+			(at 0 0 180)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2f34aa83-46f2-4c98-a62b-26a52264449a")
 			(effects
 				(font
 					(size 1 1)
@@ -85464,6 +87066,20 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C408132"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "f790d764-d01c-4883-bc67-f611b2c0fc33")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/312aee78-2d06-4abc-9cab-662d2d4928ec")
 		(sheetname "/Top-Level Schematic/Motor + ADC/")
 		(sheetfile "Nereus_Pi_Shield_Adin2111_MotorADC.kicad_sch")
@@ -86094,6 +87710,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C113784"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "e1687519-6a3f-45a2-aab4-ca9c82d51155")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*FP-CC0402-MFG*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/60cad588-a5e9-4d75-84cc-8f0787c367c6")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -86474,6 +88104,20 @@
 			(layer "B.Fab")
 			(hide yes)
 			(uuid "0e305b15-ec3d-4779-9b39-4fd29b7024c2")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
+		(property "LCSC Part" "C3757753"
+			(at 0 0 270)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "2b2d1977-8cfc-48aa-9f78-bc47e663c082")
 			(effects
 				(font
 					(size 1 1)
@@ -87318,6 +88962,20 @@
 				)
 			)
 		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "e3251f00-7302-4404-bed4-e298042a3d0d")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/43b1e15f-8c79-43ba-b9c9-654ad6e4420d")
 		(sheetname "/Top-Level Schematic/Motor + ADC/")
 		(sheetfile "Nereus_Pi_Shield_Adin2111_MotorADC.kicad_sch")
@@ -87788,6 +89446,20 @@
 				(justify mirror)
 			)
 		)
+		(property "LCSC Part" "C114759"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "1045a297-e80c-4d19-ade9-adbb6b6a9fd9")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
+			)
+		)
 		(property ki_fp_filters "*RESC1005X40X25ML05T10*")
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/6b1c7de5-1c82-42d9-9a95-c340ffb1bf15/94f9937b-844b-4330-92ec-4c1e19152b86")
 		(sheetname "/Top-Level Schematic/ADIN/")
@@ -88076,6 +89748,20 @@
 					(size 1.27 1.27)
 					(thickness 0.15)
 				)
+			)
+		)
+		(property "LCSC Part" "C100072"
+			(at 0 0 90)
+			(unlocked yes)
+			(layer "B.Fab")
+			(hide yes)
+			(uuid "318d273b-bb54-4c6c-9732-431fd47827ea")
+			(effects
+				(font
+					(size 1 1)
+					(thickness 0.15)
+				)
+				(justify mirror)
 			)
 		)
 		(path "/3c398828-e355-49f6-be37-cb3640d2c671/645ec816-357b-5a25-ba19-618b53952414/d9f245c6-0bcf-4145-a38c-1d1e0a934fba")
@@ -89606,6 +91292,156 @@
 		)
 		(layer "B.SilkS")
 		(uuid "26ea7616-aeac-4b1b-b374-27986d1c9d2d")
+	)
+	(gr_line
+		(start 136.05 97.4)
+		(end 136.05 104.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "05387553-82e7-4f08-ac59-eb8504859d08")
+	)
+	(gr_line
+		(start 136.05 99.9)
+		(end 136.05 101.15)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "361e9167-1e9b-4405-9e1c-3a06e53084df")
+	)
+	(gr_line
+		(start 142.9 97.4)
+		(end 142.9 104.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "1430d8b9-ce61-4e49-a14f-824a2fecab1e")
+	)
+	(gr_line
+		(start 143.9 98.65)
+		(end 143.9 104.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "96d52dcc-b6f6-470d-9a1d-66f85c21c204")
+	)
+	(gr_line
+		(start 144.9 97.4)
+		(end 136.05 97.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "deff3fe5-6ee2-4957-9568-8720117070e8")
+	)
+	(gr_line
+		(start 144.9 97.4)
+		(end 144.9 104.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "c3f4592d-9e0b-4d09-a873-423cb7d85663")
+	)
+	(gr_line
+		(start 144.9 98.65)
+		(end 142.9 98.65)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "48421242-5b1d-4ded-9488-bed48d55f402")
+	)
+	(gr_line
+		(start 144.9 99.9)
+		(end 136.05 99.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "21fa528c-810c-429d-8988-512909d5b502")
+	)
+	(gr_line
+		(start 144.9 99.9)
+		(end 136.05 99.9)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "5e868805-cc17-4115-9cdd-0993664f3623")
+	)
+	(gr_line
+		(start 144.9 99.9)
+		(end 144.9 101.15)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "d1d919f0-2b67-4db2-b997-3cb8b548fb7e")
+	)
+	(gr_line
+		(start 144.9 101.15)
+		(end 136.05 101.15)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "72100bfc-79ef-4fd7-addb-f11d6c32f40e")
+	)
+	(gr_line
+		(start 144.9 101.15)
+		(end 136.05 101.15)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "229dd0d1-f90b-4507-bdb0-309847fb7480")
+	)
+	(gr_line
+		(start 144.9 102.4)
+		(end 136.05 102.4)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "44615f7f-e670-4742-acb5-f229800ccfad")
+	)
+	(gr_line
+		(start 144.9 103.65)
+		(end 136.05 103.65)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "f72a1468-1e8e-4f83-8d5a-44462e33c04f")
+	)
+	(gr_line
+		(start 144.9 104.9)
+		(end 136.05 104.9)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "B.SilkS")
+		(uuid "8110d6f6-645d-4c65-9816-84b351887323")
 	)
 	(gr_line
 		(start 160.6011 111.3536)
@@ -207793,6 +209629,198 @@
 			)
 		)
 	)
+	(gr_text "SPI MODE"
+		(at 139.475 98.65 0)
+		(layer "B.SilkS")
+		(uuid "727be1b9-da35-46c8-a077-4a1c17b8e254")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "GENERIC+CRC"
+		(at 139.475 100.555 0)
+		(layer "B.SilkS")
+		(uuid "4681d278-899b-4fa2-b838-6f2b23abec25")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "GENERIC"
+		(at 139.475 101.805 0)
+		(layer "B.SilkS")
+		(uuid "100f9cd2-e9f2-4a56-99a7-6cdfc3e9ebf3")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "OPEN+PROT"
+		(at 139.475 103.055 0)
+		(layer "B.SilkS")
+		(uuid "347ae918-8ea2-4228-b66f-46dd42ea9dc2")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "OPEN"
+		(at 139.475 104.305 0)
+		(layer "B.SilkS")
+		(uuid "c2acbeee-36bf-4a48-b1ba-e47bb5aa2173")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "0"
+		(at 143.4 99.305 0)
+		(layer "B.SilkS")
+		(uuid "54083429-a3f7-45bb-a10d-66c52ed8e154")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "0"
+		(at 143.4 100.555 0)
+		(layer "B.SilkS")
+		(uuid "c4fb88d2-1ae3-42a5-92be-5fc57f69cc68")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "1"
+		(at 143.4 101.805 0)
+		(layer "B.SilkS")
+		(uuid "2690a6c0-ae33-46f1-b1aa-576369f772f2")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "0"
+		(at 143.4 103.055 0)
+		(layer "B.SilkS")
+		(uuid "bdf4a892-8642-407a-9a5b-5998c849c7d2")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "1"
+		(at 143.4 104.305 0)
+		(layer "B.SilkS")
+		(uuid "6196fc60-2551-47ac-8eb3-36b0f9d17197")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "CFG"
+		(at 143.9 98.055 0)
+		(layer "B.SilkS")
+		(uuid "d0da5b8a-1214-451f-8833-ea5b472fe8e0")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "1"
+		(at 144.4 99.305 0)
+		(layer "B.SilkS")
+		(uuid "3ebe9010-33c6-432e-ae26-573cf993ef00")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "1"
+		(at 144.4 100.555 0)
+		(layer "B.SilkS")
+		(uuid "dde5d847-8710-43a3-9359-eee736997afc")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "1"
+		(at 144.4 101.805 0)
+		(layer "B.SilkS")
+		(uuid "7e3b0fa4-5b14-4235-ba66-cc6cf4826376")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "0"
+		(at 144.4 103.055 0)
+		(layer "B.SilkS")
+		(uuid "8413082e-891e-41bc-81c3-c8b5e3f5aefb")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "0"
+		(at 144.4 104.305 0)
+		(layer "B.SilkS")
+		(uuid "e72f2e2b-151c-4e15-a474-27834fda3978")
+		(effects
+			(font
+				(size 0.8 0.6)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
 	(gr_text "1       0"
 		(at 170.4011 117.9036 0)
 		(layer "B.SilkS")
@@ -207946,34 +209974,6 @@
 			(justify mirror)
 		)
 	)
-	(gr_text "Pi Shield"
-		(at 148.383493 102.682287 0)
-		(layer "B.SilkS")
-		(uuid "b5e16c73-5f49-40ab-969d-1726f2b7e214")
-		(effects
-			(font
-				(face "KiCad Font")
-				(size 0.8 0.75)
-				(thickness 0.15)
-				(bold yes)
-			)
-			(justify mirror)
-		)
-	)
-	(gr_text "ADIN2111 Rev0"
-		(at 148.383493 104.630825 0)
-		(layer "B.SilkS")
-		(uuid "57cc58e2-220a-4638-b0fc-fbcfaec624f7")
-		(effects
-			(font
-				(face "KiCad Font")
-				(size 0.8 0.75)
-				(thickness 0.15)
-				(bold yes)
-			)
-			(justify mirror)
-		)
-	)
 	(gr_text "VBUS OUT"
 		(at 169.7511 101.8536 0)
 		(layer "B.SilkS")
@@ -208011,6 +210011,34 @@
 				(face "KiCad Font")
 				(size 0.8 0.75)
 				(thickness 0.15)
+				(bold yes)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "ADIN2111 Rev0"
+		(at 149.85 104.05 0)
+		(layer "B.SilkS")
+		(uuid "57cc58e2-220a-4638-b0fc-fbcfaec624f7")
+		(effects
+			(font
+				(face "KiCad Font")
+				(size 0.95 0.75)
+				(thickness 0.17)
+				(bold yes)
+			)
+			(justify mirror)
+		)
+	)
+	(gr_text "Pi Shield"
+		(at 149.85 102 0)
+		(layer "B.SilkS")
+		(uuid "b5e16c73-5f49-40ab-969d-1726f2b7e214")
+		(effects
+			(font
+				(face "KiCad Font")
+				(size 1.4 1.25)
+				(thickness 0.25)
 				(bold yes)
 			)
 			(justify mirror)
