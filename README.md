@@ -15,10 +15,13 @@ Nereus_Pi_Shield_Adin2111/   live KiCad 10 project, the board ordered at JLC —
 docs/                        spec, tracker, design log, power-path study
 docs/JLC_ORDER_2026-12-04.md first build at JLC: PCB/PCBA settings, stackup, inventory parts, rotations
 docs/design-review/          ERC, netlist, PDF and the review package
-KiCAD_reference_designs/     BM mote 000639-AB, UrchinCam (read-only)
-Archive/                     earlier iterations, junction fix (read-only)
+tools/                       check script and helpers
 pi-shield-checklist.html     shared visual view of docs/TRACKER.md (open in a browser)
 ```
+
+Main holds this board and its production files only (Nick, 2026-12-04). The mote and UrchinCam reference designs,
+`Archive/`, `experiments/`, `Outlines/` and the project's `history/` and `layout_ref/` are in git history: tag
+`archive/main-before-slim-2026-12-04`.
 
 ## Working on it
 

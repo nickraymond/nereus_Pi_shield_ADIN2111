@@ -48,7 +48,11 @@ new `docs/JLC_ORDER_2026-12-04.md`, README, TRACKER (S11), checklist, `docs/desi
 - Evening: order placed (20 boards, ENIG). The Gerber zip on JLC's order equals the repo's (SHA-256 compared in the
   browser); copper files map L1–L6 to F.Cu, In1–In4, B.Cu. EE confirmed the swaps; LCSC fields updated, netlist diff
   only those 7 fields, ERC 11.
-**Next:** confirm layer order in JLC's production file; rebaseline check.sh figures; merge to main (order placed).
+- Merged to main on Nick's word ("yes please merge to main. The main branch should only have this board file in it ans
+  production files, no other board designs. slim and simple"). Removed from the tree first: `Archive/`,
+  `KiCAD_reference_designs/`, `experiments/`, `Outlines/`, the project's `history/` and `layout_ref/` (no project file
+  points into them). Tags `archive/main-before-slim-2026-12-04` and `archive/branch-2026-12-04-before-slim` keep them.
+**Next:** confirm layer order in JLC's production file; rebaseline check.sh figures.
 
 ---
 

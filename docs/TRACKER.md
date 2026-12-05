@@ -800,7 +800,8 @@ main once the order is placed. Branch `2026-12-04`. Board `067d1f9` stays frozen
 - [x] EE confirmed the swaps (Nick, 2026-12-04); `LCSC Part` fields R34 → C11549, R21 R35 R36 R37 R43 R51 → C25741. ERC 11
 - [ ] Open: JLC dimension 75 × 71.5 vs 65 × 39.5 mm on the paid order; layer order in JLC's production file to confirm; KiCad stackup ≠ JLC061611-1080E
 - [ ] `tools/check.sh` recorded figures are S10's (ERC 39, 143 parts); the EE drop moved them (ERC 11, 160 parts, 121 nets, DRC 2 / 48 / 0 / parity 1, board thickness 1.56888): rebaseline
-- [ ] Merge `2026-12-04` to main once the order is placed (Nick)
+- [x] Merged to main on Nick's word, 2026-12-04, with main slimmed to this board and its production files
+      (reference designs, Archive, experiments, Outlines, history, layout_ref out; tag `archive/main-before-slim-2026-12-04`)
 
 ---
 

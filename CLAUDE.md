@@ -23,7 +23,7 @@ Docs map — read per the ritual, don't skip it:
 
 Layout: `Nereus_Pi_Shield_Adin2111/` is the live KiCad project, the board ordered at JLC (DESIGN D57); `tools/check.sh`
 runs every check; `docs/design-review/` holds check outputs;
-`KiCAD_reference_designs/` and `Archive/` are read-only.
+the reference designs and `Archive/` are off main since 2026-12-04 (tag `archive/main-before-slim-2026-12-04`).
 
 ## Engineering values (apply to every bite)
 
