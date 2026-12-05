@@ -45,7 +45,10 @@ new `docs/JLC_ORDER_2026-12-04.md`, README, TRACKER (S11), checklist, `docs/desi
 - Later (Nick's comment on the picture): views 80 → 112 mm wide, outline note off, bottom view dimensions the
   mounting holes (58.00 × 23.00 mm, 4x Ø 2.7 mm drill from the board file; the old note said 2.75)
   (`scripts/step29_cover_views_larger.py`); then a 4x R3.0 mm corner callout on the top view. ERC 11.
-**Next:** EE confirms the swaps and the R15 / R16 alternate; rebaseline check.sh figures; merge after the order is placed.
+- Evening: order placed (20 boards, ENIG). The Gerber zip on JLC's order equals the repo's (SHA-256 compared in the
+  browser); copper files map L1–L6 to F.Cu, In1–In4, B.Cu. EE confirmed the swaps; LCSC fields updated, netlist diff
+  only those 7 fields, ERC 11.
+**Next:** confirm layer order in JLC's production file; rebaseline check.sh figures; merge to main (order placed).
 
 ---
 

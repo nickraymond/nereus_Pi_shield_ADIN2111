@@ -795,8 +795,10 @@ main once the order is placed. Branch `2026-12-04`. Board `067d1f9` stays frozen
 - [x] Docs: `docs/JLC_ORDER_2026-12-04.md` (settings, stackup, inventory parts and cost, swaps, DNP, rotations, open items);
       cover sheet with fresh top / bottom renders, the JLC061611-1080E stackup table and fabrication notes (step 26);
       U1 `LCSC Part` → C56341494. ERC 11 before and after; netlist differs in U1's LCSC field only
-- [ ] EE confirms the swaps (R34 → C11549, 100 kΩ → C25741) and the R15 / R16 alternate for 20 boards (C873769)
-- [ ] Open with Nick: JLC dimension 75 × 71.5 vs 65 × 39.5 mm; finish OSP (ordered) vs ENIG (board file); KiCad stackup ≠ JLC061611-1080E
+- [x] Order placed and paid 2026-12-04 (W2026120508149674): 20 boards, ENIG, total $1,604.92; uploaded Gerber zip = `605e8e4`'s
+      byte for byte; layer files map F.Cu / In1–In4 / B.Cu to L1–L6
+- [x] EE confirmed the swaps (Nick, 2026-12-04); `LCSC Part` fields R34 → C11549, R21 R35 R36 R37 R43 R51 → C25741. ERC 11
+- [ ] Open: JLC dimension 75 × 71.5 vs 65 × 39.5 mm on the paid order; layer order in JLC's production file to confirm; KiCad stackup ≠ JLC061611-1080E
 - [ ] `tools/check.sh` recorded figures are S10's (ERC 39, 143 parts); the EE drop moved them (ERC 11, 160 parts, 121 nets, DRC 2 / 48 / 0 / parity 1, board thickness 1.56888): rebaseline
 - [ ] Merge `2026-12-04` to main once the order is placed (Nick)
 
