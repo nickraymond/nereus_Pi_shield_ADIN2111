@@ -1,0 +1,95 @@
+{
+ "deep_sleep": {
+  "n": 59375,
+  "seconds": 296.87,
+  "mw_mean": 14.72,
+  "mw_std": 2.61,
+  "ma_mean": 2.858,
+  "ma_std": 0.506,
+  "mw_p01": 12.3,
+  "mw_p99": 16.5,
+  "bus_v_mean": 5.152
+ },
+ "idle": {
+  "n": 48000,
+  "seconds": 239.99,
+  "mw_mean": 496.43,
+  "mw_std": 4.71,
+  "ma_mean": 96.75,
+  "ma_std": 0.921,
+  "mw_p01": 488.2,
+  "mw_p99": 504.4,
+  "bus_v_mean": 5.131
+ },
+ "video": {
+  "n": 48000,
+  "seconds": 239.99,
+  "mw_mean": 663.96,
+  "mw_std": 120.88,
+  "ma_mean": 129.567,
+  "ma_std": 23.747,
+  "mw_p01": 585.7,
+  "mw_p99": 895.6,
+  "bus_v_mean": 5.125
+ },
+ "video_inference": {
+  "n": 48000,
+  "seconds": 239.99,
+  "mw_mean": 806.63,
+  "mw_std": 123.55,
+  "ma_mean": 157.576,
+  "ma_std": 24.263,
+  "mw_p01": 619.5,
+  "mw_p99": 1198.2,
+  "bus_v_mean": 5.12
+ },
+ "_n6_results": {
+  "video_warm": {
+   "frames": 588,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 20.0,
+   "fps": 29.39,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 246978.0406
+  },
+  "video": {
+   "frames": 7059,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 240.0,
+   "fps": 29.41,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 247218.0382
+  },
+  "infer_warm": {
+   "frames": 588,
+   "inferences": 588,
+   "detections": 0,
+   "seconds": 20.02,
+   "fps": 29.37,
+   "inferences_per_s": 29.37,
+   "pi_mono_end": 247238.0579
+  },
+  "infer": {
+   "frames": 7059,
+   "inferences": 7059,
+   "detections": 0,
+   "seconds": 240.0,
+   "fps": 29.41,
+   "inferences_per_s": 29.41,
+   "pi_mono_end": 247478.0585
+  }
+ },
+ "_n6_info": [
+  "cam 1280x800 framerate 30",
+  "model { model_size: 3233408, model_addr: 0x708a4f60, ram_size: 195648, ram_addr: 0x3410ae80, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }"
+ ],
+ "_source": {
+  "csv": "power_20261206T191957Z.csv",
+  "rows": 246000,
+  "read_errors": 0,
+  "sample_dt_ms": 5.0,
+  "wake_after_sleep_s": 299.38
+ }
+}

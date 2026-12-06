@@ -1,0 +1,108 @@
+246697.7386 #P 598074 idle_warm
+246717.7327 #P 618075 idle
+246958.0338 #I cam 1280x800 framerate 30
+246958.0340 #P 858379 video_warm
+246968.0424 #S 868388 video_warm fps 29.37
+246978.0406 #R 878384 video_warm frames 588 infs 0 dets 0 s 20.00 fps 29.39 inf_per_s 0.00
+246978.0407 #P 878384 video
+246988.0702 #S 888413 video fps 29.41
+246998.0979 #S 898443 video fps 29.41
+247008.1263 #S 908473 video fps 29.41
+247018.1544 #S 918503 video fps 29.41
+247028.1920 #S 928533 video fps 29.41
+247038.2204 #S 938563 video fps 29.41
+247048.2485 #S 948593 video fps 29.41
+247058.2757 #S 958623 video fps 29.41
+247068.3037 #S 968653 video fps 29.41
+247078.3316 #S 978683 video fps 29.41
+247088.3693 #S 988712 video fps 29.41
+247098.3970 #S 998742 video fps 29.41
+247108.4255 #S 1008772 video fps 29.41
+247118.4538 #S 1018802 video fps 29.41
+247128.4812 #S 1028832 video fps 29.41
+247138.5091 #S 1038862 video fps 29.41
+247148.5461 #S 1048892 video fps 29.41
+247158.5747 #S 1058922 video fps 29.41
+247168.6027 #S 1068952 video fps 29.41
+247178.6299 #S 1078981 video fps 29.41
+247188.6581 #S 1089011 video fps 29.41
+247198.6861 #S 1099041 video fps 29.41
+247208.7143 #S 1109071 video fps 29.41
+247218.0382 #R 1118387 video frames 7059 infs 0 dets 0 s 240.00 fps 29.41 inf_per_s 0.00
+247218.0417 #I model { model_size: 3233408, model_addr: 0x708a4f60, ram_size: 195648, ram_addr: 0x3410ae80, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }
+247218.0420 #P 1118389 infer_warm
+247228.0596 #S 1128410 infer_warm fps 29.34
+247238.0579 #R 1138407 infer_warm frames 588 infs 588 dets 0 s 20.02 fps 29.37 inf_per_s 29.37
+247238.0581 #P 1138407 infer
+247248.0866 #S 1148437 infer fps 29.41
+247258.1149 #S 1158467 infer fps 29.41
+247268.1423 #S 1168497 infer fps 29.41
+247278.1705 #S 1178526 infer fps 29.41
+247288.1988 #S 1188556 infer fps 29.41
+247298.2364 #S 1198587 infer fps 29.41
+247308.2646 #S 1208617 infer fps 29.41
+247318.2929 #S 1218646 infer fps 29.41
+247328.3211 #S 1228675 infer fps 29.41
+247338.3492 #S 1238706 infer fps 29.41
+247348.3768 #S 1248735 infer fps 29.41
+247358.4052 #S 1258766 infer fps 29.41
+247368.4431 #S 1268796 infer fps 29.41
+247378.4709 #S 1278826 infer fps 29.41
+247388.4991 #S 1288856 infer fps 29.41
+247398.5262 #S 1298885 infer fps 29.41
+247408.5549 #S 1308914 infer fps 29.41
+247418.5838 #S 1318944 infer fps 29.41
+247428.6117 #S 1328974 infer fps 29.41
+247438.6494 #S 1339005 infer fps 29.41
+247448.6772 #S 1349035 infer fps 29.41
+247458.7058 #S 1359064 infer fps 29.41
+247468.7335 #S 1369094 infer fps 29.41
+247478.0585 #R 1378411 infer frames 7059 infs 7059 dets 0 s 240.00 fps 29.41 inf_per_s 29.41
+247478.0587 #P 1378418 deepsleep
+247478.3631 Traceback (most recent call last):
+247478.3646   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/main.py", line 622, in main
+247478.3646     handler_func(state, args)
+247478.3646     ~~~~~~~~~~~~^^^^^^^^^^^^^
+247478.3646   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 515, in do_run
+247478.3646     _do_execbuffer(state, buf, args.follow)
+247478.3646     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+247478.3646   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 489, in _do_execbuffer
+247478.3646     ret, ret_err = state.transport.follow(timeout=None, data_consumer=stdout_write_bytes)
+247478.3646                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+247478.3646   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 220, in follow
+247478.3646     data = self.read_until(1, b"\x04", timeout=timeout, data_consumer=data_consumer)
+247478.3646   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 158, in read_until
+247478.3646     if self.is_pty or self.serial.inWaiting() > 0:
+247478.3646                       ~~~~~~~~~~~~~~~~~~~~~^^
+247478.3646   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialutil.py", line 594, in inWaiting
+247478.3646     return self.in_waiting
+247478.3646            ^^^^^^^^^^^^^^^
+247478.3647   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialposix.py", line 549, in in_waiting
+247478.3647     s = fcntl.ioctl(self.fd, TIOCINQ, TIOCM_zero_str)
+247478.3647 OSError: [Errno 5] Input/output error
+247478.3647 
+247478.3647 During handling of the above exception, another exception occurred:
+247478.3647 
+247478.3647 Traceback (most recent call last):
+247478.3651   File "/home/pi/nereus-camera-test-rig/.venv/bin/mpremote", line 8, in <module>
+247478.3652     sys.exit(main())
+247478.3652              ~~~~^^
+247478.3652   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/main.py", line 644, in main
+247478.3652     do_disconnect(state)
+247478.3652     ~~~~~~~~~~~~~^^^^^^^
+247478.3652   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 89, in do_disconnect
+247478.3652     state.transport.close()
+247478.3652     ~~~~~~~~~~~~~~~~~~~~~^^
+247478.3652   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 132, in close
+247478.3652     raise er
+247478.3652   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 125, in close
+247478.3652     self.serial.rts = False
+247478.3652     ^^^^^^^^^^^^^^^
+247478.3652   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialutil.py", line 463, in rts
+247478.3652     self._update_rts_state()
+247478.3652     ~~~~~~~~~~~~~~~~~~~~~~^^
+247478.3652   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialposix.py", line 708, in _update_rts_state
+247478.3652     fcntl.ioctl(self.fd, TIOCMBIC, TIOCM_RTS_str)
+247478.3652     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+247478.3652 OSError: [Errno 5] Input/output error
+247478.4068 #P - deepsleep_end_expected
