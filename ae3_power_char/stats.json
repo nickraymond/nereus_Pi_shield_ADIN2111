@@ -1,0 +1,156 @@
+{
+ "deep_sleep": {
+  "n": 59503,
+  "seconds": 297.51,
+  "mw_mean": 14.55,
+  "mw_std": 2.06,
+  "ma_mean": 2.823,
+  "ma_std": 0.399,
+  "mw_p01": 12.3,
+  "mw_p99": 16.5,
+  "bus_v_mean": 5.153
+ },
+ "idle": {
+  "n": 48000,
+  "seconds": 239.99,
+  "mw_mean": 180.25,
+  "mw_std": 1.8,
+  "ma_mean": 35.035,
+  "ma_std": 0.347,
+  "mw_p01": 176.7,
+  "mw_p99": 184.9,
+  "bus_v_mean": 5.145
+ },
+ "hd15": {
+  "n": 48008,
+  "seconds": 240.04,
+  "mw_mean": 213.69,
+  "mw_std": 61.02,
+  "ma_mean": 41.556,
+  "ma_std": 11.907,
+  "mw_p01": 172.8,
+  "mw_p99": 333.9,
+  "bus_v_mean": 5.143
+ },
+ "hd15_inf": {
+  "n": 48004,
+  "seconds": 240.01,
+  "mw_mean": 234.39,
+  "mw_std": 94.24,
+  "ma_mean": 45.596,
+  "ma_std": 18.402,
+  "mw_p01": 172.6,
+  "mw_p99": 522.6,
+  "bus_v_mean": 5.143
+ },
+ "vga30": {
+  "n": 48005,
+  "seconds": 240.02,
+  "mw_mean": 200.98,
+  "mw_std": 41.5,
+  "ma_mean": 39.07,
+  "ma_std": 8.088,
+  "mw_p01": 172.6,
+  "mw_p99": 283.9,
+  "bus_v_mean": 5.145
+ },
+ "vga30_inf": {
+  "n": 48005,
+  "seconds": 240.02,
+  "mw_mean": 257.32,
+  "mw_std": 81.95,
+  "ma_mean": 50.058,
+  "ma_std": 15.996,
+  "mw_p01": 172.8,
+  "mw_p99": 473.6,
+  "bus_v_mean": 5.142
+ },
+ "_board_results": {
+  "hd15_warm": {
+   "frames": 300,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 20.02,
+   "fps": 14.98,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 251996.8991
+  },
+  "hd15": {
+   "frames": 3589,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 240.04,
+   "fps": 14.95,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 252236.9419
+  },
+  "hd15_inf_warm": {
+   "frames": 151,
+   "inferences": 151,
+   "detections": 0,
+   "seconds": 20.11,
+   "fps": 7.51,
+   "inferences_per_s": 7.51,
+   "pi_mono_end": 252257.0593
+  },
+  "hd15_inf": {
+   "frames": 1800,
+   "inferences": 1800,
+   "detections": 0,
+   "seconds": 240.02,
+   "fps": 7.5,
+   "inferences_per_s": 7.5,
+   "pi_mono_end": 252497.0818
+  },
+  "vga30_warm": {
+   "frames": 600,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 20.01,
+   "fps": 29.99,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 253738.1892
+  },
+  "vga30": {
+   "frames": 7201,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 240.01,
+   "fps": 30.0,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 253978.214
+  },
+  "vga30_inf_warm": {
+   "frames": 376,
+   "inferences": 376,
+   "detections": 0,
+   "seconds": 20.04,
+   "fps": 18.76,
+   "inferences_per_s": 18.76,
+   "pi_mono_end": 253998.2614
+  },
+  "vga30_inf": {
+   "frames": 4507,
+   "inferences": 4507,
+   "detections": 0,
+   "seconds": 240.01,
+   "fps": 18.78,
+   "inferences_per_s": 18.78,
+   "pi_mono_end": 254238.2862
+  }
+ },
+ "_board_info": [
+  "model { model_size: 1966592, model_addr: 0xa085e7d0, ram_size: 1018512, ram_addr: 0x201baf0, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }",
+  "cam hd15 1280x800 framerate 15",
+  "cam vga30 640x400 framerate 30",
+  "model { model_size: 1966592, model_addr: 0xa085e7d0, ram_size: 1018512, ram_addr: 0x201b9b0, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }",
+  "cam vga30 640x400 framerate 30"
+ ],
+ "_source": {
+  "csv": "power_20261206T204336Z.csv, power_20261206T211657Z.csv",
+  "rows": 572000,
+  "read_errors": 0,
+  "sample_dt_ms": 5.0,
+  "wake_after_sleep_s": 300.02
+ }
+}

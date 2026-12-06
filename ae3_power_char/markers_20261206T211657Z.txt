@@ -1,0 +1,107 @@
+253717.9204 #I model { model_size: 1966592, model_addr: 0xa085e7d0, ram_size: 1018512, ram_addr: 0x201b9b0, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }
+253718.1720 #I cam vga30 640x400 framerate 30
+253718.1722 #P 14019 vga30_warm
+253728.1997 #S 24048 vga30_warm fps 30.01
+253738.1892 #R 34028 vga30_warm frames 600 infs 0 dets 0 s 20.01 fps 29.99 inf_per_s 0.00
+253738.1894 #P 34028 vga30
+253748.1971 #S 44044 vga30 fps 30.05
+253758.2058 #S 54044 vga30 fps 30.00
+253768.2041 #S 64044 vga30 fps 30.00
+253778.2030 #S 74044 vga30 fps 30.00
+253788.2014 #S 84044 vga30 fps 30.00
+253798.1991 #S 94044 vga30 fps 30.00
+253808.2380 #S 104077 vga30 fps 30.00
+253818.2371 #S 114077 vga30 fps 30.00
+253828.2362 #S 124077 vga30 fps 30.00
+253838.2747 #S 134110 vga30 fps 30.00
+253848.2737 #S 144110 vga30 fps 30.00
+253858.2716 #S 154110 vga30 fps 30.00
+253868.3097 #S 164143 vga30 fps 30.00
+253878.3079 #S 174143 vga30 fps 30.00
+253888.3060 #S 184143 vga30 fps 30.00
+253898.3040 #S 194143 vga30 fps 30.00
+253908.3419 #S 204176 vga30 fps 30.00
+253918.3403 #S 214176 vga30 fps 30.00
+253928.3391 #S 224176 vga30 fps 30.00
+253938.3769 #S 234209 vga30 fps 30.00
+253948.3756 #S 244209 vga30 fps 30.00
+253958.3782 #S 254209 vga30 fps 30.00
+253968.4165 #S 264242 vga30 fps 30.00
+253978.2140 #R 274042 vga30 frames 7201 infs 0 dets 0 s 240.01 fps 30.00 inf_per_s 0.00
+253978.2142 #P 274042 vga30_inf_warm
+253988.2322 #S 284064 vga30_inf_warm fps 18.76
+253998.2608 #S 294086 vga30_inf_warm fps 18.76
+253998.2614 #R 294086 vga30_inf_warm frames 376 infs 376 dets 0 s 20.04 fps 18.76 inf_per_s 18.76
+253998.2616 #P 294086 vga30_inf
+254008.3096 #S 304135 vga30_inf fps 18.81
+254018.3480 #S 314165 vga30_inf fps 18.74
+254028.3863 #S 324210 vga30_inf fps 18.82
+254038.4154 #S 334239 vga30_inf fps 18.75
+254048.4530 #S 344266 vga30_inf fps 18.75
+254058.4815 #S 354309 vga30_inf fps 18.82
+254068.5093 #S 364334 vga30_inf fps 18.75
+254078.5273 #S 374355 vga30_inf fps 18.76
+254088.5861 #S 384397 vga30_inf fps 18.82
+254098.6046 #S 394420 vga30_inf fps 18.76
+254108.6432 #S 404461 vga30_inf fps 18.82
+254118.6611 #S 414484 vga30_inf fps 18.76
+254128.6995 #S 424508 vga30_inf fps 18.75
+254138.7274 #S 434549 vga30_inf fps 18.82
+254148.7555 #S 444573 vga30_inf fps 18.75
+254158.7735 #S 454596 vga30_inf fps 18.76
+254168.8216 #S 464638 vga30_inf fps 18.82
+254178.8399 #S 474661 vga30_inf fps 18.76
+254188.8891 #S 484703 vga30_inf fps 18.82
+254198.9169 #S 494727 vga30_inf fps 18.75
+254208.9352 #S 504752 vga30_inf fps 18.75
+254218.9736 #S 514794 vga30_inf fps 18.82
+254229.0114 #S 524819 vga30_inf fps 18.75
+254238.2862 #R 534101 vga30_inf frames 4507 infs 4507 dets 0 s 240.01 fps 18.78 inf_per_s 18.78
+254238.2965 #P 534114 deepsleep
+254238.6029 Traceback (most recent call last):
+254238.6047   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/main.py", line 622, in main
+254238.6048     handler_func(state, args)
+254238.6048     ~~~~~~~~~~~~^^^^^^^^^^^^^
+254238.6048   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 515, in do_run
+254238.6048     _do_execbuffer(state, buf, args.follow)
+254238.6048     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+254238.6048   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 489, in _do_execbuffer
+254238.6048     ret, ret_err = state.transport.follow(timeout=None, data_consumer=stdout_write_bytes)
+254238.6048                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+254238.6048   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 220, in follow
+254238.6048     data = self.read_until(1, b"\x04", timeout=timeout, data_consumer=data_consumer)
+254238.6048   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 158, in read_until
+254238.6048     if self.is_pty or self.serial.inWaiting() > 0:
+254238.6048                       ~~~~~~~~~~~~~~~~~~~~~^^
+254238.6049   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialutil.py", line 594, in inWaiting
+254238.6049     return self.in_waiting
+254238.6049            ^^^^^^^^^^^^^^^
+254238.6049   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialposix.py", line 549, in in_waiting
+254238.6049     s = fcntl.ioctl(self.fd, TIOCINQ, TIOCM_zero_str)
+254238.6049 OSError: [Errno 5] Input/output error
+254238.6049 
+254238.6049 During handling of the above exception, another exception occurred:
+254238.6049 
+254238.6049 Traceback (most recent call last):
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/bin/mpremote", line 8, in <module>
+254238.6055     sys.exit(main())
+254238.6055              ~~~~^^
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/main.py", line 644, in main
+254238.6055     do_disconnect(state)
+254238.6055     ~~~~~~~~~~~~~^^^^^^^
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 89, in do_disconnect
+254238.6055     state.transport.close()
+254238.6055     ~~~~~~~~~~~~~~~~~~~~~^^
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 132, in close
+254238.6055     raise er
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 125, in close
+254238.6055     self.serial.rts = False
+254238.6055     ^^^^^^^^^^^^^^^
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialutil.py", line 463, in rts
+254238.6055     self._update_rts_state()
+254238.6055     ~~~~~~~~~~~~~~~~~~~~~~^^
+254238.6055   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialposix.py", line 708, in _update_rts_state
+254238.6056     fcntl.ioctl(self.fd, TIOCMBIC, TIOCM_RTS_str)
+254238.6056     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+254238.6056 OSError: [Errno 5] Input/output error
+254238.6545 #P - deepsleep_end_expected
