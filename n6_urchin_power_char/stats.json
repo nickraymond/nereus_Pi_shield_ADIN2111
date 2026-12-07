@@ -1,0 +1,201 @@
+{
+ "idle": {
+  "n": 12000,
+  "seconds": 60.0,
+  "mw_mean": 527.77,
+  "mw_std": 5.11,
+  "ma_mean": 103.013,
+  "ma_std": 0.996,
+  "mw_p01": 519.4,
+  "mw_p99": 535.0,
+  "bus_v_mean": 5.123
+ },
+ "hd720_m2": {
+  "n": 48007,
+  "seconds": 240.03,
+  "mw_mean": 996.67,
+  "mw_std": 89.18,
+  "ma_mean": 195.267,
+  "ma_std": 17.571,
+  "mw_p01": 847.9,
+  "mw_p99": 1166.0,
+  "bus_v_mean": 5.104
+ },
+ "hd720_m3": {
+  "n": 48060,
+  "seconds": 240.29,
+  "mw_mean": 1027.61,
+  "mw_std": 186.86,
+  "ma_mean": 201.407,
+  "ma_std": 36.833,
+  "mw_p01": 846.5,
+  "mw_p99": 1633.3,
+  "bus_v_mean": 5.103
+ },
+ "fhd1080_m2": {
+  "n": 48114,
+  "seconds": 240.57,
+  "mw_mean": 1001.26,
+  "mw_std": 95.11,
+  "ma_mean": 196.16,
+  "ma_std": 18.753,
+  "mw_p01": 839.7,
+  "mw_p99": 1186.3,
+  "bus_v_mean": 5.105
+ },
+ "fhd1080_m3": {
+  "n": 48164,
+  "seconds": 240.82,
+  "mw_mean": 1024.69,
+  "mw_std": 185.02,
+  "ma_mean": 200.841,
+  "ma_std": 36.507,
+  "mw_p01": 841.1,
+  "mw_p99": 1637.4,
+  "bus_v_mean": 5.103
+ },
+ "max2592_m2": {
+  "n": 48446,
+  "seconds": 242.22,
+  "mw_mean": 990.92,
+  "mw_std": 100.58,
+  "ma_mean": 194.124,
+  "ma_std": 19.859,
+  "mw_p01": 860.2,
+  "mw_p99": 1194.5,
+  "bus_v_mean": 5.105
+ },
+ "max2592_m3": {
+  "n": 48379,
+  "seconds": 241.89,
+  "mw_mean": 1013.95,
+  "mw_std": 180.08,
+  "ma_mean": 198.713,
+  "ma_std": 35.545,
+  "mw_p01": 862.9,
+  "mw_p99": 1641.5,
+  "bus_v_mean": 5.104
+ },
+ "_board_results": {
+  "hd720_m2_warm": {
+   "frames": 115,
+   "inferences": 1725,
+   "seconds": 20.11,
+   "fps": 5.719,
+   "inferences_per_s": 85.79,
+   "pi_mono_end": 270016.9003,
+   "ms_per_tile": 11.38
+  },
+  "hd720_m2": {
+   "frames": 1384,
+   "inferences": 20760,
+   "seconds": 240.01,
+   "fps": 5.767,
+   "inferences_per_s": 86.5,
+   "pi_mono_end": 270256.9348,
+   "ms_per_tile": 11.38
+  },
+  "hd720_m3_warm": {
+   "frames": 59,
+   "inferences": 885,
+   "seconds": 20.11,
+   "fps": 2.934,
+   "inferences_per_s": 44.01,
+   "pi_mono_end": 270277.0438,
+   "ms_per_tile": 22.5
+  },
+  "hd720_m3": {
+   "frames": 705,
+   "inferences": 10575,
+   "seconds": 240.28,
+   "fps": 2.934,
+   "inferences_per_s": 44.01,
+   "pi_mono_end": 270517.3435,
+   "ms_per_tile": 22.45
+  },
+  "fhd1080_m2_warm": {
+   "frames": 40,
+   "inferences": 1600,
+   "seconds": 20.18,
+   "fps": 1.982,
+   "inferences_per_s": 79.27,
+   "pi_mono_end": 270537.9557,
+   "ms_per_tile": 12.41
+  },
+  "fhd1080_m2": {
+   "frames": 480,
+   "inferences": 19200,
+   "seconds": 240.56,
+   "fps": 1.995,
+   "inferences_per_s": 79.81,
+   "pi_mono_end": 270778.5248,
+   "ms_per_tile": 12.41
+  },
+  "fhd1080_m3_warm": {
+   "frames": 21,
+   "inferences": 840,
+   "seconds": 20.73,
+   "fps": 1.013,
+   "inferences_per_s": 40.53,
+   "pi_mono_end": 270799.2561,
+   "ms_per_tile": 24.56
+  },
+  "fhd1080_m3": {
+   "frames": 245,
+   "inferences": 9800,
+   "seconds": 240.81,
+   "fps": 1.017,
+   "inferences_per_s": 40.7,
+   "pi_mono_end": 271040.0721,
+   "ms_per_tile": 24.45
+  },
+  "max2592_m2_warm": {
+   "frames": 15,
+   "inferences": 1320,
+   "seconds": 20.21,
+   "fps": 0.742,
+   "inferences_per_s": 65.32,
+   "pi_mono_end": 271060.804,
+   "ms_per_tile": 15.16
+  },
+  "max2592_m2": {
+   "frames": 180,
+   "inferences": 15840,
+   "seconds": 241.35,
+   "fps": 0.746,
+   "inferences_per_s": 65.63,
+   "pi_mono_end": 271303.0364,
+   "ms_per_tile": 15.16
+  },
+  "max2592_m3_warm": {
+   "frames": 8,
+   "inferences": 704,
+   "seconds": 20.02,
+   "fps": 0.4,
+   "inferences_per_s": 35.17,
+   "pi_mono_end": 271323.1334,
+   "ms_per_tile": 28.38
+  },
+  "max2592_m3": {
+   "frames": 96,
+   "inferences": 8448,
+   "seconds": 241.02,
+   "fps": 0.398,
+   "inferences_per_s": 35.05,
+   "pi_mono_end": 271565.027,
+   "ms_per_tile": 28.45
+  }
+ },
+ "_board_info": [
+  "cam hd720 1280x720 tiles 15",
+  "cam fhd1080 1920x1080 tiles 40",
+  "cam max2592 2592x1944 tiles 88"
+ ],
+ "_source": {
+  "csv": "power_20261207T014706Z.csv",
+  "rows": 364000,
+  "read_errors": 0,
+  "sample_dt_ms": 5.0,
+  "note": "no deep sleep in this run"
+ }
+}

@@ -1,0 +1,20 @@
+dfu-util 0.11
+
+Copyright 2005-2009 Weston Schmidt, Harald Welte and OpenMoko Inc.
+Copyright 2010-2021 Tormod Volden and Stefan Schmidt
+This program is Free Software and has ABSOLUTELY NO WARRANTY
+Please report bugs to http://sourceforge.net/p/dfu-util/tickets/
+
+Opening DFU capable USB device...
+Device ID 37c5:9206
+Device DFU version 0101
+Claiming USB DFU Interface...
+Setting Alternate Interface #3 ...
+Determining device status...
+DFU state(2) = dfuIDLE, status(0) = No error condition is present
+DFU mode device DFU version 0101
+Device returned transfer size 4096
+Copying data from DFU device to PC
+Upload	[                         ]   0%            0 bytesUpload	[======================== ]  99%         4096 bytesUpload	[======================== ]  99%        28672 bytesUpload	[======================== ]  99%       491520 bytesUpload	[======================== ]  99%       954368 bytesUpload	[======================== ]  99%      1413120 bytesUpload	[======================== ]  99%      1875968 bytesUpload	[======================== ]  99%      2338816 bytesUpload	[======================== ]  99%      2801664 bytesUpload	[======================== ]  99%      3264512 bytesUpload	[======================== ]  99%      3723264 bytesUpload	[======================== ]  99%      4182016 bytesUpload	[======================== ]  99%      4644864 bytesUpload	[======================== ]  99%      5107712 bytesUpload	[======================== ]  99%      5566464 bytesUpload	[======================== ]  99%      6029312 bytesUpload	[======================== ]  99%      6492160 bytesUpload	[======================== ]  99%      6955008 bytesUpload	[======================== ]  99%      7417856 bytesUpload	[======================== ]  99%      7876608 bytesUpload	[======================== ]  99%      8339456 bytesUpload	[======================== ]  99%      8802304 bytesUpload	[======================== ]  99%      9261056 bytesUpload	[======================== ]  99%      9723904 bytesUpload	[======================== ]  99%     10182656 bytesUpload	[======================== ]  99%     10645504 bytesUpload	[======================== ]  99%     11108352 bytesUpload	[======================== ]  99%     11571200 bytesUpload	[======================== ]  99%     12029952 bytesUpload	[======================== ]  99%     12492800 bytesUpload	[======================== ]  99%     12951552 bytesUpload	[======================== ]  99%     13414400 bytesUpload	[======================== ]  99%     13877248 bytesUpload	[======================== ]  99%     14336000 bytesUpload	[======================== ]  99%     14798848 bytesUpload	[======================== ]  99%     15261696 bytesUpload	[======================== ]  99%     15724544 bytesUpload	[======================== ]  99%     16183296 bytesUpload	[======================== ]  99%     16646144 bytesUpload	[======================== ]  99%     17104896 bytesUpload	[======================== ]  99%     17567744 bytesUpload	[======================== ]  99%     18030592 bytesUpload	[======================== ]  99%     18489344 bytesUpload	[======================== ]  99%     18952192 bytesUpload	[======================== ]  99%     19415040 bytesUpload	[======================== ]  99%     19877888 bytesUpload	[======================== ]  99%     20336640 bytesUpload	[======================== ]  99%     20799488 bytesUpload	[======================== ]  99%     21258240 bytesUpload	[======================== ]  99%     21721088 bytesUpload	[======================== ]  99%     22183936 bytesUpload	[======================== ]  99%     22642688 bytesUpload	[======================== ]  99%     23105536 bytesUpload	[======================== ]  99%     23568384 bytesUpload	[======================== ]  99%     24031232 bytesUpload	[======================== ]  99%     24489984 bytesUpload	[======================== ]  99%     24952832 bytesUpload	[=========================] 100%     25165828 bytes
+Upload done.
+Received a total of 25165828 bytes

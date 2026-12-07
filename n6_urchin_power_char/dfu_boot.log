@@ -1,0 +1,21 @@
+dfu-util 0.11
+
+Copyright 2005-2009 Weston Schmidt, Harald Welte and OpenMoko Inc.
+Copyright 2010-2021 Tormod Volden and Stefan Schmidt
+This program is Free Software and has ABSOLUTELY NO WARRANTY
+Please report bugs to http://sourceforge.net/p/dfu-util/tickets/
+
+Opening DFU capable USB device...
+Device ID 37c5:9206
+Device DFU version 0101
+Claiming USB DFU Interface...
+Setting Alternate Interface #2 ...
+Determining device status...
+DFU state(2) = dfuIDLE, status(0) = No error condition is present
+DFU mode device DFU version 0101
+Device returned transfer size 4096
+Copying data from DFU device to PC
+Upload	[                         ]   0%            0 bytesUpload	[======================== ]  99%         4096 bytesUpload	[======================== ]  99%       110592 bytesUpload	[======================== ]  99%       573440 bytesUpload	[======================== ]  99%      1032192 bytesUpload	[======================== ]  99%      1499136 bytesUpload	[======================== ]  99%      1957888 bytesUpload	[======================== ]  99%      2420736 bytesUpload	[======================== ]  99%      2879488 bytesUpload	[======================== ]  99%      3342336 bytesUpload	[======================== ]  99%      3805184 bytesUpload	[=========================] 100%      4194308 bytes
+Upload done.
+Received a total of 4194308 bytes
+Resetting USB to switch back to Run-Time mode
