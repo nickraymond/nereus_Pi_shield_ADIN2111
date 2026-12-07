@@ -1,0 +1,213 @@
+{
+ "deep_sleep": {
+  "n": 59536,
+  "seconds": 297.67,
+  "mw_mean": 14.55,
+  "mw_std": 2.69,
+  "ma_mean": 2.826,
+  "ma_std": 0.523,
+  "mw_p01": 12.3,
+  "mw_p99": 16.5,
+  "bus_v_mean": 5.149
+ },
+ "idle": {
+  "n": 48000,
+  "seconds": 239.99,
+  "mw_mean": 523.91,
+  "mw_std": 5.24,
+  "ma_mean": 102.249,
+  "ma_std": 1.032,
+  "mw_p01": 516.1,
+  "mw_p99": 530.0,
+  "bus_v_mean": 5.124
+ },
+ "hd720": {
+  "n": 48003,
+  "seconds": 240.01,
+  "mw_mean": 873.93,
+  "mw_std": 14.68,
+  "ma_mean": 171.074,
+  "ma_std": 2.897,
+  "mw_p01": 812.6,
+  "mw_p99": 891.5,
+  "bus_v_mean": 5.109
+ },
+ "hd720_inf": {
+  "n": 48006,
+  "seconds": 240.02,
+  "mw_mean": 1017.82,
+  "mw_std": 145.75,
+  "ma_mean": 199.499,
+  "ma_std": 28.858,
+  "mw_p01": 824.8,
+  "mw_p99": 1493.8,
+  "bus_v_mean": 5.103
+ },
+ "fhd1080": {
+  "n": 48005,
+  "seconds": 240.02,
+  "mw_mean": 893.24,
+  "mw_std": 24.13,
+  "ma_mean": 174.871,
+  "ma_std": 4.773,
+  "mw_p01": 813.8,
+  "mw_p99": 916.1,
+  "bus_v_mean": 5.108
+ },
+ "fhd1080_inf": {
+  "n": 48009,
+  "seconds": 240.04,
+  "mw_mean": 1034.76,
+  "mw_std": 135.87,
+  "ma_mean": 202.851,
+  "ma_std": 26.908,
+  "mw_p01": 887.4,
+  "mw_p99": 1510.1,
+  "bus_v_mean": 5.102
+ },
+ "max2592": {
+  "n": 48003,
+  "seconds": 240.01,
+  "mw_mean": 922.53,
+  "mw_std": 15.58,
+  "ma_mean": 180.659,
+  "ma_std": 3.055,
+  "mw_p01": 842.5,
+  "mw_p99": 935.0,
+  "bus_v_mean": 5.106
+ },
+ "max2592_inf": {
+  "n": 48006,
+  "seconds": 240.03,
+  "mw_mean": 1027.32,
+  "mw_std": 129.13,
+  "ma_mean": 201.358,
+  "ma_std": 25.579,
+  "mw_p01": 902.4,
+  "mw_p99": 1515.9,
+  "bus_v_mean": 5.103
+ },
+ "_board_results": {
+  "hd720_warm": {
+   "frames": 585,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 20.0,
+   "fps": 29.25,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 263889.9307
+  },
+  "hd720": {
+   "frames": 7043,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 240.03,
+   "fps": 29.34,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 264129.9496
+  },
+  "hd720_inf_warm": {
+   "frames": 587,
+   "inferences": 587,
+   "detections": 0,
+   "seconds": 20.03,
+   "fps": 29.3,
+   "inferences_per_s": 29.3,
+   "pi_mono_end": 264149.9875
+  },
+  "hd720_inf": {
+   "frames": 7043,
+   "inferences": 7043,
+   "detections": 0,
+   "seconds": 240.03,
+   "fps": 29.34,
+   "inferences_per_s": 29.34,
+   "pi_mono_end": 264390.0198
+  },
+  "fhd1080_warm": {
+   "frames": 584,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 20.02,
+   "fps": 29.16,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 264410.4411
+  },
+  "fhd1080": {
+   "frames": 7043,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 240.03,
+   "fps": 29.34,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 264650.4688
+  },
+  "fhd1080_inf_warm": {
+   "frames": 586,
+   "inferences": 586,
+   "detections": 0,
+   "seconds": 20.02,
+   "fps": 29.26,
+   "inferences_per_s": 29.26,
+   "pi_mono_end": 264670.495
+  },
+  "fhd1080_inf": {
+   "frames": 7043,
+   "inferences": 7043,
+   "detections": 0,
+   "seconds": 240.03,
+   "fps": 29.34,
+   "inferences_per_s": 29.34,
+   "pi_mono_end": 264910.5368
+  },
+  "max2592_warm": {
+   "frames": 584,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 20.01,
+   "fps": 29.19,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 264930.966
+  },
+  "max2592": {
+   "frames": 7043,
+   "inferences": 0,
+   "detections": 0,
+   "seconds": 240.03,
+   "fps": 29.34,
+   "inferences_per_s": 0.0,
+   "pi_mono_end": 265170.9838
+  },
+  "max2592_inf_warm": {
+   "frames": 415,
+   "inferences": 415,
+   "detections": 0,
+   "seconds": 20.04,
+   "fps": 20.71,
+   "inferences_per_s": 20.71,
+   "pi_mono_end": 265191.0209
+  },
+  "max2592_inf": {
+   "frames": 4974,
+   "inferences": 4974,
+   "detections": 0,
+   "seconds": 240.0,
+   "fps": 20.72,
+   "inferences_per_s": 20.72,
+   "pi_mono_end": 265431.054
+  }
+ },
+ "_board_info": [
+  "model { model_size: 3233408, model_addr: 0x708a4f60, ram_size: 195648, ram_addr: 0x3410b420, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }",
+  "cam hd720 1280x720 framerate 30",
+  "cam fhd1080 1920x1080 framerate 30",
+  "cam max2592 2592x1944 framerate 30"
+ ],
+ "_source": {
+  "csv": "power_20261207T000149Z.csv",
+  "rows": 480000,
+  "read_errors": 0,
+  "sample_dt_ms": 5.0,
+  "wake_after_sleep_s": 300.18
+ }
+}

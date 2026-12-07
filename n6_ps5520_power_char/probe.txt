@@ -1,0 +1,17 @@
+v1.28.0-49 on 2026-07-02 b'020023000450433547373200'
+cid 0x5520 [21792, 20727]
+RGB565 HD 1280x720 fps 29.3 predict_ms 28.4 loop_fps 29.9
+RGB565 SXGAM 1280x960 fps 29.3 predict_ms 22.4 loop_fps 30.3
+RGB565 FHD 1920x1080 fps 29.3 predict_ms 32.1 loop_fps 29.2
+RGB565 QHD 2560x1440 fps 29.3 predict_ms 36.1 loop_fps 26.6
+RGB565 WQXGA2 2592x1944 fps 29.3 predict_ms 44.0 loop_fps 20.5
+YUV422 HD ERR RuntimeError('Sensor control failed.',)
+YUV422 SXGAM ERR RuntimeError('Sensor control failed.',)
+YUV422 FHD ERR RuntimeError('Sensor control failed.',)
+YUV422 QHD ERR RuntimeError('Sensor control failed.',)
+YUV422 WQXGA2 ERR RuntimeError('Sensor control failed.',)
+JPEG HD ERR RuntimeError('Sensor control failed.',)
+JPEG SXGAM ERR RuntimeError('Sensor control failed.',)
+JPEG FHD ERR RuntimeError('Sensor control failed.',)
+JPEG QHD ERR RuntimeError('Sensor control failed.',)
+JPEG WQXGA2 ERR RuntimeError('Sensor control failed.',)

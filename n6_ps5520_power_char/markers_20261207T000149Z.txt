@@ -1,0 +1,226 @@
+263609.5426 #P 126444 idle_warm
+263629.5480 #P 146444 idle
+263869.5422 #I model { model_size: 3233408, model_addr: 0x708a4f60, ram_size: 195648, ram_addr: 0x3410b420, input_shape: ((1, 192, 192, 3),), input_scale: (0.00392157,), input_zero_point: (0,), input_dtype: ('B',), output_shape: ((1, 5, 756),), output_scale: (1.0,), output_zero_point: (0,), output_dtype: ('f',) }
+263869.9346 #I cam hd720 1280x720 framerate 30
+263869.9348 #P 386835 hd720_warm
+263879.9431 #S 396851 hd720_warm fps 29.15
+263889.9307 #R 406837 hd720_warm frames 585 infs 0 dets 0 s 20.00 fps 29.25 inf_per_s 0.00
+263889.9308 #P 406837 hd720
+263899.9486 #S 416857 hd720 fps 29.34
+263909.9668 #S 426876 hd720 fps 29.34
+263919.9849 #S 436896 hd720 fps 29.34
+263930.0129 #S 446916 hd720 fps 29.34
+263940.0311 #S 456936 hd720 fps 29.34
+263950.0486 #S 466955 hd720 fps 29.34
+263960.0664 #S 476975 hd720 fps 29.34
+263970.0840 #S 486995 hd720 fps 29.34
+263980.1015 #S 497015 hd720 fps 29.34
+263990.1297 #S 507034 hd720 fps 29.34
+264000.1467 #S 517054 hd720 fps 29.34
+264010.1648 #S 527074 hd720 fps 29.34
+264020.1831 #S 537093 hd720 fps 29.34
+264030.2010 #S 547113 hd720 fps 29.34
+264040.2195 #S 557133 hd720 fps 29.34
+264050.2370 #S 567153 hd720 fps 29.34
+264060.2646 #S 577172 hd720 fps 29.34
+264070.2828 #S 587192 hd720 fps 29.34
+264080.3006 #S 597212 hd720 fps 29.34
+264090.3187 #S 607232 hd720 fps 29.34
+264100.3374 #S 617251 hd720 fps 29.34
+264110.3554 #S 627271 hd720 fps 29.34
+264120.3728 #S 637291 hd720 fps 29.34
+264129.9496 #R 646868 hd720 frames 7043 infs 0 dets 0 s 240.03 fps 29.34 inf_per_s 0.00
+264129.9497 #P 646868 hd720_inf_warm
+264139.9680 #S 656881 hd720_inf_warm fps 29.26
+264149.9864 #S 666901 hd720_inf_warm fps 29.34
+264149.9875 #R 666901 hd720_inf_warm frames 587 infs 587 dets 0 s 20.03 fps 29.30 inf_per_s 29.30
+264149.9877 #P 666901 hd720_inf
+264160.0060 #S 676921 hd720_inf fps 29.34
+264170.0241 #S 686940 hd720_inf fps 29.34
+264180.0416 #S 696960 hd720_inf fps 29.34
+264190.0605 #S 706980 hd720_inf fps 29.34
+264200.0881 #S 716999 hd720_inf fps 29.34
+264210.1058 #S 727019 hd720_inf fps 29.34
+264220.1177 #S 737039 hd720_inf fps 29.34
+264230.1455 #S 747058 hd720_inf fps 29.34
+264240.1639 #S 757078 hd720_inf fps 29.34
+264250.1815 #S 767097 hd720_inf fps 29.34
+264260.1991 #S 777119 hd720_inf fps 29.34
+264270.2175 #S 787137 hd720_inf fps 29.35
+264280.2348 #S 797158 hd720_inf fps 29.34
+264290.2626 #S 807178 hd720_inf fps 29.34
+264300.2801 #S 817197 hd720_inf fps 29.34
+264310.2977 #S 827217 hd720_inf fps 29.34
+264320.3158 #S 837237 hd720_inf fps 29.34
+264330.3334 #S 847256 hd720_inf fps 29.34
+264340.3522 #S 857275 hd720_inf fps 29.34
+264350.3707 #S 867295 hd720_inf fps 29.34
+264360.3891 #S 877315 hd720_inf fps 29.34
+264370.4163 #S 887335 hd720_inf fps 29.34
+264380.4347 #S 897354 hd720_inf fps 29.34
+264390.0198 #R 906932 hd720_inf frames 7043 infs 7043 dets 0 s 240.03 fps 29.34 inf_per_s 29.34
+264390.4225 #I cam fhd1080 1920x1080 framerate 30
+264390.4226 #P 907341 fhd1080_warm
+264400.4213 #S 917346 fhd1080_warm fps 29.19
+264410.4401 #S 927366 fhd1080_warm fps 29.14
+264410.4411 #R 927366 fhd1080_warm frames 584 infs 0 dets 0 s 20.02 fps 29.16 inf_per_s 0.00
+264410.4413 #P 927366 fhd1080
+264420.4589 #S 937386 fhd1080 fps 29.34
+264430.4767 #S 947405 fhd1080 fps 29.34
+264440.5051 #S 957425 fhd1080 fps 29.34
+264450.5231 #S 967445 fhd1080 fps 29.34
+264460.5410 #S 977465 fhd1080 fps 29.34
+264470.5584 #S 987484 fhd1080 fps 29.34
+264480.5775 #S 997504 fhd1080 fps 29.34
+264490.5957 #S 1007524 fhd1080 fps 29.34
+264500.6133 #S 1017544 fhd1080 fps 29.34
+264510.6421 #S 1027563 fhd1080 fps 29.34
+264520.6599 #S 1037583 fhd1080 fps 29.34
+264530.6773 #S 1047603 fhd1080 fps 29.34
+264540.6949 #S 1057623 fhd1080 fps 29.34
+264550.7124 #S 1067642 fhd1080 fps 29.34
+264560.7301 #S 1077662 fhd1080 fps 29.34
+264570.7582 #S 1087682 fhd1080 fps 29.34
+264580.7756 #S 1097702 fhd1080 fps 29.34
+264590.7939 #S 1107721 fhd1080 fps 29.34
+264600.8116 #S 1117741 fhd1080 fps 29.34
+264610.8300 #S 1127761 fhd1080 fps 29.34
+264620.8472 #S 1137780 fhd1080 fps 29.34
+264630.8748 #S 1147800 fhd1080 fps 29.34
+264640.8928 #S 1157820 fhd1080 fps 29.34
+264650.4688 #R 1167397 fhd1080 frames 7043 infs 0 dets 0 s 240.03 fps 29.34 inf_per_s 0.00
+264650.4690 #P 1167397 fhd1080_inf_warm
+264660.4663 #S 1177400 fhd1080_inf_warm fps 29.19
+264670.4943 #S 1187421 fhd1080_inf_warm fps 29.34
+264670.4950 #R 1187421 fhd1080_inf_warm frames 586 infs 586 dets 0 s 20.02 fps 29.26 inf_per_s 29.26
+264670.4952 #P 1187421 fhd1080_inf
+264680.5130 #S 1197441 fhd1080_inf fps 29.34
+264690.5318 #S 1207460 fhd1080_inf fps 29.34
+264700.5495 #S 1217478 fhd1080_inf fps 29.35
+264710.5678 #S 1227500 fhd1080_inf fps 29.34
+264720.5853 #S 1237519 fhd1080_inf fps 29.34
+264730.6040 #S 1247537 fhd1080_inf fps 29.35
+264740.6214 #S 1257558 fhd1080_inf fps 29.34
+264750.6497 #S 1267579 fhd1080_inf fps 29.34
+264760.6683 #S 1277598 fhd1080_inf fps 29.34
+264770.6863 #S 1287618 fhd1080_inf fps 29.34
+264780.7048 #S 1297637 fhd1080_inf fps 29.34
+264790.7228 #S 1307657 fhd1080_inf fps 29.34
+264800.7408 #S 1317677 fhd1080_inf fps 29.34
+264810.7584 #S 1327696 fhd1080_inf fps 29.34
+264820.7771 #S 1337717 fhd1080_inf fps 29.34
+264830.7952 #S 1347736 fhd1080_inf fps 29.34
+264840.8232 #S 1357756 fhd1080_inf fps 29.34
+264850.8410 #S 1367775 fhd1080_inf fps 29.34
+264860.8584 #S 1377796 fhd1080_inf fps 29.34
+264870.8765 #S 1387816 fhd1080_inf fps 29.34
+264880.8940 #S 1397835 fhd1080_inf fps 29.34
+264890.9225 #S 1407855 fhd1080_inf fps 29.34
+264900.9404 #S 1417875 fhd1080_inf fps 29.34
+264910.5368 #R 1427451 fhd1080_inf frames 7043 infs 7043 dets 0 s 240.03 fps 29.34 inf_per_s 29.34
+264910.9497 #I cam max2592 2592x1944 framerate 30
+264910.9500 #P 1427891 max2592_warm
+264920.9780 #S 1437913 max2592_warm fps 29.24
+264930.9660 #R 1447899 max2592_warm frames 584 infs 0 dets 0 s 20.01 fps 29.19 inf_per_s 0.00
+264930.9662 #P 1447899 max2592
+264940.9749 #S 1457919 max2592 fps 29.34
+264951.0024 #S 1467938 max2592 fps 29.34
+264961.0199 #S 1477958 max2592 fps 29.34
+264971.0383 #S 1487978 max2592 fps 29.34
+264981.0560 #S 1497998 max2592 fps 29.34
+264991.0738 #S 1508017 max2592 fps 29.34
+265001.1009 #S 1518037 max2592 fps 29.34
+265011.1190 #S 1528057 max2592 fps 29.34
+265021.1366 #S 1538077 max2592 fps 29.34
+265031.1547 #S 1548096 max2592 fps 29.34
+265041.1733 #S 1558116 max2592 fps 29.34
+265051.2003 #S 1568136 max2592 fps 29.34
+265061.2191 #S 1578156 max2592 fps 29.34
+265071.2371 #S 1588175 max2592 fps 29.34
+265081.2545 #S 1598195 max2592 fps 29.34
+265091.2729 #S 1608215 max2592 fps 29.34
+265101.2902 #S 1618235 max2592 fps 29.34
+265111.3091 #S 1628254 max2592 fps 29.34
+265121.3272 #S 1638274 max2592 fps 29.34
+265131.3546 #S 1648294 max2592 fps 29.34
+265141.3726 #S 1658313 max2592 fps 29.34
+265151.3906 #S 1668333 max2592 fps 29.34
+265161.4085 #S 1678353 max2592 fps 29.34
+265170.9838 #R 1687930 max2592 frames 7043 infs 0 dets 0 s 240.03 fps 29.34 inf_per_s 0.00
+265170.9840 #P 1687930 max2592_inf_warm
+265180.9918 #S 1697936 max2592_inf_warm fps 20.69
+265191.0203 #S 1707966 max2592_inf_warm fps 20.74
+265191.0209 #R 1707966 max2592_inf_warm frames 415 infs 415 dets 0 s 20.04 fps 20.71 inf_per_s 20.71
+265191.0211 #P 1707966 max2592_inf
+265201.0595 #S 1718003 max2592_inf fps 20.73
+265211.0970 #S 1728039 max2592_inf fps 20.73
+265221.1351 #S 1738080 max2592_inf fps 20.72
+265231.1538 #S 1748101 max2592_inf fps 20.76
+265241.1824 #S 1758135 max2592_inf fps 20.73
+265251.1906 #S 1768137 max2592_inf fps 20.70
+265261.2194 #S 1778161 max2592_inf fps 20.75
+265271.2468 #S 1788197 max2592_inf fps 20.73
+265281.2755 #S 1798228 max2592_inf fps 20.74
+265291.3141 #S 1808264 max2592_inf fps 20.73
+265301.3519 #S 1818300 max2592_inf fps 20.73
+265311.3901 #S 1828344 max2592_inf fps 20.71
+265321.4282 #S 1838381 max2592_inf fps 20.72
+265331.4665 #S 1848417 max2592_inf fps 20.73
+265341.5041 #S 1858454 max2592_inf fps 20.72
+265351.5524 #S 1868502 max2592_inf fps 20.70
+265361.5805 #S 1878528 max2592_inf fps 20.75
+265371.6082 #S 1888557 max2592_inf fps 20.74
+265381.6462 #S 1898602 max2592_inf fps 20.71
+265391.6841 #S 1908640 max2592_inf fps 20.72
+265401.7225 #S 1918677 max2592_inf fps 20.72
+265411.7312 #S 1928680 max2592_inf fps 20.69
+265421.7591 #S 1938713 max2592_inf fps 20.73
+265431.0540 #R 1947968 max2592_inf frames 4974 infs 4974 dets 0 s 240.00 fps 20.72 inf_per_s 20.72
+265431.0541 #P 1948009 deepsleep
+265431.3587 Traceback (most recent call last):
+265431.3601   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/main.py", line 622, in main
+265431.3601     handler_func(state, args)
+265431.3601     ~~~~~~~~~~~~^^^^^^^^^^^^^
+265431.3602   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 515, in do_run
+265431.3602     _do_execbuffer(state, buf, args.follow)
+265431.3602     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+265431.3602   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 489, in _do_execbuffer
+265431.3602     ret, ret_err = state.transport.follow(timeout=None, data_consumer=stdout_write_bytes)
+265431.3602                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+265431.3602   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 220, in follow
+265431.3602     data = self.read_until(1, b"\x04", timeout=timeout, data_consumer=data_consumer)
+265431.3602   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 158, in read_until
+265431.3602     if self.is_pty or self.serial.inWaiting() > 0:
+265431.3602                       ~~~~~~~~~~~~~~~~~~~~~^^
+265431.3602   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialutil.py", line 594, in inWaiting
+265431.3602     return self.in_waiting
+265431.3602            ^^^^^^^^^^^^^^^
+265431.3602   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialposix.py", line 549, in in_waiting
+265431.3602     s = fcntl.ioctl(self.fd, TIOCINQ, TIOCM_zero_str)
+265431.3602 OSError: [Errno 5] Input/output error
+265431.3602 
+265431.3602 During handling of the above exception, another exception occurred:
+265431.3602 
+265431.3602 Traceback (most recent call last):
+265431.3607   File "/home/pi/nereus-camera-test-rig/.venv/bin/mpremote", line 8, in <module>
+265431.3607     sys.exit(main())
+265431.3607              ~~~~^^
+265431.3607   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/main.py", line 644, in main
+265431.3607     do_disconnect(state)
+265431.3608     ~~~~~~~~~~~~~^^^^^^^
+265431.3608   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/commands.py", line 89, in do_disconnect
+265431.3608     state.transport.close()
+265431.3608     ~~~~~~~~~~~~~~~~~~~~~^^
+265431.3608   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 132, in close
+265431.3608     raise er
+265431.3608   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/mpremote/transport_serial.py", line 125, in close
+265431.3608     self.serial.rts = False
+265431.3608     ^^^^^^^^^^^^^^^
+265431.3608   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialutil.py", line 463, in rts
+265431.3608     self._update_rts_state()
+265431.3608     ~~~~~~~~~~~~~~~~~~~~~~^^
+265431.3608   File "/home/pi/nereus-camera-test-rig/.venv/lib/python3.13/site-packages/serial/serialposix.py", line 708, in _update_rts_state
+265431.3608     fcntl.ioctl(self.fd, TIOCMBIC, TIOCM_RTS_str)
+265431.3608     ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+265431.3608 OSError: [Errno 5] Input/output error
+265431.4020 #P - deepsleep_end_expected
