@@ -19,6 +19,21 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-16 — bench — bench-power skill (INA3221 on nereus001)
+
+**Branch:** `claude/project-thread-zfefm4` (from `claude/project-thread-tbhhx5`, which holds the power runs; no PR)
+**Files touched:** new `.claude/skills/bench-power/` (SKILL.md, `log_power.py`, `run_power.sh`, `power_windows.py`)
+**ERC:** not run (no KiCad file touched)  ·  **Net diff:** none
+**Done:**
+- Skill for Nick's "see the hil repo for instructions on power monitoring then make it a skill". `power_windows.py` gives the same
+  mean mW and mA as `n6_urchin_power_char/stats.json` on all six model windows; the logger read CH1 live (5.10 V, 164 mA).
+**Broke/surprised us:**
+- `nereus_hil_testing` has no power instructions; they are in `ADIN_SPI_OpenMV` `pi/workbench/POWER_RIG.md` (nereus000).
+- The N6 no longer has m2 / m3 in `/rom` (17 stock files) and is back on stock v5.0.1, not the H.264 build.
+**Next:** first real run of `run_power.sh` on the N6 (so far only run with a fake board and meter).
+
+---
+
 ## 2026-12-04 — Sprint S11 — JLC order notes, cover sheet stackup and renders, U1 LCSC field
 
 **Branch:** `2026-12-04` (Nick's dated branch; no PR; merge to main after the order is placed, Nick's call)
