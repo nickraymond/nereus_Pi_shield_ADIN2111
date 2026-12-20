@@ -83,12 +83,15 @@ and 0b happen before the Pi is stacked on the shield.
 
 ```
 WAITING S3_j8_plug_on: Fit the J8 test plug (pins 1-2 shorted: wiper to 3V3)
-        answer: shieldtest record --board NS-07 --key S3_j8_plug_on --value <done>
+        answer (from bringup/): python3 -m shieldtest record --board NS-07 --key S3_j8_plug_on --value <done>
 ```
 
 and waits (default 1 h). On a terminal it reads the answer from stdin. An agent runs the stage in the
-background, relays the prompt, and answers from a second SSH call with `shieldtest record`;
-`shieldtest pending --board NS-07` shows what is being waited for.
+background with `--no-tty` (for example `nohup sudo python3 -m shieldtest run --board NS-07 --no-tty
+> run.out 2>&1 &`), relays the prompt to Nick, and answers from a second SSH call with
+`python3 -m shieldtest record`; `python3 -m shieldtest pending --board NS-07` shows what is being waited for.
+GPIO outputs are set with the `pinctrl` CLI, so they hold their level after the runner exits; the runner
+puts the board in its safe state (payload off, motor asleep, PWM off) at start, at end and on SIGINT/SIGTERM.
 
 ### Order on the bench
 
@@ -121,6 +124,6 @@ Checked off the hardware: unit tests on a simulated board (frame format and CRC 
 driver, every stage passing, and injected faults each caught: wrong chip ID, CRC errors at 25 MHz, Generic
 PHY, missing INA232, stuck I2C3, open motor, dead payload switch, over-current abort, a short in the probe
 readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.html's pass rules match
-stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, lgpio, the PWM
+stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, pinctrl GPIO, the PWM
 chip, `pinctrl` output parsing, the module build script, and the register details marked "confirm on
 unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode).

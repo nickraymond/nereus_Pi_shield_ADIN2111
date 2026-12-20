@@ -7,6 +7,7 @@ ceiling raised. TPS26621 limits at 6.636 / R34 = 0.73 A and retries on its own (
 """
 
 from .. import pins
+from ..runner import Abort
 from .common import prepare
 
 ID = "5"
@@ -58,8 +59,20 @@ def overload(ctx):
     ctx.ask("S5_overload_setup", "Overload test: set the bench supply limit to 1.5 A, swap the J5 load to "
             "22 ohm 25 W, motor off", "action")
     ctx.ceiling_a = ctx.limits["ceilings_a"]["5_overload"]
-    peak, fault_seen = 0.0, False
     hw.gpio.output(pins.PAYLOAD_EN, 1)
+    try:
+        peak, fault_seen = _overload_samples(ctx)
+    except Abort as e:
+        raise Abort("%s. RESTORE THE BENCH: J5 load back to 1 kohm (or off), supply limit back to 400 mA" % e)
+    _, base = ctx.avg_power(0.5)
+    ctx.measure("S5_overload_a", peak - base, "A", note="peak input step over 1.5 s with EN high")
+    ctx.check("S5_overload_fault_seen", fault_seen, "~PAYLOAD_FAULT went low at least once")
+    ctx.ask("S5_overload_restore", "Restore: J5 load back to 1 kohm (or off), bench limit back to 400 mA", "action")
+
+
+def _overload_samples(ctx):
+    hw = ctx.hw
+    peak, fault_seen = 0.0, False
     try:
         for _ in range(30):
             ctx.sleep(0.05)
@@ -68,7 +81,4 @@ def overload(ctx):
     finally:
         hw.gpio.output(pins.PAYLOAD_EN, 0)
         ctx.ceiling_a = ctx.limits["ceilings_a"]["5"]
-    _, base = ctx.avg_power(0.5)
-    ctx.measure("S5_overload_a", peak - base, "A", note="peak input step over 1.5 s with EN high")
-    ctx.check("S5_overload_fault_seen", fault_seen, "~PAYLOAD_FAULT went low at least once")
-    ctx.ask("S5_overload_restore", "Restore: J5 load back to 1 kohm (or off), bench limit back to 400 mA", "action")
+    return peak, fault_seen

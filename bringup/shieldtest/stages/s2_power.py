@@ -33,7 +33,8 @@ def run(ctx):
     mfr = hw.ina.mfr_id()
     ctx.check("S2_ina_mfr_id", mfr == ina_mod.MFR_ID, "read 0x%04X, want 0x5449 ('TI')" % mfr)
     cfg, cal = setup_monitor(ctx)
-    ctx.check("S2_ina_config_readback", cfg == ina_mod.CONFIG, "config read back 0x%04X" % cfg)
+    ctx.check("S2_ina_config_readback", cfg & 0x1FFF == ina_mod.CONFIG & 0x1FFF,
+              "config read back 0x%04X (bits 15-13 are reset/reserved: reset value 0x4127)" % cfg)
     ctx.check("S2_ina_cal_readback", cal == ina_mod.SHUNT_CAL, "calibration read back %d" % cal)
     ctx.sleep(0.2)
 
@@ -72,7 +73,19 @@ def run(ctx):
         ctx.ask("S2_uart_jumper_off", "Remove the J15 TX-RX jumper", "action")
 
 
+GETTYS = "serial-getty@ttyS0.service serial-getty@ttyAMA0.service"
+
+
 def uart_loopback(sh):
+    """J15 TX-RX loopback on /dev/serial0, with the serial console's getty stopped so it can't read or echo."""
+    sh.run("systemctl stop %s" % GETTYS)
+    try:
+        return _loop(sh)
+    finally:
+        sh.run("systemctl start %s" % GETTYS)
+
+
+def _loop(sh):
     rc, out = sh.run("python3 - <<'EOF'\n"
                      "import os, termios, time\n"
                      "fd = os.open('/dev/serial0', os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)\n"

@@ -46,7 +46,8 @@ def make_hw(sim=False, sim_board=None):
                   board.clock, lambda hz: _sim_spi(s, board, hz), lambda bus: s.SimI2C(board, bus),
                   sim_board=board)
     from . import linux
-    return Hw(linux.I2C(pins.I2C0_BUS), linux.GPIO(), _LazyPWM(), linux.Shell(), RealClock(),
+    sh = linux.Shell()
+    return Hw(linux.I2C(pins.I2C0_BUS), linux.GPIO(sh), _LazyPWM(), sh, RealClock(),
               lambda hz: linux.SPI(pins.SPI_BUS, pins.SPI_CS, hz), linux.I2C)
 
 
@@ -72,5 +73,8 @@ class _LazyPWM:
         self._get().set(ch, freq_hz, duty)
 
     def off(self, ch):
-        if self._p is not None:
-            self._p.off(ch)
+        """Also stops PWM left running by an earlier process that died (sysfs state outlives it)."""
+        try:
+            self._get().off(ch)
+        except Exception:
+            pass

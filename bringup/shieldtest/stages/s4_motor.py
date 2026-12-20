@@ -7,6 +7,7 @@ With a motor (`--motor-load motor`) the currents are recorded, not checked.
 """
 
 from .. import pins
+from ..runner import parse_number
 from .common import prepare
 
 ID = "4"
@@ -50,7 +51,7 @@ def run(ctx):
     check("S4_input_delta_ma", (a_fwd - base_a) * 1000, "mA")
     if ctx.opts.get("detailed"):
         v = ctx.ask("S4_tp38_loaded_v", "Meter: TP38 5V_PI to GND with the motor load on, volts", "value")
-        ctx.measure("S4_tp38_loaded_v", float(v), "V")
+        ctx.measure("S4_tp38_loaded_v", parse_number(v), "V")
 
     _drive(ctx, 0.0, 1.0)
     check("S4_visen_rev_v", visen())

@@ -1,4 +1,4 @@
-"""Real hardware access on the Pi: I2C (smbus2), SPI (spidev), GPIO (lgpio), PWM (sysfs), shell.
+"""Real hardware access on the Pi: I2C (smbus2), SPI (spidev), GPIO (pinctrl), PWM (sysfs), shell.
 
 Imports of the Pi-only modules happen inside the constructors, so the package imports and its unit
 tests run on any machine. Each failure names what to install (bringup/pi/setup_host.sh installs them).
@@ -69,33 +69,32 @@ class SPI:
 
 
 class GPIO:
-    def __init__(self, chip=0):
-        self.lg = _need("lgpio", "python3-lgpio")
-        self.h = self.lg.gpiochip_open(chip)
-        self.claimed = {}
+    """GPIO through Raspberry Pi OS's `pinctrl` tool, which writes the pin registers directly.
+
+    Not a gpiod/lgpio line claim on purpose: a claimed line is handed back to the kernel when the process
+    exits, and pinctrl-bcm2835 then turns the pin into an input (unless persist_gpio_outputs=1), which
+    would drop ADIN_PWR (R43 pull-down) and leave nSLEEP to the SoC's pull-up. A pinctrl setting stays
+    after the runner exits. Pins owned by a kernel driver (GPIO24 while adin1110 is bound) are only
+    driven by the stages while that driver is unbound.
+    """
+
+    def __init__(self, sh=None):
+        self.sh = sh or Shell()
+        rc, out = self.sh.run("pinctrl help")
+        if rc == 127:
+            raise HwError("`pinctrl` not found: it ships with Raspberry Pi OS (package raspi-utils)")
 
     def output(self, pin, level):
-        if self.claimed.get(pin) != "out":
-            self.lg.gpio_claim_output(self.h, pin, int(level))
-            self.claimed[pin] = "out"
-        else:
-            self.lg.gpio_write(self.h, pin, int(level))
+        self.sh.run("pinctrl set %d op %s" % (pin, "dh" if level else "dl"), check=True)
 
     def input(self, pin):
-        if self.claimed.get(pin) != "in":
-            self.lg.gpio_claim_input(self.h, pin)
-            self.claimed[pin] = "in"
-        return self.lg.gpio_read(self.h, pin)
+        return pinctrl_get(pin, run=self.sh.run)[2]
 
     def release(self, pin):
-        if pin in self.claimed:
-            self.lg.gpio_free(self.h, pin)
-            del self.claimed[pin]
+        pass  # nothing is claimed
 
     def close(self):
-        for pin in list(self.claimed):
-            self.release(pin)
-        self.lg.gpiochip_close(self.h)
+        pass
 
 
 def pinctrl_get(pin, run=None):

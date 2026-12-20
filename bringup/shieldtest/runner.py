@@ -15,6 +15,7 @@ import json
 import math
 import os
 import re
+import signal
 import sys
 import time
 import traceback
@@ -36,6 +37,27 @@ def _home():
 
 def default_data_root():
     return os.environ.get("SHIELDTEST_DATA", os.path.join(_home(), "NereusData/nereus_Pi_shield_ADIN2111/bringup"))
+
+
+def own_chain(path):
+    """chown `path` and each parent up to (not including) the user's home: makedirs under sudo made them root's."""
+    home = os.path.abspath(_home())
+    p = os.path.abspath(path)
+    chain = []
+    while p.startswith(home + os.sep):
+        chain.append(p)
+        p = os.path.dirname(p)
+    for c in chain:
+        own_one(c)
+
+
+def own_one(path):
+    uid, gid = os.environ.get("SUDO_UID"), os.environ.get("SUDO_GID")
+    if uid and gid and hasattr(os, "geteuid") and os.geteuid() == 0:
+        try:
+            os.chown(path, int(uid), int(gid))
+        except OSError:
+            pass
 
 
 def own(*paths):
@@ -308,7 +330,7 @@ class Ctx:
         self.manual.set_pending(key, prompt, kind)
         self.log.event(stage=self.stage, event="waiting", key=key, prompt=prompt, kind=kind)
         self.out("WAITING %s: %s" % (key, prompt))
-        self.out("        answer: shieldtest record --board %s --key %s --value <%s>"
+        self.out("        answer (from bringup/): python3 -m shieldtest record --board %s --key %s --value <%s>"
                  % (self.board, key, {"action": "done", "yesno": "yes|no"}.get(kind, "reading")))
         if self.answer_fn is not None:
             ans = self.answer_fn(key, prompt, kind)
@@ -336,7 +358,7 @@ class Ctx:
 def parse_number(s):
     """A bench reading, typed in the unit its row shows: '3.31', '12k', '4.7 kohm', 'OL', 'open', '1M'.
 
-    k = 1e3 and M = 1e6 (resistance). Milli prefixes are refused rather than guessed: type '45' in a
+    k = 1e3 and M or meg = 1e6 (resistance). A lowercase m and milli prefixes are refused rather than guessed: type '45' in a
     mA row, not '45mA'. OL / open -> inf.
     """
     if isinstance(s, (int, float)):
@@ -357,8 +379,10 @@ def parse_number(s):
         t, mult = t[:-3], 1e6
     elif low.endswith("k"):
         t, mult = t[:-1], 1e3
-    elif t.endswith("M") or low.endswith("m"):
+    elif t.endswith("M"):
         t, mult = t[:-1], 1e6
+    elif t.endswith("m"):
+        raise ValueError("reading %r: 'm' is ambiguous; use M (or meg) for megaohm" % s)
     return float(t.strip()) * mult
 
 
@@ -391,7 +415,19 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
     ids = [s.ID for s in stages]
     run_dir = os.path.join(board_dir, "%s_s%s-%s" % (stamp, ids[0], ids[-1]))
     log = RunLog(run_dir)
+    own_chain(run_dir)
     ctx = Ctx(board, board_dir, log, hw, opts, answer_fn=answer_fn, out=out)
+    ctx.safe_state()  # also undoes outputs left on by an earlier run that was killed
+
+    def _on_signal(signum, _frame):
+        raise Abort("stopped by signal %d" % signum)
+    old_handlers = {}
+    if not opts.get("sim"):
+        for sig in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+            try:
+                old_handlers[sig] = signal.signal(sig, _on_signal)
+            except (ValueError, OSError):  # not the main thread
+                pass
     results = {"board": board, "started": now_iso(), "host": opts.get("host", ""), "sim": bool(opts.get("sim")),
                "detailed": bool(opts.get("detailed")), "stages": {}, "metrics": {}}
     log.event(event="run_start", board=board, stages=ids, opts={k: v for k, v in opts.items()})
@@ -438,6 +474,8 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
         log.event(event="run_end", status=overall)
         log.close()
         own(board_dir)
+        for sig, h in old_handlers.items():
+            signal.signal(sig, h)
     out("\nRun %s: %s  (%s)" % (board, overall, run_dir))
     return overall, results
 
@@ -453,5 +491,10 @@ def _merge_latest(board_dir, results):
         d["stages"][sid] = dict(s, at=results["finished"], sim=results["sim"])
     d["metrics"].update(results["metrics"])
     d["updated"] = results["finished"]
+    gate = [str(i) for i in range(6)]  # golden candidates: first time stages 0-5 all passed on real hardware
+    if "first_pass_0_5" not in d and all(d["stages"].get(g, {}).get("status") == PASS
+                                          and not d["stages"].get(g, {}).get("sim") for g in gate):
+        d["first_pass_0_5"] = results["finished"]
+        d["golden_metrics"] = dict(d["metrics"])
     with open(p, "w") as f:
         json.dump(d, f, indent=1, default=str)

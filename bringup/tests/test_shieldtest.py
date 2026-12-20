@@ -230,8 +230,10 @@ class TestReport(unittest.TestCase):
             os.makedirs(os.path.join(data, b))
             st = {s: {"status": "PASS", "sim": False} for s in "012345"}
             with open(os.path.join(data, b, "latest.json"), "w") as f:
+                m = {"S2_current_ma": cur, "S4_visen_fwd_v": 0.091}
                 json.dump({"board": b, "stages": st, "updated": "2027-01-0%dT10:00" % (i + 1),
-                           "metrics": {"S2_current_ma": cur, "S4_visen_fwd_v": 0.091}}, f)
+                           "first_pass_0_5": "2027-01-0%dT10:00" % (i + 1),
+                           "golden_metrics": m, "metrics": m}, f)
         csv_p, html_p = report.write(data, data)
         with open(csv_p) as f:
             rows = f.read().splitlines()

@@ -12,7 +12,7 @@ YES=${1:-}
 
 echo "== packages"
 apt-get update -qq
-apt-get install -y -qq python3-smbus2 python3-spidev python3-lgpio iperf3 tcpdump ethtool \
+apt-get install -y -qq python3-smbus2 python3-spidev iperf3 tcpdump ethtool \
     device-tree-compiler i2c-tools
 
 echo "== overlay -> $BOOT/overlays/adin2111-shield.dtbo"

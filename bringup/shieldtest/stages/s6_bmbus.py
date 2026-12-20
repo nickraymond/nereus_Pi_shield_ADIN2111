@@ -25,7 +25,13 @@ def run(ctx):
     ctx.measure("S6_link_s", t, "s", note=ifn)
     if t is None:
         return
-    _, out = sh.run("timeout %d tcpdump -n -l -i %s ip6 2>/dev/null" % (CAPTURE_S, ifn),
+    try:
+        own_mac = sh.read("/sys/class/net/%s/address" % ifn)
+    except OSError:
+        own_mac = None
+    filt = "ip6 and not ether src %s" % own_mac if own_mac else "ip6"
+    # -Q in: received frames only, so the Pi's own router solicitations / MLD / DAD can't count
+    _, out = sh.run("timeout %d tcpdump -Q in -n -l -i %s '%s' 2>/dev/null" % (CAPTURE_S, ifn, filt),
                     timeout=CAPTURE_S + 15)
     ctx.log.artifact("s6_tcpdump.txt", out)
     lines = [l for l in out.splitlines() if "IP6" in l]

@@ -10,6 +10,7 @@ from .. import pins
 from ..hw import adin as A
 from ..hw import kdriver
 from ..hw.linux import pinctrl_get
+from ..runner import parse_number
 
 ID = "1"
 NAME = "SPI bus and ADIN2111"
@@ -18,8 +19,13 @@ SOAK_READS = 1000
 
 
 def _poll_ready(ctx, dev, budget_s=0.2):
-    """After a reset, read PHY_ID until it is right (SPI ready). Returns ms, or None."""
+    """After a reset, read PHY_ID until it is right (SPI ready). Returns ms since release, or None.
+
+    The first read waits 5 ms: SDO (MISO) carries the SPI_CFG0 strap, latched as reset is released, so
+    the bus stays quiet for a moment (the kernel driver waits the datasheet's full 90 ms).
+    """
     t0 = ctx.now()
+    ctx.hw.clock.sleep(0.005)
     while ctx.now() - t0 < budget_s:
         try:
             if dev.read(A.REG_PHY_ID) == A.PHY_ID_ADIN2111:
@@ -32,6 +38,8 @@ def _poll_ready(ctx, dev, budget_s=0.2):
 
 def run(ctx):
     hw, sh = ctx.hw, ctx.hw.sh
+    rc, n = sh.run("dmesg | wc -l")
+    dmesg_start = int(n.strip() or 0) if rc == 0 and n.strip().isdigit() else 0
 
     mode, pull, level = pinctrl_get(pins.ADIN_TIMER, run=sh.run)
     ctx.check("S1_gpio16_input", mode.startswith("ip"),
@@ -42,27 +50,32 @@ def run(ctx):
     if ctx.opts.get("detailed"):
         ctx.check("S1_d8_lit", ctx.ask("S1_d8_lit", "Is the red LED D8 (ADIN powered) lit?", "yesno"))
         v = ctx.ask("S1_tp1_v", "Meter: TP1 ADIN_AVDD to GND, volts", "value")
-        ctx.measure("S1_tp1_v", float(v), "V", expect=(1.75, 1.85))
+        ctx.measure("S1_tp1_v", parse_number(v), "V", expect=(1.75, 1.85))
         v = ctx.ask("S1_tp2_v", "Meter: TP2 ADIN_VDDIO to GND, volts", "value")
-        ctx.measure("S1_tp2_v", float(v), "V", expect=(3.20, 3.40))
+        ctx.measure("S1_tp2_v", parse_number(v), "V", expect=(3.20, 3.40))
 
-    # Raw SPI: take the chip from the kernel driver
+    # Raw SPI: take the chip from the kernel driver; it is handed back in `finally`, whatever happens
     kdriver.to_spidev(sh)
-    spi = hw.open_spi(1_000_000)
+    spi = None
+    devs, back_err = None, None
     try:
+        spi = hw.open_spi(1_000_000)
         dev = A.Adin(spi, crc=True)
         hw.gpio.output(pins.ADIN_RST_N, 0)
         ctx.sleep(0.001)  # > 10 us; < 1 us pulses are ignored (datasheet)
         hw.gpio.output(pins.ADIN_RST_N, 1)
         t_ms = _poll_ready(ctx, dev)
         ctx.measure("S1_adin_ready_ms", t_ms, "ms")
-        st0 = dev.read(A.REG_STATUS0)
-        ctx.record("S1_status0", "0x%08X" % st0)
-        ctx.record("S1_resetc", bool(st0 & A.STATUS0_RESETC),
-                   note="STATUS0.RESETC after hardware reset (bit 6; confirm on unit 1)")
+        try:
+            st0 = dev.read(A.REG_STATUS0)
+            ctx.record("S1_status0", "0x%08X" % st0)
+            ctx.record("S1_resetc", bool(st0 & A.STATUS0_RESETC),
+                       note="STATUS0.RESETC after hardware reset (bit 6; confirm on unit 1)")
+        except A.CrcError as e:
+            ctx.check("S1_status0_read", False, str(e))
         ctx.record("S1_int_low", hw.gpio.input(pins.ADIN_INT_N) == 0,
                    note="logged only: the datasheet does not promise INT after a hardware reset")
-        hw.gpio.release(pins.ADIN_RST_N)
+        # ~ADIN_RST stays driven high (pinctrl) until the kernel driver takes the pin back
 
         for hz, key in ((1_000_000, "S1_phy_id_1mhz"), (10_000_000, "S1_phy_id_10mhz"),
                         (25_000_000, "S1_phy_id_25mhz")):
@@ -83,20 +96,25 @@ def run(ctx):
         ctx.measure("S1_crc_errors", dev.crc_errors + bad_id, "count",
                     note="%d reads at 25 MHz; CRC errors %d, wrong ID %d" % (SOAK_READS, dev.crc_errors, bad_id))
 
-        orig = dev.read(A.REG_IMASK1)
-        probe = orig ^ (1 << 3)  # TX_RDY_IRQ mask bit, harmless while the driver is unbound
-        dev.write(A.REG_IMASK1, probe)
-        back = dev.read(A.REG_IMASK1)
-        dev.write(A.REG_IMASK1, orig)
-        ctx.check("S1_write_readback", back == probe, "IMASK1 wrote 0x%08X read 0x%08X" % (probe, back))
+        try:
+            orig = dev.read(A.REG_IMASK1)
+            probe = orig ^ (1 << 3)  # TX_RDY_IRQ mask bit, harmless while the driver is unbound
+            dev.write(A.REG_IMASK1, probe)
+            back = dev.read(A.REG_IMASK1)
+            dev.write(A.REG_IMASK1, orig)
+            ctx.check("S1_write_readback", back == probe, "IMASK1 wrote 0x%08X read 0x%08X" % (probe, back))
+        except A.CrcError as e:
+            ctx.check("S1_write_readback", False, str(e))
     finally:
-        spi.close()
+        if spi is not None:
+            spi.close()
+        try:
+            devs = kdriver.to_kernel(sh)  # back to the kernel driver
+        except (kdriver.DriverError, OSError) as e:
+            back_err = e
 
-    # Back to the kernel driver
-    try:
-        devs = kdriver.to_kernel(sh)
-    except kdriver.DriverError as e:
-        ctx.check("S1_driver_bound", False, str(e))
+    if back_err is not None:
+        ctx.check("S1_driver_bound", False, "%s: %s" % (type(back_err).__name__, back_err))
         return
     ctx.measure("S1_netdevs", len(devs), "count", note=str(devs))
     ctx.record("S1_ifnames", ",".join("%s=%s" % kv for kv in sorted(devs.items())))
@@ -104,7 +122,7 @@ def run(ctx):
         drv = kdriver.phy_driver(sh, ifname)
         ctx.check("S1_phy_driver_%s" % port, drv is not None and "ADIN1100" in drv.upper(),
                   "%s phydev driver = %s (Generic PHY means the adin1100 module is missing)" % (ifname, drv))
-    _, dm = sh.run("dmesg | grep -i -E 'adin|spi0' | tail -n 40")
-    ctx.log.artifact("s1_dmesg.txt", dm)
+    _, dm = sh.run("dmesg | tail -n +%d | grep -i -E 'adin|spi0'" % (dmesg_start + 1))
+    ctx.log.artifact("s1_dmesg.txt", dm)  # only lines logged since this stage started
     bad = [l for l in dm.splitlines() if any(w in l.lower() for w in ("error", "fail", "crc"))]
     ctx.check("S1_dmesg_clean", not bad, "; ".join(bad[:3]))

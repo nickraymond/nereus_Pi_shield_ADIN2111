@@ -19,6 +19,24 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-20 — Sprint S12 — Bench bring-up code for the 20 shields
+
+**Branch:** `sprint/12-bringup` (no PR yet)
+**Files touched:** new `bringup/` only (README, probe.html, pi/, shieldtest/, tests/); TRACKER (S12), checklist, this log
+**ERC:** n/a, no schematic or board file touched  ·  **Net diff:** n/a
+**Done:**
+- Plan doc (https://claude.ai/artifact/Yaewt9GDD5PRaENTVAQNJk) reviewed and updated with Nick's answers of 2026-12-20.
+- `python3 -m shieldtest`: run / record / pending / import-probe / report / probe-page. Stages 0–8 drive the ADIN2111
+  (raw SPI with CRC8, then the kernel adin1110 driver), INA232, ADS1115, MP6550, TPS26621, BM bus and 10BASE-T1L links.
+  Logs per run (events.jsonl, measurements.csv, power.csv); `latest.json` per board; summary.csv/html with golden
+  values from the first three clean boards.
+- Pin map from `production/netlist.ipc` (DESIGN.md's pin map is stale).
+- 25 unit tests on a simulated board, including fault injection; a full stage 0–8 sim run passes.
+**Broke/surprised us:**
+- Raspberry Pi kernels lack the ADIN1100 PHY module (6.18 has ADIN1110 only; 6.12 neither): `pi/build_adin_modules.sh`.
+- lgpio line claims revert to inputs on exit, so GPIO uses the `pinctrl` CLI.
+**Next:** run `pi/setup_host.sh` on the Pi Zero 2 W, then stage 0–1 on NS-01 when boards land.
+
 ## 2026-12-04 — Sprint S11 — JLC order notes, cover sheet stackup and renders, U1 LCSC field
 
 **Branch:** `2026-12-04` (Nick's dated branch; no PR; merge to main after the order is placed, Nick's call)

@@ -1,7 +1,8 @@
 """One table across boards: <data>/summary.csv and summary.html.
 
 One row per board (from <board>/latest.json): each stage's status, then the key metrics. Golden values
-= median of the first 3 boards (real, not simulated) whose stages 0-5 all passed; once they exist, a
+= median of the first 3 boards (real, not simulated, not NS-REF) to pass stages 0-5, using the values
+recorded at that first pass; once they exist, a
 metric outside golden +/- golden_tol (limits.json) is flagged, even if inside its pass limits.
 """
 
@@ -35,15 +36,14 @@ def _num(v):
 
 
 def golden(boards, limits):
-    good = [b for b in sorted(boards, key=lambda b: b.get("updated", ""))
-            if all(b["stages"].get(s, {}).get("status") == "PASS" and not b["stages"].get(s, {}).get("sim")
-                   for s in GOLDEN_STAGES)][:3]
+    good = sorted((b for b in boards if b.get("first_pass_0_5") and b["board"] != "NS-REF"),
+                  key=lambda b: b["first_pass_0_5"])[:3]
     if len(good) < 3:
         return {}, [b["board"] for b in good]
     g = {}
     keys = [k for k, v in limits.items() if isinstance(v, dict) and "golden_tol" in v]
     for k in keys:
-        vals = [_num(b["metrics"].get(k)) for b in good]
+        vals = [_num(b.get("golden_metrics", b["metrics"]).get(k)) for b in good]
         vals = [v for v in vals if v is not None]
         if len(vals) == 3:
             g[k] = statistics.median(vals)

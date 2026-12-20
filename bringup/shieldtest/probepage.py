@@ -64,7 +64,8 @@ function parseNum(s){
   let mult = 1;
   if (low.endsWith("meg")) { t=t.slice(0,-3); mult=1e6; }
   else if (low.endsWith("k")) { t=t.slice(0,-1); mult=1e3; }
-  else if (t.endsWith("M") || low.endsWith("m")) { t=t.slice(0,-1); mult=1e6; }
+  else if (t.endsWith("M")) { t=t.slice(0,-1); mult=1e6; }
+  else if (t.endsWith("m")) return NaN;
   const v = Number(t.trim());
   return t.trim()==="" ? NaN : v*mult;
 }

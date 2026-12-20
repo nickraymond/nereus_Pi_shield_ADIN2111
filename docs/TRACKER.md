@@ -805,6 +805,18 @@ main once the order is placed. Branch `2026-12-04`. Board `067d1f9` stays frozen
 
 ---
 
+### S12 — Bench bring-up code for the 20 JLC shields  `[~]`
+*Nick, 2026-12-17: code ready before the boards land; Pi Zero 2 W host; a sequential test an agent can run on the bench,
+with logs and a results table; minimal external hardware. Plan doc: https://claude.ai/artifact/Yaewt9GDD5PRaENTVAQNJk. Branch `sprint/12-bringup`. No board edit.*
+- [x] Plan written, reviewed (17 findings folded in), Nick's answers of 2026-12-20 in (Spotter = bus host, NS-REF on a 2nd Pi Zero 2 W, detailed unit 1 then repeat after 3 clean boards, probe page in repo)
+- [x] `bringup/`: `shieldtest` runner (stages 0–8), probe page, Pi overlay, config snippet, setup and module build scripts; 25 unit tests and a full sim run pass
+- [x] Code review findings 1–17 fixed (pinctrl GPIO, signals and safe state, tcpdump filter, sudo file ownership, golden from first passes, and more)
+- [ ] Not run on a Pi or a board yet: sysfs driver hand-over, pinctrl, PWM chip, module build, register details marked "confirm on unit 1"
+- [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs; open: a Bristlemouth stack on Linux (Sofar's, or port bm_core)
+- [ ] QE review and PR, on Nick's word
+
+---
+
 ## Nick-owned (not agent work — listed so the boundary is clear)
 
 Review & decide (independent net check, colleague review, freeze with a git
