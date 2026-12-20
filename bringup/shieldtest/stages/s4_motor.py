@@ -1,0 +1,77 @@
+"""Stage 4: motor driver (MP6550, U12), load on J7: 22 ohm >= 2 W (default) or a small 5 V motor.
+
+IN1 = GPIO13 (PWM1), IN2 = GPIO18 (PWM0), nSLEEP_HB = GPIO5. VM = 5V_PI. VISEN -> ADS1115 AIN0.
+MP6550 truth table: IN1 H / IN2 L forward, L/H reverse, H/H brake, L/L coast.
+VISEN = I x 100 uA/A x R48 (4.02 kohm) = 0.402 V/A; trip at VISEN 0.5 V (~1.24 A), auto-retry.
+With a motor (`--motor-load motor`) the currents are recorded, not checked.
+"""
+
+from .. import pins
+from .common import prepare
+
+ID = "4"
+NAME = "Motor driver (MP6550)"
+PWM_HZ = 20000
+SETTLE_S = 0.3
+
+
+def _drive(ctx, d1, d2):
+    ctx.hw.pwm.set(pins.PWM_CHANNEL_IN1, PWM_HZ, d1)
+    ctx.hw.pwm.set(pins.PWM_CHANNEL_IN2, PWM_HZ, d2)
+    ctx.sleep(SETTLE_S)
+
+
+def run(ctx):
+    prepare(ctx)
+    hw = ctx.hw
+    resistor = ctx.opts.get("motor_load", "resistor") == "resistor"
+    ctx.ask("S4_load_fitted", "Fit the %s on J7 (pins 1-2 OUT1, 3-4 OUT2)"
+            % ("22 ohm >= 2 W resistor" if resistor else "motor"), "action")
+
+    hw.gpio.output(pins.MOTOR_NSLEEP, 0)
+    _drive(ctx, 0.0, 0.0)
+    _, base_a = ctx.avg_power(1.0)
+    ctx.record("S4_base_ma", base_a * 1000, "mA")
+    ctx.measure("S4_visen_sleep_v", ctx.hw.ads.average(0, 0.512), expect=(None, 0.005))
+
+    hw.gpio.output(pins.MOTOR_NSLEEP, 1)
+    ctx.sleep(0.01)  # wake-up ~200 us
+
+    def visen():
+        return ctx.hw.ads.average(0, 0.512)
+
+    def check(key, v, unit="V"):
+        (ctx.measure if resistor else ctx.record)(key, v, unit)
+
+    _drive(ctx, 1.0, 0.0)
+    v_fwd = visen()
+    _, a_fwd = ctx.avg_power(1.0)
+    check("S4_visen_fwd_v", v_fwd)
+    check("S4_input_delta_ma", (a_fwd - base_a) * 1000, "mA")
+    if ctx.opts.get("detailed"):
+        v = ctx.ask("S4_tp38_loaded_v", "Meter: TP38 5V_PI to GND with the motor load on, volts", "value")
+        ctx.measure("S4_tp38_loaded_v", float(v), "V")
+
+    _drive(ctx, 0.0, 1.0)
+    check("S4_visen_rev_v", visen())
+    _drive(ctx, 1.0, 1.0)
+    check("S4_visen_brake_v", visen())
+    _drive(ctx, 0.0, 0.0)
+    check("S4_visen_coast_v", visen())
+
+    duty = {}
+    for d in (0.25, 0.5, 0.75):
+        _drive(ctx, d, 0.0)
+        duty[d] = visen()
+        ctx.record("S4_visen_pwm%d_v" % int(d * 100), duty[d], "V")
+    _drive(ctx, 0.0, 0.0)
+    hw.gpio.output(pins.MOTOR_NSLEEP, 0)
+    ratio = duty[0.5] / v_fwd if v_fwd > 0 else 0.0
+    check("S4_pwm50_ratio", ratio, "")
+    if resistor:
+        ctx.check("S4_pwm_monotonic", duty[0.25] < duty[0.5] < duty[0.75] <= v_fwd * 1.05,
+                  "VISEN at 25/50/75 %%: %.4f %.4f %.4f V" % (duty[0.25], duty[0.5], duty[0.75]))
+
+    rc, up = hw.sh.run("cat /proc/uptime")
+    ctx.record("S4_uptime_s", float(up.split()[0]) if rc == 0 else -1, "s",
+               note="the runner is still running, so the Pi did not reset under load")

@@ -1,0 +1,74 @@
+"""Stage 5: payload load switch (TPS26621, U11). PAYLOAD_EN = GPIO26 (high = on), ~PAYLOAD_FAULT = GPIO6.
+
+Load on J5 (pad 1 VBUS_OUT, pad 2 GND): 1 kohm 1 W by default (`--payload-ohms`). The payload current
+comes straight off VBUS, so the INA232 input step equals VBUS / R.
+Overload (`--overload`, detailed runs on the first boards only): 22 ohm 25 W, bench limit 1.5 A, the stage
+ceiling raised. TPS26621 limits at 6.636 / R34 = 0.73 A and retries on its own (~512 ms), so FAULT pulses.
+"""
+
+from .. import pins
+from .common import prepare
+
+ID = "5"
+NAME = "Payload load switch (TPS26621)"
+
+
+def run(ctx):
+    prepare(ctx)
+    hw = ctx.hw
+    ohms = float(ctx.opts.get("payload_ohms", 1000))
+    ctx.ask("S5_load_fitted", "Wire the %g ohm payload resistor to J5 (pad 1 VBUS_OUT, pad 2 GND)" % ohms, "action")
+
+    hw.gpio.output(pins.PAYLOAD_EN, 0)
+    ctx.sleep(0.3)
+    _, a0 = ctx.avg_power(1.0)
+    ctx.check("S5_fault_high_off", hw.gpio.input(pins.PAYLOAD_FAULT_N) == 1, "~PAYLOAD_FAULT with EN low")
+    hw.gpio.output(pins.PAYLOAD_EN, 1)
+    ctx.sleep(0.3)
+    v1, a1 = ctx.avg_power(1.0)
+    ctx.check("S5_fault_high_on", hw.gpio.input(pins.PAYLOAD_FAULT_N) == 1, "~PAYLOAD_FAULT with EN high")
+    hw.gpio.output(pins.PAYLOAD_EN, 0)
+    ctx.sleep(0.3)
+    _, a2 = ctx.avg_power(1.0)
+    expect_ma = v1 / ohms * 1000
+    lim = ctx.limit("S5_on_delta_ma")
+    tol = lim["tol_abs"] + expect_ma * lim["tol_rel"]
+    ctx.measure("S5_on_delta_ma", (a1 - a0) * 1000, "mA", expect=(expect_ma - tol, expect_ma + tol))
+    ctx.measure("S5_off_delta_ma", (a2 - a0) * 1000, "mA")
+
+    faults, vmin = 0, 99.0
+    for _ in range(20):
+        for level in (1, 0):
+            hw.gpio.output(pins.PAYLOAD_EN, level)
+            for _ in range(5):
+                ctx.sleep(0.05)
+                if hw.gpio.input(pins.PAYLOAD_FAULT_N) == 0:
+                    faults += 1
+                vmin = min(vmin, hw.ina.bus_v())
+    hw.gpio.output(pins.PAYLOAD_EN, 0)
+    ctx.measure("S5_toggle_faults", faults, "count")
+    ctx.measure("S5_min_vbus_v", vmin, "V")
+
+    if ctx.opts.get("overload"):
+        overload(ctx)
+
+
+def overload(ctx):
+    hw = ctx.hw
+    ctx.ask("S5_overload_setup", "Overload test: set the bench supply limit to 1.5 A, swap the J5 load to "
+            "22 ohm 25 W, motor off", "action")
+    ctx.ceiling_a = ctx.limits["ceilings_a"]["5_overload"]
+    peak, fault_seen = 0.0, False
+    hw.gpio.output(pins.PAYLOAD_EN, 1)
+    try:
+        for _ in range(30):
+            ctx.sleep(0.05)
+            peak = max(peak, hw.ina.current_a())
+            fault_seen = fault_seen or hw.gpio.input(pins.PAYLOAD_FAULT_N) == 0
+    finally:
+        hw.gpio.output(pins.PAYLOAD_EN, 0)
+        ctx.ceiling_a = ctx.limits["ceilings_a"]["5"]
+    _, base = ctx.avg_power(0.5)
+    ctx.measure("S5_overload_a", peak - base, "A", note="peak input step over 1.5 s with EN high")
+    ctx.check("S5_overload_fault_seen", fault_seen, "~PAYLOAD_FAULT went low at least once")
+    ctx.ask("S5_overload_restore", "Restore: J5 load back to 1 kohm (or off), bench limit back to 400 mA", "action")

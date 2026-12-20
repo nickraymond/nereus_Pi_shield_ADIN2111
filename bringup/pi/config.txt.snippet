@@ -1,0 +1,29 @@
+# Nereus Pi Shield ADIN2111: lines for /boot/firmware/config.txt, under [all].
+# Source: bringup/pi/config.txt.snippet. Pins from the production netlist (bringup/shieldtest/pins.py).
+
+# ADIN2111 on SPI0 CE0 with the kernel's adin1110 driver (overlay built by setup_host.sh)
+dtoverlay=adin2111-shield
+
+# I2C0 on GPIO0/1 (J1 27/28): INA232 0x41, ADS1115 0x48. i2c_vc keeps the camera's I2C mux (stage 9 checks both)
+dtparam=i2c_vc=on
+
+# Qwiic J3: software I2C bus 3 on GPIO22 (SDA) / GPIO27 (SCL)
+dtoverlay=i2c-gpio,bus=3,i2c_gpio_sda=22,i2c_gpio_scl=27
+
+# Motor driver: PWM0 on GPIO18 (MOTOR_IN2, alt5), PWM1 on GPIO13 (MOTOR_IN1, alt0)
+dtoverlay=pwm-2chan,pin=18,func=2,pin2=13,func2=4
+
+# Console on J15 (GND / TXD14 / RXD15 only; J15 pin 1 is the Pi's 5 V: never connect a UART's VCC)
+enable_uart=1
+
+# Pin states set by the firmware, before the kernel
+# ADIN_PWR on: the ADIN stays powered (one power rule for the suite)
+gpio=23=op,dh
+# ~ADIN_RST held low until the driver releases it
+gpio=24=op,dl
+# ADIN_TIMER reaches the SPI_CFG1 strap through R47: input, no pull
+gpio=16=ip,pn
+# MP6550 asleep (GPIO5's default pull-up would wake it)
+gpio=5=op,dl
+# Payload off
+gpio=26=op,dl

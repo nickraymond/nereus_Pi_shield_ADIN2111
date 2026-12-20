@@ -1,0 +1,138 @@
+"""One table across boards: <data>/summary.csv and summary.html.
+
+One row per board (from <board>/latest.json): each stage's status, then the key metrics. Golden values
+= median of the first 3 boards (real, not simulated) whose stages 0-5 all passed; once they exist, a
+metric outside golden +/- golden_tol (limits.json) is flagged, even if inside its pass limits.
+"""
+
+import csv
+import glob
+import html
+import json
+import os
+import statistics
+
+from .runner import load_json
+
+STAGES = [str(i) for i in range(11)]
+GOLDEN_STAGES = ["0", "1", "2", "3", "4", "5"]
+EXTRA = ["Q1", "Q2", "Q4", "Q5", "Q6", "Q12"]
+
+
+def _boards(data_root):
+    out = []
+    for p in sorted(glob.glob(os.path.join(data_root, "*", "latest.json"))):
+        with open(p) as f:
+            out.append(json.load(f))
+    return out
+
+
+def _num(v):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def golden(boards, limits):
+    good = [b for b in sorted(boards, key=lambda b: b.get("updated", ""))
+            if all(b["stages"].get(s, {}).get("status") == "PASS" and not b["stages"].get(s, {}).get("sim")
+                   for s in GOLDEN_STAGES)][:3]
+    if len(good) < 3:
+        return {}, [b["board"] for b in good]
+    g = {}
+    keys = [k for k, v in limits.items() if isinstance(v, dict) and "golden_tol" in v]
+    for k in keys:
+        vals = [_num(b["metrics"].get(k)) for b in good]
+        vals = [v for v in vals if v is not None]
+        if len(vals) == 3:
+            g[k] = statistics.median(vals)
+    return g, [b["board"] for b in good]
+
+
+def _metric_keys(boards, limits):
+    keys = list(EXTRA)
+    for k, v in limits.items():
+        if isinstance(v, dict) and ("golden_tol" in v) and k not in keys:
+            keys.append(k)
+    seen = set(keys)
+    for b in boards:  # stage 7/8 setup keys (S7a_, S8b_ ...) that map onto golden limits
+        for k in sorted(b.get("metrics", {})):
+            base = "S7_" + k.split("_", 1)[1] if k[:2] in ("S7", "S8") and "_" in k else None
+            if base and base in limits and "golden_tol" in limits[base] and k not in seen:
+                keys.append(k)
+                seen.add(k)
+    return keys
+
+
+def write(data_root, out_dir):
+    limits = load_json("limits.json")
+    boards = _boards(data_root)
+    gold, gold_boards = golden(boards, limits)
+    keys = _metric_keys(boards, limits)
+    rows = []
+    for b in sorted(boards, key=lambda b: b["board"]):
+        row = {"board": b["board"], "updated": b.get("updated", ""),
+               "sim": any(s.get("sim") for s in b["stages"].values())}
+        for s in STAGES:
+            row["stage_" + s] = b["stages"].get(s, {}).get("status", "")
+        flags = []
+        for k in keys:
+            v = b["metrics"].get(k)
+            row[k] = v
+            base = k if k in limits else ("S7_" + k.split("_", 1)[1] if k[:2] in ("S7", "S8") else k)
+            if base in gold and _num(v) is not None:
+                tol = limits[base]["golden_tol"] * abs(gold[base])
+                if abs(_num(v) - gold[base]) > tol:
+                    flags.append(k)
+        row["golden_flags"] = " ".join(flags)
+        rows.append(row)
+
+    os.makedirs(out_dir, exist_ok=True)
+    cols = ["board", "updated", "sim"] + ["stage_" + s for s in STAGES] + keys + ["golden_flags"]
+    csv_p = os.path.join(out_dir, "summary.csv")
+    with open(csv_p, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        for r in rows:
+            w.writerow(r)
+    html_p = os.path.join(out_dir, "summary.html")
+    with open(html_p, "w") as f:
+        f.write(_html(rows, cols, keys, gold, gold_boards))
+    return csv_p, html_p
+
+
+def _cell(v):
+    if isinstance(v, float):
+        return "%.4g" % v
+    return "" if v is None else str(v)
+
+
+def _html(rows, cols, keys, gold, gold_boards):
+    st_class = {"PASS": "p", "FAIL": "f", "ERROR": "f", "ABORT": "f", "NEEDS_INPUT": "w", "SKIP": "s"}
+    head = "".join("<th>%s</th>" % html.escape(c.replace("stage_", "S")) for c in cols)
+    body = []
+    for r in rows:
+        flags = set(r["golden_flags"].split())
+        tds = []
+        for c in cols:
+            v = r.get(c)
+            cls = st_class.get(v, "") if c.startswith("stage_") else ("g" if c in flags else "")
+            tds.append('<td class="%s">%s</td>' % (cls, html.escape(_cell(v))))
+        body.append("<tr>%s</tr>" % "".join(tds))
+    gold_row = "<tr class='gold'><td>golden</td><td>%s</td>%s%s<td></td></tr>" % (
+        html.escape(", ".join(gold_boards)) if gold else "needs 3 passing boards",
+        "<td></td>" * (1 + len(STAGES)),
+        "".join("<td>%s</td>" % _cell(gold.get(k if k in gold else "S7_" + k.split("_", 1)[-1])) for k in keys))
+    return """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shield bring-up summary</title>
+<style>
+body{font:13px -apple-system,Segoe UI,sans-serif;margin:16px;color:#1d1d1f}
+table{border-collapse:collapse}th,td{border:1px solid #d0d0d5;padding:3px 6px;white-space:nowrap}
+th{background:#f2f2f5;position:sticky;top:0;font-weight:600}
+td.p{background:#dff3e4}td.f{background:#f8d7d7;font-weight:600}td.w{background:#fff1c9}td.s{color:#888}
+td.g{outline:2px solid #c77700}tr.gold td{background:#f6f0ff;font-style:italic}
+</style></head><body><h1>Shield bring-up summary</h1>
+<p>Green pass, red fail, yellow waiting on bench input, grey skipped. An orange outline marks a value
+outside golden &plusmn; tolerance (limits.json golden_tol).</p>
+<table><thead><tr>%s</tr></thead><tbody>%s%s</tbody></table></body></html>
+""" % (head, "".join(body), gold_row)

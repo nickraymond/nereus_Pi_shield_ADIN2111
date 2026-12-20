@@ -1,0 +1,83 @@
+"""Stage 2: power monitor (INA232) on I2C0, then the board's power signature.
+
+From this stage on the runner's watched sleep samples the INA232 (~10 Hz) into power.csv and aborts a
+stage above its ceiling (limits.json ceilings_a). It is a monitor; the bench supply limit protects.
+The INA232 only sees current that enters at BM2 (J9): power must be fed there.
+"""
+
+from .. import pins
+from ..hw import ads1115 as ads_mod
+from ..hw import ina232 as ina_mod
+from ..hw import kdriver
+from ..hw.linux import pinctrl_get
+
+ID = "2"
+NAME = "Power monitor (INA232) and power signature"
+
+
+def setup_monitor(ctx):
+    """Configure the INA232 and switch the power watch on. Used by every later stage."""
+    cfg, cal = ctx.hw.ina.setup()
+    ctx.power_ok = True
+    return cfg, cal
+
+
+def run(ctx):
+    hw = ctx.hw
+    found = sorted(a for a in range(0x03, 0x78) if hw.i2c0.probe(a))
+    ctx.record("S2_i2c0_scan", " ".join("0x%02X" % a for a in found))
+    ctx.check("S2_i2c0_devices", found == sorted([ina_mod.ADDR, ads_mod.ADDR]),
+              "want 0x41 (INA232) and 0x48 (ADS1115) only; found %s" % found)
+    if ina_mod.ADDR not in found:
+        return
+    mfr = hw.ina.mfr_id()
+    ctx.check("S2_ina_mfr_id", mfr == ina_mod.MFR_ID, "read 0x%04X, want 0x5449 ('TI')" % mfr)
+    cfg, cal = setup_monitor(ctx)
+    ctx.check("S2_ina_config_readback", cfg == ina_mod.CONFIG, "config read back 0x%04X" % cfg)
+    ctx.check("S2_ina_cal_readback", cal == ina_mod.SHUNT_CAL, "calibration read back %d" % cal)
+    ctx.sleep(0.2)
+
+    v, a = ctx.avg_power(2.0)
+    ctx.measure("S2_vbus_v", v, "V")
+    ctx.measure("S2_current_ma", a * 1000, "mA")
+    ctx.record("S2_power_w", v * a, "W")
+    ctx.record("S2_shunt_mv", hw.ina.shunt_v() * 1000, "mV")
+
+    # Signature: ADIN held in reset vs running (driver unbound while reset is held)
+    sh = hw.sh
+    kdriver.to_spidev(sh)
+    hw.gpio.output(pins.ADIN_RST_N, 0)
+    ctx.sleep(0.5)
+    _, a_rst = ctx.avg_power(1.5)
+    hw.gpio.output(pins.ADIN_RST_N, 1)
+    hw.gpio.release(pins.ADIN_RST_N)
+    devs = kdriver.to_kernel(sh)
+    for ifname in devs.values():
+        sh.run("ip link set %s up" % ifname)
+    ctx.sleep(1.0)
+    _, a_run = ctx.avg_power(1.5)
+    ctx.record("S2_adin_reset_ma", a_rst * 1000, "mA")
+    ctx.record("S2_adin_running_ma", a_run * 1000, "mA")
+    ctx.measure("S2_adin_delta_ma", (a_run - a_rst) * 1000, "mA")
+
+    # Cheap coverage: I2C3 (Qwiic) pull-ups and J1 joints read high at idle
+    for pin, key in ((pins.I2C3_SDA, "S2_i2c3_sda_high"), (pins.I2C3_SCL, "S2_i2c3_scl_high")):
+        _, _, level = pinctrl_get(pin, run=sh.run)
+        ctx.check(key, level == 1, "GPIO%d idle level (R10/R24 to PI_3V3)" % pin)
+
+    if ctx.opts.get("detailed") and ctx.opts.get("uart_loopback"):
+        ctx.ask("S2_uart_jumper", "Fit a jumper across J15 TX-RX (pins 3-4)", "action")
+        ok, note = uart_loopback(sh)
+        ctx.check("S2_uart_loopback", ok, note)
+        ctx.ask("S2_uart_jumper_off", "Remove the J15 TX-RX jumper", "action")
+
+
+def uart_loopback(sh):
+    rc, out = sh.run("python3 - <<'EOF'\n"
+                     "import os, termios, time\n"
+                     "fd = os.open('/dev/serial0', os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)\n"
+                     "a = termios.tcgetattr(fd); a[0]=a[1]=a[3]=0; a[2]=termios.CS8|termios.CREAD|termios.CLOCAL\n"
+                     "a[4]=a[5]=termios.B115200; termios.tcsetattr(fd, termios.TCSANOW, a)\n"
+                     "termios.tcflush(fd, termios.TCIOFLUSH); os.write(fd, b'NEREUS-LOOP'); time.sleep(0.2)\n"
+                     "print(os.read(fd, 64))\nEOF")
+    return "NEREUS-LOOP" in out, out.strip()[-80:]

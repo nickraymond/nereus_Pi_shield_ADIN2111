@@ -1,0 +1,97 @@
+"""Stage 7: Ethernet on a short wire, against NS-REF (a passing shield on a second Pi Zero 2 W).
+
+Two setups so the DUT's INA232 stays in the power path (power enters at J9). One setup per run
+(`--setup a|b`), because moving from a to b cuts the DUT Pi's power:
+  a: bench supply -> DUT J9; DUT J10 -> cable -> NS-REF J9   (tests DUT port 1 and the pass-through;
+     NS-REF may be hot-plugged, it boots from the DUT's bus; bench limit 600 mA)
+  b: bench supply -> NS-REF J9; NS-REF J10 -> cable -> DUT J9 (tests DUT port 2; wired before power-on)
+Order on the bench: 7a, 8a (swap the cable for the spool at DUT J10; NS-REF reboots), power off,
+rewire b, 7b, power off, spool, 8b.
+Per setup: link time, 1000 pings over IPv6 link-local, iperf3 TCP both ways 60 s, UDP 8 Mbit/s, link
+errors, SQI. Stage 8 is the same with the 30 m spool (s8_ethernet30.py).
+"""
+
+from . import net
+from .common import prepare
+
+ID = "7"
+NAME = "Ethernet, short wire"
+CABLE = "short BM cable (<= 0.5 m)"
+PREFIX = "S7"
+IPERF_S = 60
+
+SETUPS = {
+    "a": (net.PORT1, "Connect NS-REF: DUT J10 -> {cable} -> NS-REF J9 (hot plug is fine; NS-REF boots "
+                     "from the DUT's bus). Bench limit 600 mA"),
+    "b": (net.PORT2, "Confirm the wiring made before power-on: bench supply -> NS-REF J9; NS-REF J10 -> "
+                     "{cable} -> DUT J9"),
+}
+PEER_BOOT_S = 150
+
+
+def run(ctx, cable=CABLE, prefix=PREFIX):
+    prepare(ctx)
+    sh = ctx.hw.sh
+    name = ctx.opts.get("setup", "a")
+    if name not in SETUPS:
+        raise ValueError("--setup must be a or b, got %r" % name)
+    port, wiring = SETUPS[name]
+    p = "%s%s_" % (prefix, name)
+    ctx.ask(p + "wired", "Setup %s: %s" % (name, wiring.format(cable=cable)), "action")
+    t_peer = ctx.now()
+    while net.peer_run(ctx, "true", timeout=20)[0] != 0:
+        if ctx.now() - t_peer > PEER_BOOT_S:
+            ctx.check(p + "peer_reachable", False, "no SSH to %s within %d s" % (ctx.opts.get("peer"), PEER_BOOT_S))
+            return
+        ctx.sleep(5)
+    ifn = net.ifname(ctx, port)
+    net.up(ctx, ifn)
+    net.peer_run(ctx, "for d in /sys/bus/spi/devices/spi0.0/net/*; do sudo ip link set $(basename $d) up; done")
+    t = net.wait_carrier(ctx, ifn, 30)
+    ctx.measure(p + "link_s", t, "s", note="%s (%s)" % (ifn, port))
+    if t is None:
+        return
+    _, pif = net.peer_run(ctx, net.PEER_LINKED_IF)
+    pif = pif.strip().splitlines()[0] if pif.strip() else None
+    ctx.check(p + "peer_linked", pif is not None, "NS-REF interface with carrier: %s" % pif)
+    if pif is None:
+        return
+    _, a = net.peer_run(ctx, "ip -6 -o addr show dev %s scope link" % pif)
+    addr = net.link_local(a)
+    ctx.check(p + "peer_addr", addr is not None, "NS-REF %s link-local %s" % (pif, addr))
+    if addr is None:
+        return
+    target = "%s%%%s" % (addr, ifn)
+
+    _, out = sh.run("ping -6 -c 1000 -i 0.01 -q %s" % target, timeout=60)
+    loss, rtt = net.parse_ping(out)
+    ctx.measure(p + "ping_loss_pct", loss, "%")
+    ctx.record(p + "ping_rtt_ms", rtt, "ms")
+
+    net.peer_run(ctx, "pkill -x iperf3; iperf3 -s -D")
+    ctx.sleep(1.0)
+    _, tx = sh.run("iperf3 -J -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
+    _, rx = sh.run("iperf3 -J -R -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
+    _, udp = sh.run("iperf3 -J -u -b 8M -t 20 -c %s" % target, timeout=60)
+    net.peer_run(ctx, "pkill -x iperf3")
+    ctx.log.artifact("%s_iperf_tx.json" % p.rstrip("_"), tx)
+    ctx.log.artifact("%s_iperf_rx.json" % p.rstrip("_"), rx)
+    ctx.log.artifact("%s_iperf_udp.json" % p.rstrip("_"), udp)
+    jt, jr, ju = net.iperf_json(tx), net.iperf_json(rx), net.iperf_json(udp)
+    ctx.measure(p + "tcp_tx_mbps", _mbps(jt, "sum_received"), "Mbit/s")
+    ctx.measure(p + "tcp_rx_mbps", _mbps(jr, "sum_received"), "Mbit/s")
+    ctx.record(p + "tcp_retransmits", jt.get("end", {}).get("sum_sent", {}).get("retransmits"))
+    ctx.measure(p + "udp_loss_pct", ju.get("end", {}).get("sum", {}).get("lost_percent"), "%")
+
+    _, st = sh.run("ip -s link show dev %s" % ifn)
+    ctx.measure(p + "link_errors", net.parse_link_errors(st), "count")
+    _, eth = sh.run("ethtool %s" % ifn)
+    ctx.record(p + "sqi", net.parse_sqi(eth), "/7")
+    v, a = ctx.avg_power(2.0)
+    ctx.record(p + "vbus_v", v, "V")
+    ctx.record(p + "current_ma", a * 1000, "mA")
+
+
+def _mbps(j, which):
+    bps = j.get("end", {}).get(which, {}).get("bits_per_second")
+    return bps / 1e6 if bps is not None else None

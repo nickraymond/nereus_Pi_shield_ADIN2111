@@ -1,0 +1,203 @@
+{
+ "_doc": "Pass limits for stages 1-8. min/max in the unit given; 'ref' compares against another key (a stage 0 reading) with tol_abs + tol_rel. 'record' = logged, no limit yet. golden_tol: allowed deviation from the golden median once 3 boards pass. Every limit names its source; 'initial' = a sanity band to be tightened after unit 1.",
+ "ceilings_a": {
+  "1": 0.3,
+  "2": 0.3,
+  "3": 0.3,
+  "4": 0.4,
+  "5": 0.4,
+  "5_overload": 1.2,
+  "6": 0.4,
+  "7": 0.6,
+  "8": 0.6
+ },
+ "S1_adin_ready_ms": {
+  "max": 200,
+  "unit": "ms",
+  "source": "ADIN2111 Rev. B: SPI accessible <= 90 ms after RESET release; 200 ms poll budget"
+ },
+ "S1_phy_id_1mhz": {
+  "eq": "0x0283BCA1",
+  "source": "adin1110.c ADIN2111_PHY_ID_VAL"
+ },
+ "S1_phy_id_10mhz": {
+  "eq": "0x0283BCA1",
+  "source": "adin1110.c ADIN2111_PHY_ID_VAL"
+ },
+ "S1_phy_id_25mhz": {
+  "eq": "0x0283BCA1",
+  "source": "adin1110.c ADIN2111_PHY_ID_VAL; 25 MHz = ADIN2111 SPI maximum"
+ },
+ "S1_crc_errors": {
+  "max": 0,
+  "unit": "count",
+  "source": "1000-read soak at 25 MHz"
+ },
+ "S1_netdevs": {
+  "eq": 2,
+  "source": "ADIN2111 = two ports, one netdev each (adin1110.c)"
+ },
+ "S2_vbus_v": {
+  "ref": "Q3",
+  "tol_rel": 0.01,
+  "tol_abs": 0.05,
+  "unit": "V",
+  "source": "INA232 bus gain 0.1 % typ; meter reading Q3",
+  "golden_tol": 0.02
+ },
+ "S2_current_ma": {
+  "ref": "Q12",
+  "tol_rel": 0.1,
+  "tol_abs": 10,
+  "unit": "mA",
+  "source": "Q12 supply readout; wide because load changes between Q12 and now",
+  "golden_tol": 0.2
+ },
+ "S2_adin_delta_ma": {
+  "record": true,
+  "unit": "mA",
+  "source": "ADIN ~77 mW (power_budget.md) -> ~4 mA at 24 V",
+  "golden_tol": 0.3
+ },
+ "S3_ain1_open_v": {
+  "max": 0.05,
+  "unit": "V",
+  "source": "R51 100k pull-down on POT_WIPER"
+ },
+ "S3_ain1_plug_v": {
+  "ref": "Q4",
+  "tol_abs": 0.05,
+  "unit": "V",
+  "source": "J8 pins 1-2 shorted = shield 3V3 (Q4)"
+ },
+ "S3_ain0_idle_v": {
+  "max": 0.005,
+  "unit": "V",
+  "source": "motor asleep, VISEN ~0"
+ },
+ "S4_visen_fwd_v": {
+  "min": 0.074,
+  "max": 0.11,
+  "unit": "V",
+  "source": "22 ohm: 5 V/22 = 0.227 A x 0.402 V/A (MP6550 VISEN 100 uA/A x R48 4.02k) = 91 mV +/-20 %",
+  "golden_tol": 0.1
+ },
+ "S4_visen_rev_v": {
+  "min": 0.074,
+  "max": 0.11,
+  "unit": "V",
+  "source": "as forward",
+  "golden_tol": 0.1
+ },
+ "S4_visen_brake_v": {
+  "max": 0.01,
+  "unit": "V",
+  "source": "both low-side on: no current through VISEN path"
+ },
+ "S4_visen_coast_v": {
+  "max": 0.01,
+  "unit": "V",
+  "source": "outputs Hi-Z"
+ },
+ "S4_input_delta_ma": {
+  "min": 25,
+  "max": 80,
+  "unit": "mA",
+  "source": "1.1 W at 5 V through U10 at 24 V (~55 mA at 85 %); initial band",
+  "golden_tol": 0.2
+ },
+ "S4_pwm50_ratio": {
+  "min": 0.35,
+  "max": 0.65,
+  "unit": "",
+  "source": "resistive load, VISEN averaged by the ADS1115"
+ },
+ "S4_tp38_loaded_v": {
+  "min": 4.75,
+  "max": 5.28,
+  "unit": "V",
+  "source": "power_budget.md: 5V_PI >= 4.75 V at the Pi (detailed run only)"
+ },
+ "S5_off_delta_ma": {
+  "min": -2,
+  "max": 2,
+  "unit": "mA",
+  "source": "PAYLOAD_EN low: no payload current"
+ },
+ "S5_on_delta_ma": {
+  "ref_calc": "vbus/load",
+  "tol_rel": 0.15,
+  "tol_abs": 2,
+  "unit": "mA",
+  "source": "VBUS / payload resistor, measured on the INA232 input side",
+  "golden_tol": 0.1
+ },
+ "S5_toggle_faults": {
+  "max": 0,
+  "unit": "count",
+  "source": "20 toggles into 1k, ~PAYLOAD_FAULT never low"
+ },
+ "S5_min_vbus_v": {
+  "min": 22.0,
+  "unit": "V",
+  "source": "no droop on toggles"
+ },
+ "S5_overload_a": {
+  "min": 0.65,
+  "max": 0.85,
+  "unit": "A",
+  "source": "TPS26621 I_LIM = 6.636 / R34 (9.09k) = 0.73 A (DESIGN D18)"
+ },
+ "S6_link_s": {
+  "max": 5,
+  "unit": "s",
+  "source": "initial"
+ },
+ "S6_bm_frames": {
+  "min": 1,
+  "unit": "count",
+  "source": "at least one IPv6 frame from the Spotter in 60 s"
+ },
+ "S6_rx_errors": {
+  "max": 0,
+  "unit": "count",
+  "source": "ip -s link"
+ },
+ "S7_link_s": {
+  "max": 5,
+  "unit": "s",
+  "source": "initial"
+ },
+ "S7_ping_loss_pct": {
+  "max": 0,
+  "unit": "%",
+  "source": "1000 pings"
+ },
+ "S7_tcp_tx_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial; 10BASE-T1L 10 Mbit/s line rate, SPI-limited",
+  "golden_tol": 0.1
+ },
+ "S7_tcp_rx_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial",
+  "golden_tol": 0.1
+ },
+ "S7_udp_loss_pct": {
+  "max": 0.1,
+  "unit": "%",
+  "source": "UDP at 8 Mbit/s"
+ },
+ "S7_link_errors": {
+  "max": 0,
+  "unit": "count",
+  "source": "ip -s link rx+tx errors"
+ },
+ "S7_sqi": {
+  "record": true,
+  "unit": "/7",
+  "source": "ethtool SQI (adin1100 PHY driver)"
+ }
+}
