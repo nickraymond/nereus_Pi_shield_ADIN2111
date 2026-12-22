@@ -196,6 +196,23 @@ class TestStagesSim(unittest.TestCase):
         ManualStore(d).put("P2", "0.4")
         self.assertEqual(ManualStore(d).get("P2"), "0.4")
 
+    def test_real_stage0_refuses_sim_readings(self):  # QE S12 R2-1
+        d = tempfile.mkdtemp()
+        sim_store = ManualStore(os.path.join(d, "NS-01"), sim=True)
+        for k, v in cli.sim_probe_values().items():
+            sim_store.put(k, v)
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        status, res = runner.run_board("NS-01", [stages.BY_ID["0"]], hw, dict(OPTS, sim=False),
+                                       data_root=d, answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(status, runner.NEEDS_INPUT, res["stages"])
+
+    def test_sim_write_never_overwrites_real_reading(self):  # QE S12 R2-1
+        d = tempfile.mkdtemp()
+        ManualStore(d).put("P2", "0.4")
+        with self.assertRaises(RuntimeError):
+            ManualStore(d, sim=True).put("P2", "12k")
+        self.assertEqual(ManualStore(d).get("P2"), "0.4")
+
     def test_probe_short_fails_stage0(self):
         _, res, _, _, _ = run([0, 1], prep=lambda store, b: store.put("P2", "0.4"))
         self.assertIn("P2", res["stages"]["0"]["failed"])

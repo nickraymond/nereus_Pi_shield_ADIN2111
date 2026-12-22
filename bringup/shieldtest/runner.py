@@ -118,6 +118,9 @@ class ManualStore:
 
     def put(self, key, value):
         d = self.load()
+        if self.sim and key in d and not d[key].get("sim"):
+            raise RuntimeError("%s already holds a real reading for %s; a simulated run will not overwrite it "
+                               "(use another --data for dry runs)" % (self.path, key))
         d[key] = {"value": value, "at": now_iso(), "t": time.time()}
         if self.sim:
             d[key]["sim"] = True

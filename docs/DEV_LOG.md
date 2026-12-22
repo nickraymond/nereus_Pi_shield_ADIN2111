@@ -25,7 +25,7 @@ what broke, what's next.*
 **Files touched:** `bringup/` (runner, cli, shell, stages 2 / 6 / 7 / 8 / 10, setup and module scripts, tests, README),
 `bm/` (transport, scripts, test, new test app), `docs/design-review/qe/S12.md`, TRACKER, checklist, this log
 **ERC:** n/a  ·  **Net diff:** n/a
-**Done:** all 13 QE findings addressed (table in `docs/design-review/qe/S12.md`). Unit tests 25 → 31, veth test 22 → 31.
+**Done:** all 13 QE findings addressed (table in `docs/design-review/qe/S12.md`). Unit tests 25 → 33 (rounds 1-2), veth test 22 → 31.
 **Broke/surprised us:** the build-script SIGPIPE failure did not reproduce here (timing-dependent); fixed anyway.
 NetworkManager handling (`driver:adin1110` unmanaged) can only be confirmed on the host Pi.
 **Next:** QE round 2.

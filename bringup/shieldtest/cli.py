@@ -60,8 +60,11 @@ def cmd_run(a):
             sys.exit("--auto-answer is for --sim dry runs only")
         answer_fn = sim_answer_fn(hw)
         store = ManualStore(os.path.join(data, a.board), sim=True)
-        for k, v in sim_probe_values().items():
-            store.put(k, v)
+        try:
+            for k, v in sim_probe_values().items():
+                store.put(k, v)
+        except RuntimeError as e:
+            sys.exit(str(e))
     opts = {"sim": a.sim, "detailed": a.detailed, "continue": a.cont, "peer": a.peer, "setup": a.setup,
             "motor_load": a.motor_load, "payload_ohms": a.payload_ohms, "overload": a.overload,
             "uart_loopback": a.uart_loopback, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,

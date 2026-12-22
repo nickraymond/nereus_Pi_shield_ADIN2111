@@ -38,14 +38,15 @@ def evaluate(point, raw):
 
 def run(ctx):
     pts = load_json("probe_points.json")["points"]
-    store = ctx.manual.load()
-    missing = [p["id"] for p in pts if p["id"] not in store]
+    # Through get(), never load(): get() drops simulated readings in a real run (QE S12 R2-1)
+    vals = {p["id"]: ctx.manual.get(p["id"]) for p in pts}
+    missing = [i for i, v in vals.items() if v is None]
     if missing:
         raise NeedsInput("probe readings missing for %s: fill probe.html for %s and run "
                          "`shieldtest import-probe --board %s <export.json>`"
                          % (", ".join(missing), ctx.board, ctx.board))
     for p in pts:
-        raw = store[p["id"]]["value"]
+        raw = vals[p["id"]]
         try:
             ok, v, lo, hi = evaluate(p, raw)
         except ValueError as e:
