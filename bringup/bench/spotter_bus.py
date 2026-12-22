@@ -511,11 +511,14 @@ class Bus:
                 self.say("GUARD: %s: %s" % (type(e).__name__, e))
             time.sleep(self.cfg["guard_tick_s"])
 
-    def _tick(self, reload):
+    def _heartbeat(self):
         try:
             self._save(self.beat, {"boot": boot_id(), "t": boottime()})
         except OSError as e:
             self.say("GUARD: no heartbeat: %s" % e)
+
+    def _tick(self, reload):
+        self._heartbeat()
         if reload:
             try:
                 self.cfg = dict(reload(), state_dir=self.cfg["state_dir"])
@@ -531,7 +534,10 @@ class Bus:
         if reason:
             if time.monotonic() >= self.retry_at:
                 self.retry_at = time.monotonic() + self.cfg["retry_s"]
-                self.cut(reason, guard=True)
+                try:
+                    self.cut(reason, guard=True)
+                finally:
+                    self._heartbeat()  # a cut, or the wait for another command's cut, takes minutes
                 self.retry_at = 0
         elif st["mode"] == "off":
             self._halt_after_wake()
@@ -558,7 +564,8 @@ class Bus:
             self.need_guard()
             self.say("guard: running")
         except BusError:
-            self.say("guard: NOT RUNNING")
+            self.say("guard: no heartbeat, normal for a few minutes while a cut is under way"
+                     if self.state()["mode"] == "cutting" else "guard: NOT RUNNING")
         st = self.state()
         line = "run: %s" % st["mode"]
         if st["mode"] == "armed":

@@ -394,6 +394,25 @@ class TestBus(unittest.TestCase):
         self.bus.off()
         self.assertEqual(len(self.spot.sent), n)
 
+    # Seen on the real Spotter, 2026-12-22: status said NOT RUNNING right after an off
+    def test_guard_beats_again_as_soon_as_an_off_is_done(self):
+        self.start_guard(self.make(guard_tick_s=0.5))  # slower than the check below: only the beat after the cut counts
+        self.bus.cfg["guard_stale_s"], self.spot.stub = 0.3, 1.2
+        self.arm()
+        off = threading.Thread(target=self.bus.off)
+        off.start()
+        self.until(lambda: self.bus.state()["mode"] == "cutting" and not self.alive())
+        time.sleep(0.6)  # past the guard's last tick before the cut
+        self.bus.status()
+        self.assertIn("while a cut is under way", self.said[-3])
+        off.join(5)
+        time.sleep(0.1)
+        self.assertTrue(self.alive())
+
+    def test_status_without_a_guard(self):
+        self.bus.status()
+        self.assertEqual(self.said[0], "guard: NOT RUNNING")
+
     def test_early_zero_after_commit_is_not_off(self):
         t0 = time.monotonic()
         self.bus.off()
