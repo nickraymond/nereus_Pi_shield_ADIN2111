@@ -19,6 +19,24 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-22 — Sprint S12 — Both BM ports, Qwiic BME280, port LEDs in the app
+
+**Branch:** `sprint/12-bme-ports`
+**Files touched:** `bringup/shieldtest/` (hw/bme280.py, hw/mii.py new; sim, linux I2C, stages 2, 6, 7, runner, report, cli, limits.json), tests, README; SPEC open questions, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick's comments on the definition-of-done doc: "need to test both links on the board", "need to test the quicc
+connector and some adafruit breakout board like the BMe280", "the leds should work here when sending Ethernet packets".
+Stage 6 takes `--setup a` (Spotter on J9) or `b` (J10); keys S6a_ / S6b_ share the S6_ limits. Stage 2 reads a BME280 on
+I2C bus 3 (chip id 0x60, T / P / RH sanity bands; `--detailed` compares with a room thermometer, 2 °C); `--no-qwiic` skips.
+Stage 7 sets LED1_EN on the tested port through SIOCSMIIREG (Clause 22 MMD pair: the adin1110 MDIO bus has no C45),
+records LED_CNTRL and asks the operator whether BM1 / BM2 blinked; `--no-led` skips the question. BME280 maths checked
+against the BMP280 datasheet's worked example (25.08 °C, 100653.27 Pa). 37 tests OK.
+**Broke/surprised us:** neither kernel driver enables the port LEDs, so D9 / D10 would stay dark under the kernel
+driver; the LED_CNTRL address is Zephyr's, to check against the datasheet (SPEC open questions).
+**Next:** QE review of the PR.
+
+---
+
 ## 2026-12-22 — Sprint S12 — Stage 0 cut to five test points
 
 **Branch:** `sprint/12-probe5`

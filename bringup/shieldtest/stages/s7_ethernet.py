@@ -9,10 +9,13 @@ Order on the bench: 7a, 8a (swap the cable for the spool at DUT J10; NS-REF rebo
 rewire b, 7b, power off, spool, 8b.
 Per setup: link time, 1000 pings over IPv6 link-local, iperf3 TCP both ways 60 s, UDP 8 Mbit/s, link
 errors, SQI. Stage 8 is the same with the 30 m spool (s8_ethernet30.py).
+Stage 7 also turns on the port LED (LED1_EN, hw/mii.py) and asks the operator whether the DUT's LED for the
+tested port blinked during the traffic (Nick 2026-12-22, DoD doc; `--no-led` leaves the question out).
 """
 
 from . import net
 from .common import prepare
+from ..hw import mii
 
 ID = "7"
 NAME = "Ethernet, short wire"
@@ -27,6 +30,7 @@ SETUPS = {
                      "{cable} -> DUT J9"),
 }
 PEER_BOOT_S = 150
+LEDS = {net.PORT1: "BM1 (D9, east)", net.PORT2: "BM2 (D10, west)"}  # DESIGN D40
 
 
 def run(ctx, cable=CABLE, prefix=PREFIX):
@@ -63,6 +67,14 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
     if addr is None:
         return
     target = "%s%%%s" % (addr, ifn)
+    led = prefix == "S7" and ctx.hw.mii is not None
+    if led:
+        before, after = mii.led1_on(ctx.hw.mii, ifn)
+        ctx.record(p + "led_cntrl", "0x%04X -> 0x%04X" % (before, after), note="PHY MMD 0x1E 0x8C82, %s" % ifn)
+        ctx.check(p + "led1_en", bool(after & mii.LED1_EN), "LED1_EN reads back set")
+        led = led and not ctx.opts.get("no_led")
+    if led:
+        ctx.ask(p + "led_watch", "Watch the DUT's %s LED for the next ~3 minutes of traffic" % LEDS[port], "action")
 
     _, out = ctx.run_watched("ping -6 -c 1000 -i 0.01 -q %s" % target, timeout=60)
     loss, rtt = net.parse_ping(out)
@@ -75,6 +87,9 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
     _, rx = ctx.run_watched("iperf3 -J -R -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
     _, udp = ctx.run_watched("iperf3 -J -u -b 8M -t 20 -c %s" % target, timeout=60)
     net.peer_run(ctx, "pkill -x iperf3")
+    if led:
+        ctx.check(p + "led_blinked", ctx.ask(p + "led_seen", "Did the DUT's %s LED blink during the traffic?"
+                                             % LEDS[port], "yesno"), LEDS[port])
     ctx.log.artifact("%s_iperf_tx.json" % p.rstrip("_"), tx)
     ctx.log.artifact("%s_iperf_rx.json" % p.rstrip("_"), rx)
     ctx.log.artifact("%s_iperf_udp.json" % p.rstrip("_"), udp)

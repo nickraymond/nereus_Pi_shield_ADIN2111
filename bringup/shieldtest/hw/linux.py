@@ -38,6 +38,12 @@ class I2C:
     def write_word(self, addr, reg, val):
         self.bus.write_i2c_block_data(addr, reg, [(val >> 8) & 0xFF, val & 0xFF])
 
+    def read_block(self, addr, reg, n):
+        return list(self.bus.read_i2c_block_data(addr, reg, n))
+
+    def write_byte(self, addr, reg, val):
+        self.bus.write_byte_data(addr, reg, val & 0xFF)
+
     def probe(self, addr):
         try:
             self.bus.read_byte(addr)

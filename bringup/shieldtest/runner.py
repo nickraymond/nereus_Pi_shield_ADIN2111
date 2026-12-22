@@ -295,8 +295,8 @@ class Ctx:
     def limit(self, key):
         if key in self.limits:
             return self.limits[key]
-        m = re.match(r"S[78][ab]?_(.+)$", key)  # stage 7/8 setups a/b share the S7_ limits
-        alt = "S7_" + m.group(1) if m else None
+        m = re.match(r"S([678])[ab]?_(.+)$", key)  # setups a/b share S6_ (stage 6) or S7_ (stages 7, 8) limits
+        alt = ("S6_" if m.group(1) == "6" else "S7_") + m.group(2) if m else None
         return self.limits.get(alt, {"record": True, "source": "no limit defined"})
 
     def ref_value(self, key):

@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 
 from shieldtest import cli, report, runner, stages  # noqa: E402
 from shieldtest.hw import adin as A  # noqa: E402
+from shieldtest.hw import bme280  # noqa: E402
 from shieldtest.hw import make_hw  # noqa: E402
 from shieldtest.hw.crc8 import crc8  # noqa: E402
 from shieldtest.hw.sim import SimBoard  # noqa: E402
@@ -242,6 +243,48 @@ class TestStagesSim(unittest.TestCase):
                                        data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
                                        out=lambda *_: None)
         self.assertIn("S7a_tcp_tx_mbps", res["stages"]["7"]["failed"])
+
+    def test_bme280_compensation(self):
+        # BMP280 datasheet 3.12 worked example (same T and P formulas as the BME280): 25.08 C, 100653.27 Pa
+        cal = dict(T1=27504, T2=26435, T3=-1000, P1=36477, P2=-10685, P3=3024, P4=2855, P5=140, P6=-7,
+                   P7=15500, P8=-14600, P9=6000, H1=0, H2=0, H3=0, H4=0, H5=0, H6=0)
+        t, p, _ = bme280.compensate(cal, 519888, 415148, None)
+        self.assertAlmostEqual(t, 25.08, places=2)
+        self.assertAlmostEqual(p, 100653.27, places=1)
+
+    def test_qwiic_bme280(self):
+        _, res, _, _, _ = run([2])
+        self.assertEqual(res["stages"]["2"]["status"], runner.PASS)
+        _, res, _, _, _ = run([2], fault=["bme_missing"])
+        self.assertIn("S2_bme280_found", res["stages"]["2"]["failed"])
+        _, res, _, _, _ = run([2], fault=["bme_missing"], opts={"no_qwiic": True})
+        self.assertEqual(res["stages"]["2"]["status"], runner.PASS)
+        _, res, _, _, _ = run([2], opts={"detailed": True}, answers={"S2_room_t_c": "20.0"})
+        self.assertIn("S2_bme280_t_delta_c", res["stages"]["2"]["failed"])
+
+    def test_stage6_both_ports(self):
+        _, res, b, _, _ = run([6], opts={"setup": "b"})
+        self.assertEqual(res["stages"]["6"]["status"], runner.PASS)
+        hw = make_hw(sim=True)
+        hw.sh.carrier["eth0"] = "0"  # J10 = port 1 = p0 = eth0 dark: setup b fails, setup a still passes
+        for setup, want in (("b", runner.FAIL), ("a", runner.PASS)):
+            status, res = runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, setup=setup),
+                                           data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
+                                           out=lambda *_: None)
+            self.assertEqual(res["stages"]["6"]["status"], want, setup)
+        self.assertIn("S6b_link_s", runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, setup="b"),
+                                                     data_root=tempfile.mkdtemp(),
+                                                     answer_fn=cli.sim_answer_fn(hw),
+                                                     out=lambda *_: None)[1]["stages"]["6"]["failed"])
+
+    def test_port_led(self):
+        _, res, _, _, _ = run([7], answers={"S7a_led_seen": "no"})
+        self.assertIn("S7a_led_blinked", res["stages"]["7"]["failed"])
+        _, res, _, _, _ = run([7], fault=["led_stuck"])
+        self.assertIn("S7a_led1_en", res["stages"]["7"]["failed"])
+        _, res, _, _, lines = run([7], opts={"no_led": True})
+        self.assertEqual(res["stages"]["7"]["status"], runner.PASS)
+        self.assertFalse(any("led_seen" in l for l in lines))
 
     def test_logs_written(self):
         _, _, _, data, _ = run([2])

@@ -59,6 +59,29 @@
   "source": "ADIN ~77 mW (power_budget.md) -> ~4 mA at 24 V",
   "golden_tol": 0.3
  },
+ "S2_bme280_t_c": {
+  "min": 10,
+  "max": 40,
+  "unit": "C",
+  "source": "initial: indoor bench; BME280 range -40..85 C"
+ },
+ "S2_bme280_p_hpa": {
+  "min": 850,
+  "max": 1100,
+  "unit": "hPa",
+  "source": "initial: sea level to ~1500 m; BME280 range 300..1100 hPa"
+ },
+ "S2_bme280_rh_pct": {
+  "min": 5,
+  "max": 95,
+  "unit": "%",
+  "source": "initial: neither 0 nor 100 (a stuck or saturated reading)"
+ },
+ "S2_bme280_t_delta_c": {
+  "max": 2,
+  "unit": "C",
+  "source": "initial (DoD guess); BME280 +-1 C abs. accuracy at 0-65 C, plus board self-heating"
+ },
  "S3_ain1_open_v": {
   "max": 0.05,
   "unit": "V",

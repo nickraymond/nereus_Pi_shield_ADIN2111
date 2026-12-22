@@ -3,10 +3,14 @@
 From this stage on the runner's watched sleep samples the INA232 (~10 Hz) into power.csv and aborts a
 stage above its ceiling (limits.json ceilings_a). It is a monitor; the bench supply limit protects.
 The INA232 only sees current that enters at BM2 (J9): power must be fed there.
+Last, the Qwiic port J3 (I2C3): a BME280 breakout plugged in before power-on must answer with sane
+temperature, pressure and humidity (`--no-qwiic` leaves it out). `--detailed` also compares the temperature
+with a room thermometer.
 """
 
 from .. import pins
 from ..hw import ads1115 as ads_mod
+from ..hw import bme280 as bme_mod
 from ..hw import ina232 as ina_mod
 from ..hw import kdriver
 from ..hw.linux import pinctrl_get
@@ -67,12 +71,35 @@ def run(ctx):
     for pin, key in ((pins.I2C3_SDA, "S2_i2c3_sda_high"), (pins.I2C3_SCL, "S2_i2c3_scl_high")):
         _, _, level = pinctrl_get(pin, run=sh.run)
         ctx.check(key, level == 1, "GPIO%d idle level (R10/R24 to PI_3V3)" % pin)
+    if not ctx.opts.get("no_qwiic"):
+        qwiic_bme280(ctx)
 
     if ctx.opts.get("detailed") and ctx.opts.get("uart_loopback"):
         ctx.ask("S2_uart_jumper", "Fit a jumper across J15 TX-RX (pins 3-4)", "action")
         ok, note = uart_loopback(sh)
         ctx.check("S2_uart_loopback", ok, note)
         ctx.ask("S2_uart_jumper_off", "Remove the J15 TX-RX jumper", "action")
+
+
+def qwiic_bme280(ctx):
+    bus = ctx.hw.i2c_factory(pins.I2C3_BUS)
+    found = sorted(a for a in range(0x03, 0x78) if bus.probe(a))
+    ctx.record("S2_i2c3_scan", " ".join("0x%02X" % a for a in found))
+    bme = bme_mod.Bme280.find(bus, sleep=ctx.hw.clock.sleep)
+    ctx.check("S2_bme280_found", bme is not None,
+              "BME280 at 0x77 or 0x76 on Qwiic J3 (plug it in before power-on, or pass --no-qwiic)")
+    if bme is None:
+        return
+    cid = bme.chip_id()
+    ctx.check("S2_bme280_id", cid == bme_mod.CHIP_ID, "chip id 0x%02X at 0x%02X, want 0x60" % (cid, bme.addr))
+    t, p, h = bme.read()
+    ctx.measure("S2_bme280_t_c", t, "C")
+    ctx.measure("S2_bme280_p_hpa", p, "hPa")
+    ctx.measure("S2_bme280_rh_pct", h, "%")
+    if ctx.opts.get("detailed"):
+        from ..runner import parse_number
+        room = parse_number(ctx.ask("S2_room_t_c", "Room thermometer reading next to the BME280, in degrees C"))
+        ctx.measure("S2_bme280_t_delta_c", abs(t - room), "C")
 
 
 GETTYS = "serial-getty@ttyS0.service serial-getty@ttyAMA0.service"

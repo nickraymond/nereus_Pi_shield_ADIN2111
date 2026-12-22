@@ -252,3 +252,7 @@ See TRACKER.md — every sprint ends with a demo Nick can run.
 - ~~Bus power budget~~ done (power_budget §2): against the 12 W v1 module limit a 1 A
   Pi leaves ≈ 6.2 W for the payload; against 890 mA it leaves 645 mA at 24 V for
   payload + pass-through (VBUS behind L1's 0.656 Ω included).
+- ADIN2111 port LEDs (D9 / D10) under the kernel driver: neither adin1110.c nor adin1100.c sets LED_1, so
+  shieldtest stage 7 sets LED1_EN itself through the MII ioctls, at MMD 0x1E register 0x8C82 bit 15. The address
+  and bit come from Zephyr's `phy_adin2111.c`, not from the datasheet, which couldn't be fetched here. Check them
+  against ADIN2111 Rev. B, along with whether DIGIO_LED1_PINMUX needs setting too (DESIGN D25), on unit 1. — S12

@@ -56,9 +56,11 @@ def _metric_keys(boards, limits):
         if isinstance(v, dict) and ("golden_tol" in v) and k not in keys:
             keys.append(k)
     seen = set(keys)
-    for b in boards:  # stage 7/8 setup keys (S7a_, S8b_ ...) that map onto golden limits
+    for b in boards:  # stage 6/7/8 setup keys (S6a_, S7a_, S8b_ ...) that map onto golden limits
         for k in sorted(b.get("metrics", {})):
-            base = "S7_" + k.split("_", 1)[1] if k[:2] in ("S7", "S8") and "_" in k else None
+            base = None
+            if k[:2] in ("S6", "S7", "S8") and "_" in k:
+                base = ("S6_" if k[:2] == "S6" else "S7_") + k.split("_", 1)[1]
             if base and base in limits and "golden_tol" in limits[base] and k not in seen:
                 keys.append(k)
                 seen.add(k)
