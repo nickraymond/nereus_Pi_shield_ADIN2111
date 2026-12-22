@@ -48,11 +48,11 @@ journalctl -u shield-bus-guard -n 50           # what the guard did
 
 ## To prove on the bench before the first unattended run
 
-Results of 2026-12-22 are on an empty bus, voltages from the Spotter's console. Repeat all of it after a Spotter firmware
-change.
+Results of 2026-12-22 are on an empty bus (about 0 A), voltages from the Spotter's console; log lines in
+`docs/design-review/qe/S12_PR44_bus_cutoff_20261222.txt`. Repeat all of it after a Spotter firmware change.
 
 - [ ] `on --minutes 5`, then leave it: the guard halts the Pi and the bus reads 0 V at the shield. *Guard cut by itself at
-      the limit, 23.9 V to 1.05 V within 10 s of switching off and still falling; Pi halt and 0 V at a shield still open*
+      the limit, 23.9 V to 1.05 V within 10 s of switching off, 0.63 V after 60 s; Pi halt and 0 V at a shield still open*
 - [ ] The same with the SSH session killed, and with the shield's Pi hung
 - [ ] Reboot this Pi during a run: the bus is cut when it is back
 - [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted. *Accepted; the
