@@ -74,7 +74,7 @@
    "from": "J1 pin 1 PI_3V3",
    "to": "GND",
    "kind": "range",
-   "min": 0,
+   "min": -0.05,
    "max": 0.5,
    "unit": "V",
    "catches": "J1 solder bridge to 5 V or to the shield's 3V3 (no Pi yet: should read ~0 V; 0.5 V max to confirm on unit 1)"

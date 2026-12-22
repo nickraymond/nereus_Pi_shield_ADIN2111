@@ -30,7 +30,9 @@ Q6 5V_PI, Q8 payload off, plus the supply readouts Q2 / Q12 and the Pi boot time
 **Broke/surprised us:** nothing; the plan doc still lists the 40-point tables.
 **QE round 1 (PR #41):** a J1 bridge (PI_3V3 to 5 V) would pass every point; Q14 (J1 pin 1 ~0 V, no Pi) replaces Q8
 (payload off, covered by stage 5), plus a look at the J1 joints. 33 tests OK.
-**Next:** QE round 2.
+**QE round 2 (PR #41):** APPROVED WITH NITS; Q14 min set to -0.05 V (a meter can read -0.001 V), PR body Checks names Q14.
+
+**Next:** Nick's review and merge of PR #41.
 
 ## 2026-12-22 — Sprint S12 — QE round 1 fixes on PR #40
 
