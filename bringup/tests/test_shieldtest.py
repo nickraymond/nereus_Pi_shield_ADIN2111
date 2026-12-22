@@ -104,10 +104,10 @@ class TestParse(unittest.TestCase):
 
     def test_probe_rules(self):
         pts = {p["id"]: p for p in load_json("probe_points.json")["points"]}
-        self.assertFalse(s0_probe.evaluate(pts["P2"], "0.5")[0])   # 3V3 short
-        self.assertTrue(s0_probe.evaluate(pts["P2"], "8k")[0])
-        self.assertFalse(s0_probe.evaluate(pts["P9"], "OL")[0])    # JP1 open
-        self.assertFalse(s0_probe.evaluate(pts["P10"], "0.2")[0])  # JP1 bridged to J4
+        self.assertFalse(s0_probe.evaluate(pts["Q4"], "0.5")[0])   # 3V3 pulled down: a short
+        self.assertTrue(s0_probe.evaluate(pts["Q4"], "3.31")[0])
+        self.assertFalse(s0_probe.evaluate(pts["Q8"], "23.9")[0])  # payload output on without the Pi
+        self.assertFalse(s0_probe.evaluate(pts["Q2"], "60")[0])    # first-power current too high
         self.assertFalse(s0_probe.evaluate(pts["Q6"], "5.30")[0])
         self.assertTrue(s0_probe.evaluate(pts["Q6"], "5.11")[0])
 
@@ -214,8 +214,8 @@ class TestStagesSim(unittest.TestCase):
         self.assertEqual(ManualStore(d).get("P2"), "0.4")
 
     def test_probe_short_fails_stage0(self):
-        _, res, _, _, _ = run([0, 1], prep=lambda store, b: store.put("P2", "0.4"))
-        self.assertIn("P2", res["stages"]["0"]["failed"])
+        _, res, _, _, _ = run([0, 1], prep=lambda store, b: store.put("Q4", "0.4"))
+        self.assertIn("Q4", res["stages"]["0"]["failed"])
         self.assertNotIn("1", res["stages"])
 
     def test_probe_missing_needs_input(self):
@@ -340,7 +340,7 @@ class TestProbePage(unittest.TestCase):
         html = probepage.build()
         js = html.split("<script>", 1)[1].split("function key()", 1)[0]
         pts = load_json("probe_points.json")["points"]
-        cases = [(p["id"], v) for p in pts for v in ("0.4", "12k", "OL", "5.11", "3.31", "ok", "fail", "24")]
+        cases = [(p["id"], v) for p in pts for v in ("0.4", "12k", "OL", "5.11", "3.31", "ok", "fail", "24", "60")]
         prog = js + "\nconst P=Object.fromEntries(DATA.points.map(p=>[p.id,p]));\n" \
             "console.log(JSON.stringify(%s.map(([i,v])=>evaluate(P[i],v))));" % json.dumps(cases)
         out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, check=True).stdout

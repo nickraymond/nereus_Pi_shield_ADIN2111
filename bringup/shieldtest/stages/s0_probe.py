@@ -1,7 +1,8 @@
 """Stage 0: check the probe readings typed at the bench (probe.html export or `shieldtest record`).
 
-Nothing is measured by the Pi here: 0a and 0b happen before the Pi is on the shield. The stage gates the
-rest of the run, so a board with a short never gets the Pi stacked on it by the runner's instructions.
+Nothing is measured by the Pi here: 0b (five voltages and the supply current at first power) happens before
+the Pi is on the shield, 0c with it. Nick 2026-12-22: five test points at most per board, no ohm checks; the
+100 mA supply limit at first power covers shorts. The stage gates the rest of the run.
 """
 
 import math

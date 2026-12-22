@@ -24,7 +24,7 @@ bringup/
 
 | Stage | What | Bench |
 | --- | --- | --- |
-| 0 | Probe readings (probe.html): unpowered ohms, first power without the Pi, Pi on the shield | meter, supply |
+| 0 | Manual checks (probe.html): 5 voltages at first power without the Pi (VBUS, 3V3, 1V8, 5V_PI, payload off), the supply's current, then the Pi on the shield | meter, supply |
 | 1 | SPI and ADIN2111: reset, PHY_ID at 1/10/25 MHz with CRC, 1000-read soak, kernel MAC + PHY drivers | |
 | 2 | INA232 on I2C0, VBUS and current vs the stage 0 readings, ADIN power signature, I2C3 pull-ups | |
 | 3 | ADS1115: AIN1 open and with the J8 plug, ALERT/RDY on GPIO4, AIN0 idle | J8 plug |
@@ -83,8 +83,8 @@ sudo python3 -m shieldtest run --board NS-01 --from 1 --to 5 --detailed --overlo
 ```
 
 Stage 0 first: fill probe.html for the board, Export, copy the file to the Pi, then
-`python3 -m shieldtest import-probe --board NS-07 NS-07_probe.json` and `run --from 0 --to 0`. Stages 0a
-and 0b happen before the Pi is stacked on the shield.
+`python3 -m shieldtest import-probe --board NS-07 NS-07_probe.json` and `run --from 0 --to 0`. Stage 0b
+happens before the Pi is stacked on the shield.
 
 **Bench input.** When a stage needs the bench (a meter reading, "fit the J8 plug") it prints
 
@@ -105,7 +105,7 @@ puts the board in its safe state (payload off, motor asleep, PWM off) at start, 
 Nick's scope (2026-12-20): a detailed bring-up on unit 1, then the same app with no edits on units 2 and
 3; once 3 boards pass with no issues, the limits freeze and units 4-20 get the repeat run.
 
-1. Stage 0a, 0b by hand; stack the Pi; 0c. Import the probe file.
+1. Stage 0b by hand (first power, no Pi); stack the Pi; 0c. Import the probe file.
 2. `run --from 0 --to 5` (`--detailed --overload` on the first boards).
 3. Stage 6 (when a Spotter is on the bench): power off, Spotter to J9, power on, `run --from 6 --to 6`.
 4. Stages 7-8, setup a: bench to DUT J9, `run --from 7 --to 8 --setup a --peer pi@nsref`; the runner asks

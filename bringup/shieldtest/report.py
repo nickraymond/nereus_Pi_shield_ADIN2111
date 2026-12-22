@@ -17,7 +17,7 @@ from .runner import load_json
 
 STAGES = [str(i) for i in range(11)]
 GOLDEN_STAGES = ["0", "1", "2", "3", "4", "5"]
-EXTRA = ["Q1", "Q2", "Q4", "Q5", "Q6", "Q12"]
+EXTRA = ["Q2", "Q4", "Q5", "Q6", "Q12"]
 
 
 def _boards(data_root):
