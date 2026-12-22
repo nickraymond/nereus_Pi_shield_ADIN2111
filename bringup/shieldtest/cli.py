@@ -13,9 +13,8 @@ from .runner import ManualStore, default_data_root, load_json
 BOARD_RE = re.compile(r"^NS-(\d{2}|REF)$")
 
 # Nominal answers for simulated dry runs (--sim --auto-answer): stage 0 readings and bench prompts
-SIM_ANSWERS = {"Q1": "11.8", "Q2": "4", "Q3": "24.0", "Q4": "3.31", "Q5": "1.80", "Q6": "5.11",
-               "Q7": "0.0", "Q8": "0.0", "Q9": "23.9", "Q10": "ok", "Q11": "35", "Q12": "88",
-               "Q13a": "3.30", "Q13b": "5.08", "S1_tp1_v": "1.80", "S1_tp2_v": "3.31",
+SIM_ANSWERS = {"Q2": "4", "Q3": "24.0", "Q4": "3.31", "Q5": "1.80", "Q6": "5.11", "Q14": "0.0",
+               "Q11": "35", "Q12": "88", "S1_tp1_v": "1.80", "S1_tp2_v": "3.31",
                "S4_tp38_loaded_v": "5.05"}
 
 
