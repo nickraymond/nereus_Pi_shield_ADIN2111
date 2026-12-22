@@ -5,8 +5,9 @@ runs long. It runs on the Pi that holds that Spotter's USB console, beside `spot
 (bm_cam_legacy `tools/`), and only uses the monitor's `cmd.txt` and console log. How it works, and what "off" means,
 is in the script's header.
 
-**Not run against a real Spotter yet.** The commands and console lines come from bm_cam_legacy (Sprint23 RESULTS,
-`spotter-usb-power-cycle`, `hil_bus_always_on.sh`); the tests use a simulated Spotter.
+**Run on SPOT-33507C (v2.16.8, bridge v0.13.11) on 2026-12-22 with an empty bus**; no shield or Pi has been on the bus yet.
+Commands and console lines come from bm_cam_legacy (Sprint23 RESULTS, `spotter-usb-power-cycle`,
+`hil_bus_always_on.sh`); the unit tests use a simulated Spotter.
 
 ## Rules
 
@@ -47,13 +48,18 @@ journalctl -u shield-bus-guard -n 50           # what the guard did
 
 ## To prove on the bench before the first unattended run
 
-- [ ] `on --minutes 5`, then leave it: the guard halts the Pi and the bus reads 0 V at the shield
+Results of 2026-12-22 are on an empty bus, voltages from the Spotter's console. Repeat all of it after a Spotter firmware
+change.
+
+- [ ] `on --minutes 5`, then leave it: the guard halts the Pi and the bus reads 0 V at the shield. *Guard cut by itself at
+      the limit, 23.9 V to 1.05 V within 10 s of switching off and still falling; Pi halt and 0 V at a shield still open*
 - [ ] The same with the SSH session killed, and with the shield's Pi hung
 - [ ] Reboot this Pi during a run: the bus is cut when it is back
-- [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted
-- [ ] Turn `allow_send` on after the guard has started, then let a run go long: it is cut
+- [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted. *Accepted; the
+      schedule survived a Spotter `reset`; the 19:30 UTC wake lasted 120 s and ended by itself; Pi halt still open*
+- [x] Turn `allow_send` on after the guard has started, then let a run go long: it is cut (2026-12-22)
 - [ ] `restore` returns the bridge to its earlier schedule, and the Pi was shut down cleanly
-- [ ] How long the cut takes (expected about 2 min after the commit)
+- [x] How long the cut takes: 131 s from the deadline and 130 s from `off` (2026-12-22)
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.
