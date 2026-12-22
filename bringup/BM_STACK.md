@@ -25,7 +25,9 @@ SPI with protection, the mote's straps (0 / 0). This board is strapped 1 / 0, ge
 a spidev + GPIO-interrupt HAL for it. The kernel's adin1110 driver already speaks generic SPI with CRC, and
 stages 1 and 6-8 of the bring-up test it.
 
-## Proposed: a two-port NetworkDevice on the kernel netdevs
+## Built: a two-port NetworkDevice on the kernel netdevs
+
+Done 2026-12-22 in `bm/` (see bm/README.md); the plan as written first:
 
 - New `src/transports/adin_netdev/`: one AF_PACKET raw socket per ADIN netdev (phys_port_name p0 -> BM port 1,
   p1 -> BM port 2), one RX thread each calling `callbacks->receive(port, ...)`.

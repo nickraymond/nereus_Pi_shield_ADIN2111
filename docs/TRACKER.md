@@ -812,7 +812,9 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] `bringup/`: `shieldtest` runner (stages 0–8), probe page, Pi overlay, config snippet, setup and module build scripts; 25 unit tests and a full sim run pass
 - [x] Code review findings 1–17 fixed (pinctrl GPIO, signals and safe state, tcpdump filter, sudo file ownership, golden from first passes, and more)
 - [ ] Not run on a Pi or a board yet: sysfs driver hand-over, pinctrl, PWM chip, module build, register details marked "confirm on unit 1"
-- [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs; open: a Bristlemouth stack on Linux (Sofar's, or port bm_core)
+- [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs
+- [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 22 / 22; bm_core `ll_remove` fix
+- [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
 - [ ] QE review and PR, on Nick's word
 
 ---

@@ -1,0 +1,24 @@
+diff --git a/lib/bm_core/common/ll.c b/lib/bm_core/common/ll.c
+index 2dc4701..124c67d 100644
+--- a/lib/bm_core/common/ll.c
++++ b/lib/bm_core/common/ll.c
+@@ -223,6 +223,9 @@ BmErr ll_remove(LL *ll, uint32_t id) {
+     if (current) {
+       if (current == ll->head) {
+         ll->head = current->next;
++        if (ll->head) {
++          ll->head->previous = NULL;
++        }
+         if (current == ll->tail) {
+           ll->tail = NULL;
+         }
+@@ -232,6 +235,9 @@ BmErr ll_remove(LL *ll, uint32_t id) {
+           ll->tail = current->previous;
+         }
+         previous->next = current->next;
++        if (current->next) {
++          current->next->previous = previous;
++        }
+       }
+       ret = ll_delete_item(current);
+     }
