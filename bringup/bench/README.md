@@ -58,7 +58,8 @@ Results of 2026-12-22 are on an empty bus (about 0 A), voltages from the Spotter
 - [ ] The same with the SSH session killed, and with the shield's Pi hung
 - [ ] Reboot this Pi during a run: the bus is cut when it is back
 - [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted. *Accepted; the
-      schedule survived a Spotter `reset`; the 19:30 UTC wake lasted 120 s and ended by itself; Pi halt still open*
+      schedule survived a Spotter `reset` (checked on v2.16.8 only); the 19:30 UTC wake lasted 120 s
+      and ended by itself; Pi halt still open*
 - [x] Turn `allow_send` on after the guard has started, then let a run go long: it is cut (2026-12-22)
 - [ ] `restore` returns the bridge to its earlier schedule, and the Pi was shut down cleanly
 - [x] How long the cut takes: 131 s from the guard's "cutting the bus" line (which comes up to about
