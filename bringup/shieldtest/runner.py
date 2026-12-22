@@ -508,7 +508,8 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
             if ctx.untested:  # a PASS with checks left out says so (--fitted, QE-style "not tested, not passed")
                 note = "; ".join(x for x in (note, "not tested: " + ", ".join(ctx.untested)) if x)
             results["stages"][stage_key(st, opts)] = {"name": st.NAME, "status": status, "note": note,
-                                                      "failed": failed, "untested": list(ctx.untested)}
+                                                      "failed": failed, "untested": list(ctx.untested),
+                                                      "passed": [i["key"] for i in ctx.items if i["ok"]]}
             log.event(stage=st.ID, event="stage_end", status=status, note=note, failed=failed)
             out("-- Stage %s: %s%s%s" % (stage_key(st, opts), status, ("  " + note) if note else "",
                                          ("  failed: " + ", ".join(failed)) if failed else ""))
@@ -559,13 +560,16 @@ def _merge_latest(board_dir, results):
     for sid, s in results["stages"].items():
         new = dict(s, at=results["finished"], sim=results["sim"])
         prev = d["stages"].get(sid, {})
-        # A check this run left out (--fitted) keeps an earlier FAIL of it: not tested is never a pass (QE PR #43 #1)
-        carried = [k for k in prev.get("failed", []) if k in new.get("untested", []) and k not in new["failed"]]
-        if prev.get("status") == FAIL and carried:
-            new["status"] = FAIL if new["status"] == PASS else new["status"]
-            new["failed"] = new["failed"] + carried
-            new["note"] = "; ".join(x for x in (new.get("note"), "earlier FAIL kept, not retested: "
-                                                  + ", ".join(carried)) if x)
+        # Open failures outlive runs: a key that failed stays open until a later run checks it and it passes, so a
+        # --fitted run (check left out) or an ERROR run (check never reached) can't clear it (QE PR #43 #1)
+        prev_open = prev.get("open_failed", prev.get("failed", []) if prev.get("status") == FAIL else [])
+        still = [k for k in prev_open if k not in new.get("passed", []) and k not in new["failed"]]
+        new["open_failed"] = new["failed"] = new["failed"] + still  # latest.json = the board's standing state
+        if still:
+            if new["status"] == PASS:
+                new["status"] = FAIL
+            new["note"] = "; ".join(x for x in (new.get("note"), "earlier FAIL still open, not retested: "
+                                                  + ", ".join(still)) if x)
         d["stages"][sid] = new
     # ... and never replaces the value it measured
     d["metrics"].update({k: v for k, v in results["metrics"].items()

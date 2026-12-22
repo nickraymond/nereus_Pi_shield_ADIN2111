@@ -32,9 +32,12 @@ console); the `ref` limit check names it. Nothing talks to a Spotter.
 **QE round 1 (PR #43):** CHANGES REQUESTED. (1) a `--fitted` run turned an attended stage 3 FAIL into PASS and the board
 went golden: untested keys now stored with the stage, an earlier FAIL of an untested check is kept with its value, the
 summary has a `not_tested` column, and untested stages keep a board out of the golden gate. (2) `ask()` raises
-NeedsInput at once in a `--fitted` run. Nits: `--source` takes stage 0 ids and finite numbers >= 0 only. 47 tests OK.
+NeedsInput at once in a `--fitted` run. Nits: `--source` takes stage 0 ids and finite numbers >= 0 only.
+**QE round 2 (PR #43):** an ERROR run between FAIL and a fitted PASS still cleared the FAIL. latest.json now keeps open
+failures per stage (`open_failed`): a key leaves only when a later run checks it and it passes; the stage can't be
+PASS while any are open. 48 tests OK.
 **Broke/surprised us:** nothing.
-**Next:** QE round 2.
+**Next:** QE round 3.
 
 ---
 

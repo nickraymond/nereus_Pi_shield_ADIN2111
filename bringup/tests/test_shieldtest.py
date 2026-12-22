@@ -376,7 +376,7 @@ class TestStagesSim(unittest.TestCase):
         s3 = lat["stages"]["3"]
         self.assertEqual(s3["status"], runner.FAIL)
         self.assertIn("S3_ain1_open_v", s3["failed"])
-        self.assertIn("earlier FAIL kept", s3["note"])
+        self.assertIn("earlier FAIL still open", s3["note"])
         self.assertNotEqual(lat["metrics"]["S3_ain1_open_v"], runner.NOT_TESTED)
         self.assertNotIn("first_pass_0_5", lat)
         csv_p, _ = report.write(data, data)
@@ -384,6 +384,54 @@ class TestStagesSim(unittest.TestCase):
             row = list(__import__("csv").DictReader(f))[0]
         self.assertEqual(row["stage_3"], "FAIL")
         self.assertIn("S3_j8_plug_removed", row["not_tested"])
+
+    def test_error_run_keeps_open_fail(self):
+        # FAIL, then a --fitted run that ERRORs (early or late), then a --fitted PASS: still FAIL; an attended
+        # run that passes the check closes it
+        for late in (False, True):
+            b = SimBoard()
+            b.j8_plug = True
+            hw = make_hw(sim=True, sim_board=b)
+            data = tempfile.mkdtemp()
+            store = ManualStore(os.path.join(data, "NS-01"))
+            for k, v in cli.sim_probe_values().items():
+                store.put(k, v)
+            st3 = [stages.BY_ID["3"]]
+            answers = cli.sim_answer_fn(hw)
+
+            def stuck(key, prompt, kind):
+                r = answers(key, prompt, kind)
+                b.j8_plug = True
+                return r
+
+            def latest():
+                with open(os.path.join(data, "NS-01", "latest.json")) as f:
+                    return json.load(f)["stages"]["3"]
+            runner.run_board("NS-01", st3, hw, dict(OPTS), data_root=data, answer_fn=stuck, out=lambda *_: None)
+            self.assertEqual(latest()["status"], runner.FAIL)
+            real = hw.ads.average
+            calls = [0]
+
+            def boom(*a, **k):
+                calls[0] += 1
+                if not late or calls[0] > 1:
+                    raise OSError(121, "Remote I/O error")
+                return real(*a, **k)
+            hw.ads.average = boom
+            runner.run_board("NS-01", st3, hw, dict(OPTS, fitted=True), data_root=data, answer_fn=None,
+                             out=lambda *_: None)
+            self.assertEqual(latest()["status"], runner.ERROR, late)
+            hw.ads.average = real
+            runner.run_board("NS-01", st3, hw, dict(OPTS, fitted=True), data_root=data, answer_fn=None,
+                             out=lambda *_: None)
+            lt = latest()
+            self.assertEqual(lt["status"], runner.FAIL, late)
+            self.assertIn("S3_ain1_open_v", lt["open_failed"])
+            b.j8_plug = False  # fixed board, attended run
+            runner.run_board("NS-01", st3, hw, dict(OPTS), data_root=data, answer_fn=cli.sim_answer_fn(hw),
+                             out=lambda *_: None)
+            self.assertEqual(latest()["status"], runner.PASS, late)
+            self.assertEqual(latest()["open_failed"], [])
 
     def test_fitted_passing_board_not_golden(self):
         b = SimBoard()
