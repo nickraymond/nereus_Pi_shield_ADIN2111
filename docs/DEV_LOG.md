@@ -28,7 +28,7 @@ what broke, what's next.*
 **Done:** all 13 QE findings addressed (table in `docs/design-review/qe/S12.md`). Unit tests 25 → 33 (rounds 1-2), veth test 22 → 31.
 **Broke/surprised us:** the build-script SIGPIPE failure did not reproduce here (timing-dependent); fixed anyway.
 NetworkManager handling (`driver:adin1110` unmanaged) can only be confirmed on the host Pi.
-**Next:** QE round 2.
+**Next:** QE approved with nits in round 3 (5748883); Nick's review of PR #40.
 
 ## 2026-12-22 — Sprint S12 — Bristlemouth on the Pi over the ADIN2111 (bm/)
 
