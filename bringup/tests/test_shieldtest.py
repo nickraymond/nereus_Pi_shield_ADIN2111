@@ -433,6 +433,25 @@ class TestStagesSim(unittest.TestCase):
             self.assertEqual(latest()["status"], runner.PASS, late)
             self.assertEqual(latest()["open_failed"], [])
 
+    def test_fail_only_checks_clear(self):
+        # NS-REF unreachable once, then a good run: the open S7a_peer_reachable clears
+        data = tempfile.mkdtemp()
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        b.fault.add("fault_peer_down")
+        runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS), data_root=data,
+                         answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        b.fault.discard("fault_peer_down")
+        runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS), data_root=data,
+                         answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            st = json.load(f)["stages"]["7a"]
+        self.assertEqual((st["status"], st["open_failed"]), (runner.PASS, []))
+        # every fail-only check in stage 1 has a pass path in a good run
+        _, res, _, _, _ = run([1])
+        self.assertTrue(res["metrics"]["S1_driver_bound"])
+        self.assertTrue(res["metrics"]["S1_status0_read"])
+
     def test_fitted_passing_board_not_golden(self):
         b = SimBoard()
         b.j8_plug = True

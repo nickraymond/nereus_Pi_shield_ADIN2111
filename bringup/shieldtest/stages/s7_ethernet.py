@@ -49,6 +49,7 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
             ctx.check(p + "peer_reachable", False, "no SSH to %s within %d s" % (ctx.opts.get("peer"), PEER_BOOT_S))
             return
         ctx.sleep(5)
+    ctx.check(p + "peer_reachable", True, "SSH to %s" % ctx.opts.get("peer"))
     ifn = net.ifname(ctx, port)
     net.up(ctx, ifn)
     net.peer_run(ctx, "for d in /sys/bus/spi/devices/spi0.0/net/*; do n=$(basename $d); "

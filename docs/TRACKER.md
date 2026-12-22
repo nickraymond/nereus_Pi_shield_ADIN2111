@@ -817,7 +817,7 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
 - [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
 - [x] Both BM ports in stage 6 (`--setup a` J9, `b` J10), BME280 on Qwiic J3 in stage 2, port LED on + operator check in stage 7 (Nick 2026-12-22, doc comments): PR #42, QE round 1 fixed (LED pin mux + function, per-setup status for stages 6-8), round 2 APPROVED WITH NITS, fixed; PR #42 merged 2026-12-22 (03bb114) after QE round 3 APPROVED
-- [~] Unattended runs (hands-off bench thread, Nick 2026-12-22): `--fitted` (loads and J8 plug stay on, refuses --detailed / --overload) and Q12 from the Spotter console (`record --source`): PR #43, QE round 1 fixed (untested checks keep earlier FAILs and stay out of golden; asks don't wait), round 2 fixed (open failures survive ERROR runs), round 3 pending
+- [~] Unattended runs (hands-off bench thread, Nick 2026-12-22): `--fitted` (loads and J8 plug stay on, refuses --detailed / --overload) and Q12 from the Spotter console (`record --source`): PR #43, QE round 1 fixed (untested checks keep earlier FAILs and stay out of golden; asks don't wait), rounds 2-3 fixed (open failures survive ERROR runs and clear on a pass), round 4 pending
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---

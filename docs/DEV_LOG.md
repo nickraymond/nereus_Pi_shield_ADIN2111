@@ -35,9 +35,11 @@ summary has a `not_tested` column, and untested stages keep a board out of the g
 NeedsInput at once in a `--fitted` run. Nits: `--source` takes stage 0 ids and finite numbers >= 0 only.
 **QE round 2 (PR #43):** an ERROR run between FAIL and a fitted PASS still cleared the FAIL. latest.json now keeps open
 failures per stage (`open_failed`): a key leaves only when a later run checks it and it passes; the stage can't be
-PASS while any are open. 48 tests OK.
+PASS while any are open.
+**QE round 3 (PR #43):** three checks were only ever written failing (S1_status0_read, S1_driver_bound,
+S7x_peer_reachable), so an open FAIL of them could never clear; each now also records its pass. 49 tests OK.
 **Broke/surprised us:** nothing.
-**Next:** QE round 3.
+**Next:** QE round 4.
 
 ---
 
