@@ -19,7 +19,6 @@ what broke, what's next.*
 
 ---
 
-<<<<<<< HEAD
 ## 2026-12-22 — Sprint S12 — Spotter bus power and run-too-long cutoff
 
 **Branch:** `sprint/12-bus-guard`
@@ -33,7 +32,7 @@ Spotter; its guard service halts the shield's Pi and puts the bus on schedule at
 any invalid or lost state is cut, disk and lock faults no longer stop a cut, a scheduled wake halts only a Pi that booted
 in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 tests.
 **Next:** QE round 2; then the bench proofs once Nick confirms which Spotter.
-=======
+
 ## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
 
 **Branch:** `sprint/12-unattended`
@@ -57,7 +56,6 @@ S7x_peer_reachable), so an open FAIL of them could never clear; each now also re
 **Next:** QE round 4.
 
 ---
->>>>>>> origin/main
 
 ## 2026-12-22 — Sprint S12 — Both BM ports, Qwiic BME280, port LEDs in the app
 

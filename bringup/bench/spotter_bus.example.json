@@ -1,7 +1,7 @@
 {
  "spotter": "SPOT-XXXXXX",
  "bridge": "0000000000000000",
- "dut": "pi@shieldhost.local",
+ "dut": "pi@192.168.1.XXX",
  "log_root": "/home/pi/spotter_logs",
  "allow_send": false,
  "max_total_min": 120

@@ -8,40 +8,48 @@ owns the port: a line written to <log_root>/<SPOT-ID>/cmd.txt is sent, and every
     spotter_bus.py on --minutes 30      arm the deadline, then hold the bus on
     spotter_bus.py extend --minutes 15  new deadline, 15 min from now (total capped by max_total_min)
     spotter_bus.py off                  halt the shield's Pi, then cut the bus
+    spotter_bus.py release              the guard leaves the shield's Pi alone (before bench-supply work)
+    spotter_bus.py restore              put back the bridge schedule found before the first change
     spotter_bus.py status
     spotter_bus.py guard                the service: cuts the bus at the deadline (shield-bus-guard.service)
 
 The deadline lives on this Pi, so it holds if the test, the SSH link or the Mac goes away. It counts CLOCK_BOOTTIME, so
-a clock step cannot move it; if this Pi reboots while a run is armed, the guard cuts the bus at once.
+a clock step cannot move it; if this Pi reboots while a run is armed, the guard cuts the bus at once. The guard treats
+anything it cannot read as a valid state as a reason to cut.
 
 A cut is not instant: `bridge cfg commit` restarts the bridge, which holds the bus on for about 120 s before the
 schedule turns it off (bm_cam_legacy Sprint23 RESULTS). Off means "on schedule": the bus still wakes for
-off_duration_ms every off_interval_ms, and the guard halts the shield's Pi each time it finds it up.
+off_duration_ms every off_interval_ms, and the guard halts the shield's Pi if it booted in that wake.
 """
 import argparse
 import contextlib
 import fcntl
 import glob
+import ipaddress
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-NEVER = {"SPOT-33361C"}  # field unit (nereus_hil_testing SPEC, constraint 3)
+# The only Spotters this script may switch. Empty until Nick names the shield's Spotter; add its ID here, by PR.
+ALLOWED = set()
+CONTROL, INTERVAL, DURATION = "bridgePowerControllerEnabled", "sampleIntervalMs", "sampleDurationMs"
 DEFAULTS = {
     "log_root": "/home/pi/spotter_logs",
     "state_dir": "/home/pi/shield_bus",
     "allow_send": False,        # true only once Nick has said this Spotter may be switched
-    "dut": "",                  # ssh target of the shield's Pi, e.g. pi@shieldhost.local
     "max_total_min": 120,       # longest a run can be held on, extensions included
     "off_interval_ms": 5400000,  # 90 min: the longest interval used on these bridges so far
     "off_duration_ms": 120000,
-    "consume_s": 10, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 5,
+    "min_free_mb": 200,         # the monitor stops when it cannot write its log, and then nothing can be sent
+    "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 5, "lock_s": 420,
     "guard_tick_s": 5, "guard_stale_s": 20, "retry_s": 60,
 }
+TARGET = ("spotter", "bridge", "dut", "log_root")
 
 
 class BusError(Exception):
@@ -50,16 +58,35 @@ class BusError(Exception):
 
 def load_config(path):
     with open(path) as f:
-        cfg = dict(DEFAULTS, **json.load(f))
-    if not re.fullmatch(r"SPOT-[0-9A-Za-z]+", cfg.get("spotter", "")):
-        raise BusError("%s: 'spotter' must be a SPOT-ID" % path)
-    if cfg["spotter"].upper() in NEVER:
-        raise BusError("%s is a field unit: never switched from the bench" % cfg["spotter"])
-    if not re.fullmatch(r"[0-9a-f]{16}", cfg.get("bridge", "")):
+        given = json.load(f)
+    if not isinstance(given, dict):
+        raise BusError("%s: must be a JSON object" % path)
+    cfg = dict(DEFAULTS, **given)
+    for key, default in DEFAULTS.items():
+        v = cfg[key]
+        if isinstance(default, bool):
+            ok = isinstance(v, bool)
+        elif isinstance(default, str):
+            ok = isinstance(v, str) and v
+        else:
+            ok = is_number(v) and v > 0
+        if not ok:
+            raise BusError("%s: bad value for %r: %r" % (path, key, v))
+    if cfg.get("spotter") not in ALLOWED:
+        raise BusError("%s: %r is not in ALLOWED in spotter_bus.py" % (path, cfg.get("spotter")))
+    if not re.fullmatch(r"[0-9a-f]{16}", str(cfg.get("bridge"))):
         raise BusError("%s: 'bridge' must be the 16-digit bridge node id" % path)
-    if not cfg["dut"]:
-        raise BusError("%s: 'dut' (ssh target of the shield's Pi) is missing" % path)
+    try:
+        user, host = str(cfg.get("dut")).split("@")
+        ipaddress.IPv4Address(host)
+    except ValueError:
+        raise BusError("%s: 'dut' must be user@IPv4 (reserve the address): a .local name that does not resolve "
+                       "cannot be told from a Pi that is off" % path)
     return cfg
+
+
+def is_number(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
 def boottime():
@@ -74,8 +101,8 @@ def boot_id():
 class Console:
     """The monitor's cmd.txt and console log."""
 
-    def __init__(self, cfg):
-        self.cfg = cfg
+    def __init__(self, cfg, authorized):
+        self.cfg, self.authorized = cfg, authorized
         self.dir = os.path.join(cfg["log_root"], cfg["spotter"])
 
     def _logs(self):
@@ -99,7 +126,7 @@ class Console:
         return out
 
     def send(self, line):
-        if not self.cfg["allow_send"]:
+        if not self.authorized:
             raise BusError("allow_send is false in the config: nothing sent (%r)" % line)
         cmd = os.path.join(self.dir, "cmd.txt")
         if os.path.exists(cmd) and os.path.getsize(cmd):
@@ -129,15 +156,19 @@ class Console:
         """Set one bridge key and read it back: a failed set can be silent."""
         node = self.cfg["bridge"]
         self.send("bridge cfg set %s s u %s %d" % (node, key, value))
-        time.sleep(min(1.0, self.cfg["reply_s"]))
-        mark = self.send("bridge cfg get %s s %s" % (node, key))
+        time.sleep(self.cfg["set_s"])
+        got = self.get_key(key)
+        if got != value:
+            raise BusError("%s reads back %s, wanted %d" % (key, got, value))
+
+    def get_key(self, key):
+        mark = self.send("bridge cfg get %s s %s" % (self.cfg["bridge"], key))
 
         def reply(lines):
             vals = [m.group(1) for m in (re.search(r"Value: *(\d+)", x) for x in lines) if m]
             return vals[-1:] or None
         got = self.wait(mark, reply, self.cfg["reply_s"])
-        if got != [str(value)]:
-            raise BusError("%s reads back %s, wanted %d" % (key, got[0] if got else "nothing", value))
+        return int(got[0]) if got else None
 
     def commit(self):
         return self.send("bridge cfg commit %s s" % self.cfg["bridge"])
@@ -161,28 +192,35 @@ def bus_state(lines):
 class Bus:
     def __init__(self, cfg, say=print):
         self.cfg, self.say = cfg, say
-        self.con = Console(cfg)
-        os.makedirs(cfg["state_dir"], exist_ok=True)
-        self.path = os.path.join(cfg["state_dir"], "state.json")
-        self.beat = os.path.join(cfg["state_dir"], "guard.json")
+        d = cfg["state_dir"]
+        os.makedirs(d, exist_ok=True)
+        if os.geteuid() != os.stat(d).st_uid:
+            raise BusError("run this as the owner of %s, not with sudo: the guard must be able to use its files" % d)
+        self.path = os.path.join(d, "state.json")
+        self.beat = os.path.join(d, "guard.json")
+        self.live = None   # target of the last armed or unfinished run seen, in case the state file is lost
+        self.done = None   # raw state file whose run was cut although the new state could not be saved
 
     # --- state -----------------------------------------------------------------------------
     @contextlib.contextmanager
-    def lock(self):
+    def lock(self, force=False):
+        """One actor at a time. force: go on after lock_s, which is longer than any healthy action takes."""
         with open(os.path.join(self.cfg["state_dir"], "lock"), "w") as f:
-            fcntl.flock(f, fcntl.LOCK_EX)
+            end = time.monotonic() + self.cfg["lock_s"]
+            while True:
+                try:
+                    fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() > end:
+                        if not force:
+                            raise BusError("another spotter_bus command is still busy")
+                        self.say("GUARD: a stuck command holds the lock, going on without it")
+                        break
+                    time.sleep(0.1)
             yield
 
-    def _read(self, path):
-        try:
-            with open(path) as f:
-                return json.load(f)
-        except FileNotFoundError:
-            return {}
-        except ValueError:
-            return {"mode": "armed", "boot": "unreadable state file"}  # fail towards a cut
-
-    def _write(self, path, obj):
+    def _save(self, path, obj):
         tmp = path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(obj, f)
@@ -190,135 +228,300 @@ class Bus:
             os.fsync(f.fileno())
         os.replace(tmp, path)
 
-    def state(self):
-        return self._read(self.path)
-
-    def overdue(self, st):
-        """Why an armed run must be cut now, or None."""
-        if st.get("mode") != "armed":
+    def _raw(self):
+        try:
+            with open(self.path, "rb") as f:
+                return f.read()
+        except FileNotFoundError:
             return None
-        if st.get("boot") != boot_id():
-            return "this Pi restarted during the run"
-        if boottime() >= st["deadline"]:
-            return "the run passed its time limit"
+
+    def state(self):
+        """The saved state; {"mode": "bad"} for anything that is not exactly one of the known states."""
+        try:
+            raw = self._raw()
+            if raw is None:
+                return {"mode": "none"}
+            if raw == self.done:
+                return {"mode": "off"}
+            st = json.loads(raw)
+            mode = st["mode"]
+            if mode in ("off", "released"):
+                return st
+            t = st["target"]
+            if mode in ("armed", "cutting") and all(isinstance(t[k], str) for k in TARGET):
+                if mode == "cutting" or (isinstance(st["boot"], str) and is_number(st["start"])
+                                         and is_number(st["deadline"])):
+                    return st
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        return {"mode": "bad"}
+
+    def due(self, st):
+        """Why the bus must be cut now, or None."""
+        mode = st["mode"]
+        if mode == "bad":
+            return "the state file is damaged"
+        if mode == "none" and self.live:
+            return "the state file of a live run is gone"
+        if mode == "cutting":
+            return "finishing a cut (%s)" % st.get("reason")
+        if mode == "armed":
+            if st["boot"] != boot_id():
+                return "this Pi restarted during the run"
+            if boottime() >= st["deadline"]:
+                return "the run passed its time limit"
         return None
 
-    def guard_alive(self):
-        b = self._read(self.beat)
-        return b.get("boot") == boot_id() and boottime() - b.get("t", -1e9) < self.cfg["guard_stale_s"]
+    def need_guard(self):
+        try:
+            with open(self.beat) as f:
+                b = json.load(f)
+            alive = b["boot"] == boot_id() and boottime() - b["t"] < self.cfg["guard_stale_s"]
+        except (OSError, ValueError, KeyError, TypeError):
+            alive = False
+        if not alive:
+            raise BusError("the guard is not running: start shield-bus-guard first, or nothing would cut a long run")
+
+    def need_send(self):
+        if not self.cfg["allow_send"]:
+            raise BusError("allow_send is false in the config: nothing sent")
+
+    def console(self):
+        return Console(self.cfg, self.cfg["allow_send"])
 
     # --- the shield's Pi -------------------------------------------------------------------
-    def dut(self, command):
+    def ssh(self, dut, command):
         try:
-            return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=4", self.cfg["dut"], command],
+            return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=4", dut, command],
                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                   timeout=15).returncode == 0
         except subprocess.TimeoutExpired:
             return False
 
-    def halt_dut(self):
-        """Clean shutdown, so the cut does not hit a mounted SD card. True if the Pi took the command."""
-        return self.dut("sudo -n systemctl --no-block poweroff")
+    def halt_dut(self, dut, booted_within=None):
+        """Clean shutdown, so a cut does not hit a mounted SD card. booted_within: only if up for less than this (s)."""
+        check = "" if booted_within is None else "awk '{exit !($1 < %d)}' /proc/uptime && " % booted_within
+        return self.ssh(dut, check + "sudo -n systemctl --no-block poweroff")
+
+    def dut_answers(self):
+        """True if anything answers at the shield's address, whether or not SSH lets us in."""
+        try:
+            socket.create_connection((self.cfg["dut"].split("@")[1], 22), timeout=4).close()
+            return True
+        except ConnectionRefusedError:
+            return True
+        except OSError:
+            return False
+
+    def need_dut_off(self):
+        if self.dut_answers():
+            raise BusError("%s is up: halt it first, a bridge commit cuts its power" % self.cfg["dut"])
+
+    # --- the schedule found before the first change ------------------------------------------
+    def original(self):
+        return os.path.join(self.cfg["state_dir"], "original_%s.json" % self.cfg["bridge"])
+
+    def save_original(self, con):
+        if os.path.exists(self.original()):
+            return
+        keys = {k: con.get_key(k) for k in (CONTROL, INTERVAL, DURATION)}
+        if None in keys.values():
+            raise BusError("the bridge did not report its schedule: %s" % keys)
+        self._save(self.original(), keys)
+        self.say("schedule before the first change (kept for restore): %s" % keys)
+
+    def restore(self):
+        self.need_send()
+        with self.lock():
+            if self.state()["mode"] not in ("off", "released", "none"):
+                raise BusError("a run is armed or being cut: use off first")
+            self.need_dut_off()
+            try:
+                with open(self.original()) as f:
+                    keys = json.load(f)
+            except FileNotFoundError:
+                raise BusError("no saved schedule for bridge %s" % self.cfg["bridge"])
+            con = self.console()
+            for k in (INTERVAL, DURATION, CONTROL):
+                con.set_key(k, keys[k])
+            con.commit()
+            self._save(self.path, {"mode": "released"})
+            os.remove(self.original())
+        self.say("restored %s; the guard leaves the bus alone now" % keys)
 
     # --- actions ---------------------------------------------------------------------------
     def on(self, minutes):
         self._minutes(minutes)
-        if not self.cfg["allow_send"]:
-            raise BusError("allow_send is false in the config")
-        if not self.guard_alive():
-            raise BusError("the guard is not running: start shield-bus-guard first, or nothing would cut a long run")
+        self.need_send()
+        self.need_guard()
+        v = os.statvfs(self.cfg["log_root"])
+        if v.f_bavail * v.f_frsize < self.cfg["min_free_mb"] * 1e6:
+            raise BusError("less than %g MB free: a full disk would stop the monitor" % self.cfg["min_free_mb"])
         with self.lock():
-            if self.state().get("mode") in ("armed", "cutting"):
+            if self.state()["mode"] in ("armed", "cutting", "bad"):
                 raise BusError("a run is already armed or being cut: use extend or off")
-            if self.dut("true"):
-                raise BusError("%s is up: halt it first, a bridge commit cuts its power" % self.cfg["dut"])
+            self.need_dut_off()
+            con = self.console()
+            self.save_original(con)
             now = boottime()
-            # Armed before anything is sent: if a later step fails, the guard still cuts the bus
-            self._write(self.path, {"mode": "armed", "boot": boot_id(), "start": now, "deadline": now + minutes * 60})
-            self.con.set_key("bridgePowerControllerEnabled", 0)
-            mark = self.con.commit()
-            if not self.con.wait(mark, held_on, self.cfg["on_s"]):
+            st = {"mode": "armed", "boot": boot_id(), "start": now, "deadline": now + minutes * 60,
+                  "target": {k: self.cfg[k] for k in TARGET}}
+            # Armed before anything changes: if a later step fails, the guard still cuts the bus
+            self._save(self.path, st)
+            con.set_key(CONTROL, 0)
+            if self.state() != st or self.due(st):
+                raise BusError("the run was cut while starting: nothing committed")
+            if not con.wait(con.commit(), held_on, self.cfg["on_s"]):
                 raise BusError("the bus was not confirmed on; the guard will cut it at the deadline (or run off)")
         self.say("bus on, cut in %g min unless extended" % minutes)
 
     def extend(self, minutes):
         self._minutes(minutes)
+        self.need_guard()
         with self.lock():
             st = self.state()
-            if st.get("mode") != "armed" or self.overdue(st):
+            if st["mode"] != "armed" or self.due(st):
                 raise BusError("no live run to extend")
             deadline = boottime() + minutes * 60
             if deadline > st["start"] + self.cfg["max_total_min"] * 60:
                 raise BusError("a run may last %g min in total" % self.cfg["max_total_min"])
-            self._write(self.path, dict(st, deadline=deadline))
+            self._save(self.path, dict(st, deadline=deadline))
         self.say("cut in %g min" % minutes)
 
     def _minutes(self, minutes):
         if not 0 < minutes <= self.cfg["max_total_min"]:
             raise BusError("--minutes must be above 0 and at most %g" % self.cfg["max_total_min"])
 
-    def cut(self, reason, only_if=None):
+    def release(self):
         with self.lock():
-            if only_if and not only_if(self.state()):
+            if self.state()["mode"] not in ("off", "released", "none"):
+                raise BusError("a run is armed or being cut: use off first")
+            self._save(self.path, {"mode": "released"})
+        self.say("released: the guard leaves the shield's Pi alone until the next run")
+
+    def off(self):
+        st = self.state()
+        if st["mode"] not in ("armed", "cutting"):
+            self.need_send()
+        self.cut("asked for")
+
+    def cut(self, reason, guard=False):
+        with self.lock(force=guard):
+            st = self.state()  # again under the lock: an extend or a finished cut may have come first
+            if guard and not self.due(st):
                 return
+            if st["mode"] == "off" and self._last_bus() == "0":
+                self.say("already off")
+                return
+            # An armed run carries its own target and the right to be cut, whatever the config says by now
+            target = st.get("target") or self.live
+            con = Console(dict(self.cfg, **(target or {})), bool(target) or self.cfg["allow_send"])
+            cfg = con.cfg
+            if not all(cfg.get(k) for k in TARGET):
+                raise BusError("no usable config and no saved run: cannot tell which Spotter to cut")
             self.say("cutting the bus: %s" % reason)
-            self._write(self.path, {"mode": "cutting", "reason": reason})
-            if self.halt_dut():
-                time.sleep(self.cfg["settle_s"])
+            self._try_save({"mode": "cutting", "reason": reason, "target": {k: cfg[k] for k in TARGET}})
+            if self.halt_dut(cfg["dut"]):
+                time.sleep(cfg["settle_s"])
             else:
                 self.say("the shield's Pi did not take a shutdown: cutting anyway")
-            self.con.set_key("sampleIntervalMs", self.cfg["off_interval_ms"])
-            self.con.set_key("sampleDurationMs", self.cfg["off_duration_ms"])
-            self.con.set_key("bridgePowerControllerEnabled", 1)
-            mark = self.con.commit()
+            for key, value in ((INTERVAL, cfg["off_interval_ms"]), (DURATION, cfg["off_duration_ms"])):
+                try:
+                    con.set_key(key, value)
+                except BusError as e:
+                    self.say("%s; cutting with the old value" % e)
+            con.set_key(CONTROL, 1)
+            mark = con.commit()
             # The commit restarts the bus for ~120 s and boots the Pi again: halt it a second time
-            end = time.monotonic() + self.cfg["cut_s"]
+            end = time.monotonic() + cfg["cut_s"]
             halted = False
-            while not is_off(self.con.since(mark)):
+            while not is_off(con.since(mark)):
                 if time.monotonic() > end:
-                    raise BusError("BUS NOT CONFIRMED OFF after %g s" % self.cfg["cut_s"])
-                halted = halted or self.halt_dut()
-                time.sleep(min(1.0, self.cfg["guard_tick_s"]))
-            self._write(self.path, {"mode": "off", "reason": reason})
+                    raise BusError("BUS NOT CONFIRMED OFF after %g s" % cfg["cut_s"])
+                halted = halted or self.halt_dut(cfg["dut"])
+                time.sleep(min(1.0, cfg["guard_tick_s"]))
+            self.live = None
+            if not self._try_save({"mode": "off", "reason": reason}):
+                self.done = self._raw()
         self.say("bus off")
 
-    def guard(self, stop=lambda: False):
-        """Service loop. Errors are printed (journal) and the cut is retried until it is confirmed."""
-        retry_at = 0
-        mark, awake = None, None  # console position read so far, last bus state seen after it
+    def _try_save(self, st):
+        """A full or read-only disk must not stop a cut."""
+        try:
+            self._save(self.path, st)
+            return True
+        except OSError as e:
+            self.say("could not save the state: %s" % e)
+            return False
+
+    def _last_bus(self):
+        con = self.console()
+        logs = con._logs()
+        return bus_state(con.since((logs[-1], 0))) if logs else None
+
+    def guard(self, stop=lambda: False, reload=None):
+        """Service loop. Whatever goes wrong is printed (journal) and the loop goes on: a cut is retried until confirmed."""
+        self.retry_at, self.mark, self.wake = 0, None, None
         while not stop():
-            self._write(self.beat, {"boot": boot_id(), "t": boottime()})
             try:
-                st = self.state()
-                due = lambda s: self.overdue(s) or s.get("mode") == "cutting"
-                if due(st) and time.monotonic() >= retry_at:
-                    retry_at = time.monotonic() + self.cfg["retry_s"]
-                    # Checked again under the lock: an extend or a finished off may have come first
-                    self.cut(self.overdue(st) or st.get("reason", "unfinished cut"), only_if=due)
-                elif st.get("mode") == "off":
-                    # A scheduled wake: shut the Pi down before the window ends. Only when the console shows the
-                    # bus come on: the shield may be on a bench supply, and that Pi is not ours to halt.
-                    new = self.con.mark()
-                    awake = bus_state(self.con.since(mark or new)) or awake
-                    mark = new
-                    if awake == "1":
-                        self.halt_dut()
-                else:
-                    mark, awake = None, None
-            except (BusError, OSError) as e:
-                self.say("GUARD: %s" % e)
+                self._tick(reload)
+            except Exception as e:  # the one loop that must not die
+                self.say("GUARD: %s: %s" % (type(e).__name__, e))
             time.sleep(self.cfg["guard_tick_s"])
 
-    def status(self):
+    def _tick(self, reload):
+        try:
+            self._save(self.beat, {"boot": boot_id(), "t": boottime()})
+        except OSError as e:
+            self.say("GUARD: no heartbeat: %s" % e)
+        if reload:
+            try:
+                self.cfg = dict(reload(), state_dir=self.cfg["state_dir"])
+            except (BusError, OSError, ValueError) as e:
+                self.say("GUARD: config not usable, keeping the last one: %s" % e)
         st = self.state()
-        self.say("guard: %s" % ("running" if self.guard_alive() else "NOT RUNNING"))
-        line = "run: %s" % st.get("mode", "none")
-        if st.get("mode") == "armed":
-            line += ", " + (self.overdue(st) or "%.1f min left" % ((st["deadline"] - boottime()) / 60))
+        if st["mode"] in ("armed", "cutting"):
+            self.live = st["target"]
+        elif st["mode"] in ("off", "released"):
+            self.live = None
+        reason = self.due(st)
+        if reason:
+            if time.monotonic() >= self.retry_at:
+                self.retry_at = time.monotonic() + self.cfg["retry_s"]
+                self.cut(reason, guard=True)
+                self.retry_at = 0
+        elif st["mode"] == "off":
+            self._halt_after_wake()
+        else:
+            self.mark = self.wake = None
+
+    def _halt_after_wake(self):
+        """A scheduled wake boots the shield's Pi: shut it down before the window ends. A Pi that was up before the
+        wake runs from another supply and is left alone."""
+        con = self.console()
+        new = con.mark()
+        bus = bus_state(con.since(self.mark or new))
+        self.mark = new
+        if bus == "1":
+            self.wake = boottime()
+        elif bus == "0":
+            self.wake = None
+        if self.wake:
+            # 30 s: the guard may see the wake this much late (tick + a slow ssh)
+            self.halt_dut(self.cfg["dut"], booted_within=boottime() - self.wake + 30)
+
+    def status(self):
+        try:
+            self.need_guard()
+            self.say("guard: running")
+        except BusError:
+            self.say("guard: NOT RUNNING")
+        st = self.state()
+        line = "run: %s" % st["mode"]
+        if st["mode"] == "armed":
+            line += ", " + (self.due(st) or "%.1f min left" % ((st["deadline"] - boottime()) / 60))
         self.say(line)
-        logs = self.con._logs()
-        seen = self.con.since((logs[-1], 0)) if logs else []
-        self.say("bus (last console line today): %s" % {"1": "on", "0": "off"}.get(bus_state(seen), "unknown"))
+        self.say("bus (last console line today): %s" % {"1": "on", "0": "off"}.get(self._last_bus(), "unknown"))
 
 
 def main(argv=None):
@@ -327,18 +530,22 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("on", "extend"):
         sub.add_parser(name).add_argument("--minutes", type=float, required=True)
-    for name in ("off", "status", "guard"):
+    for name in ("off", "release", "restore", "status", "guard"):
         sub.add_parser(name)
     a = ap.parse_args(argv)
+    say = lambda s: print(s, flush=True)
     try:
-        bus = Bus(load_config(a.config), say=lambda s: print(s, flush=True))
-        if a.cmd in ("on", "extend"):
-            getattr(bus, a.cmd)(a.minutes)
-        elif a.cmd == "off":
-            bus.cut("asked for")
+        if a.cmd == "guard":
+            try:
+                cfg = load_config(a.config)
+            except (BusError, OSError, ValueError) as e:
+                say("GUARD: config not usable yet: %s" % e)
+                cfg = dict(DEFAULTS)  # still able to cut a saved run, which carries its own target
+            Bus(cfg, say).guard(reload=lambda: load_config(a.config))
         else:
-            getattr(bus, a.cmd)()
-    except (BusError, OSError) as e:
+            bus = Bus(load_config(a.config), say)
+            getattr(bus, a.cmd)(*([a.minutes] if a.cmd in ("on", "extend") else []))
+    except (BusError, OSError, ValueError) as e:
         print("spotter_bus: %s" % e, file=sys.stderr)
         return 1
     return 0
