@@ -310,6 +310,24 @@ class TestStagesSim(unittest.TestCase):
         self.assertEqual(res["stages"]["7a"]["status"], runner.PASS)
         self.assertFalse(any("led" in l for l in lines))
 
+    def test_led_first_read_must_agree(self):
+        from shieldtest.hw import mii as M
+        from shieldtest.hw.sim import SimMii
+        m = SimMii(SimBoard())
+        real, n = m.read, [0]
+
+        def flaky(ifname, phy, reg):  # the very first read returns a stray value
+            n[0] += 1
+            return 0x0001 if n[0] == 1 else real(ifname, phy, reg)
+        m.read = flaky
+        regs = M.led1_on(m, "eth0")
+        self.assertEqual(regs["DIGIO_PINMUX"], (0xFE, 0xF0))
+
+    def test_skip_unknown_id(self):
+        with self.assertRaises(SystemExit):
+            cli.main(["--data", tempfile.mkdtemp(), "run", "--board", "NS-01", "--sim", "--auto-answer",
+                      "--skip", "6a"])
+
     def test_bme280_busy_times_out(self):
         class Busy:
             def read_block(self, addr, reg, n):

@@ -75,6 +75,17 @@ def mmd_write(mii, ifname, phy, devad, reg, val):
     mii.write(ifname, phy, MMD_DATA, val)
 
 
+def mmd_read_stable(mii, ifname, phy, devad, reg):
+    """Read until two reads in a row agree, so a value from an interleaved access isn't written back."""
+    last = mmd_read(mii, ifname, phy, devad, reg)
+    for _ in range(TRIES):
+        v = mmd_read(mii, ifname, phy, devad, reg)
+        if v == last:
+            return v
+        last = v
+    raise MiiError("MMD 0x%02X.0x%04X on %s: reads never agreed (last 0x%04X)" % (devad, reg, ifname, last))
+
+
 def mmd_set(mii, ifname, phy, devad, reg, val):
     """Write and read back, retrying: the access pair is shared with the kernel's polling (see the top)."""
     got = None
@@ -90,8 +101,8 @@ def mmd_set(mii, ifname, phy, devad, reg, val):
 def led1_on(mii, ifname):
     """Route LED_1 to the LED block and make it link + activity -> {register: (before, after)}."""
     phy = mii.phy_addr(ifname)
-    pin = mmd_read(mii, ifname, phy, MMD_VS1, DIGIO_PINMUX)
-    led = mmd_read(mii, ifname, phy, MMD_VS1, LED_CNTRL)
+    pin = mmd_read_stable(mii, ifname, phy, MMD_VS1, DIGIO_PINMUX)
+    led = mmd_read_stable(mii, ifname, phy, MMD_VS1, LED_CNTRL)
     pin2 = mmd_set(mii, ifname, phy, MMD_VS1, DIGIO_PINMUX, pin & ~LED1_PINMUX_MASK)
     led2 = mmd_set(mii, ifname, phy, MMD_VS1, LED_CNTRL, (led & ~LED1_FUNCTION_MASK) | LED1_EN)
     return {"DIGIO_PINMUX": (pin, pin2), "LED_CNTRL": (led, led2)}

@@ -73,7 +73,12 @@ def cmd_run(a):
             "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
             "host": socket.gethostname()}
     try:
-        chosen = [s for s in stages.select(a.first, a.last) if s.ID not in (a.skip or "").split(",")]
+        skip = [x for x in (a.skip or "").split(",") if x]
+        bad = [x for x in skip if x not in stages.BY_ID]
+        if bad:
+            sys.exit("--skip %s: no such stage (ids %s; a setup is chosen with --setup, not skipped)"
+                     % (",".join(bad), ",".join(stages.BY_ID)))
+        chosen = [s for s in stages.select(a.first, a.last) if s.ID not in skip]
         status, _ = runner.run_board(a.board, chosen, hw, opts, data_root=data,
                                      answer_fn=answer_fn)
     finally:

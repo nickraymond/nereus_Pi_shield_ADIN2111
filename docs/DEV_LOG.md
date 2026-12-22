@@ -38,9 +38,10 @@ stage status, so a 6a FAIL then 6b PASS showed PASS; stages 6-8 now save and rep
 a fault from PR #40 in 7 / 8. Also: LED errors no longer stop stage 7, writes are read back and retried (the
 kernel shares the 0x0D / 0x0E pair), the BME280 busy wait raises, setup b warns there is no over-current stop, and
 report.write maps S6 keys. 39 tests OK.
+**QE round 2 (PR #42):** APPROVED WITH NITS; both fixed (first register read must agree twice; `--skip` refuses ids like 6a). 41 tests OK.
 **Broke/surprised us:** neither kernel driver sets up the port LEDs, so D9 / D10 would stay dark; register facts
 from ADI's header, to confirm on unit 1 (SPEC open questions).
-**Next:** QE round 2.
+**Next:** QE quick check of the nit fixes, then merge.
 
 ---
 
