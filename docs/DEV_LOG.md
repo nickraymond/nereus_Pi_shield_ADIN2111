@@ -28,9 +28,13 @@ what broke, what's next.*
 the spotter bus on and off via a raspberry pi over ssh". `--fitted`: loads on J7 / J5 and the J8 plug stay on; stages
 3-5 record "fitted" in place of asking; stage 3 records AIN1-open and plug-removed as "not tested" and the stage note
 lists them; refuses `--detailed` / `--overload`. `record --source` keeps where a value came from (Q12 from the Spotter
-console); the `ref` limit check names it. Nothing talks to a Spotter. 44 tests OK.
+console); the `ref` limit check names it. Nothing talks to a Spotter.
+**QE round 1 (PR #43):** CHANGES REQUESTED. (1) a `--fitted` run turned an attended stage 3 FAIL into PASS and the board
+went golden: untested keys now stored with the stage, an earlier FAIL of an untested check is kept with its value, the
+summary has a `not_tested` column, and untested stages keep a board out of the golden gate. (2) `ask()` raises
+NeedsInput at once in a `--fitted` run. Nits: `--source` takes stage 0 ids and finite numbers >= 0 only. 47 tests OK.
 **Broke/surprised us:** nothing.
-**Next:** QE review.
+**Next:** QE round 2.
 
 ---
 

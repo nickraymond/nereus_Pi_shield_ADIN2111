@@ -350,6 +350,64 @@ class TestStagesSim(unittest.TestCase):
         self.assertEqual(res["metrics"]["S4_load_fitted"], "fitted")
         self.assertIn("not tested: S3_ain1_open_v, S3_j8_plug_removed", res["stages"]["3"]["note"])
 
+    def test_fitted_never_hides_a_fail(self):
+        # AIN1 stuck high: attended stage 3 FAILs; a later --fitted run can't clear it or count as golden
+        b = SimBoard()
+        b.j8_plug = True
+        hw = make_hw(sim=True, sim_board=b)
+        data = tempfile.mkdtemp()
+        store = ManualStore(os.path.join(data, "NS-01"))
+        for k, v in cli.sim_probe_values().items():
+            store.put(k, v)
+        answers = cli.sim_answer_fn(hw)
+
+        def stuck(key, prompt, kind):
+            r = answers(key, prompt, kind)
+            b.j8_plug = True  # the wiper never leaves 3V3
+            return r
+        sel = [stages.BY_ID[str(i)] for i in range(6)]
+        runner.run_board("NS-01", sel, hw, dict(OPTS, **{"continue": True}), data_root=data, answer_fn=stuck,
+                         out=lambda *_: None)
+        status, res = runner.run_board("NS-01", sel, hw, dict(OPTS, fitted=True), data_root=data,
+                                       answer_fn=stuck, out=lambda *_: None)
+        self.assertEqual(res["stages"]["3"]["status"], runner.PASS)  # this run alone
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            lat = json.load(f)
+        s3 = lat["stages"]["3"]
+        self.assertEqual(s3["status"], runner.FAIL)
+        self.assertIn("S3_ain1_open_v", s3["failed"])
+        self.assertIn("earlier FAIL kept", s3["note"])
+        self.assertNotEqual(lat["metrics"]["S3_ain1_open_v"], runner.NOT_TESTED)
+        self.assertNotIn("first_pass_0_5", lat)
+        csv_p, _ = report.write(data, data)
+        with open(csv_p) as f:
+            row = list(__import__("csv").DictReader(f))[0]
+        self.assertEqual(row["stage_3"], "FAIL")
+        self.assertIn("S3_j8_plug_removed", row["not_tested"])
+
+    def test_fitted_passing_board_not_golden(self):
+        b = SimBoard()
+        b.j8_plug = True
+        hw = make_hw(sim=True, sim_board=b)
+        data = tempfile.mkdtemp()
+        store = ManualStore(os.path.join(data, "NS-01"))
+        for k, v in cli.sim_probe_values().items():
+            store.put(k, v)
+        runner.run_board("NS-01", [stages.BY_ID[str(i)] for i in range(6)], hw, dict(OPTS, fitted=True),
+                         data_root=data, answer_fn=None, out=lambda *_: None)
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            self.assertNotIn("first_pass_0_5", json.load(f))
+
+    def test_fitted_ask_does_not_wait(self):
+        hw = make_hw(sim=True)
+        data = tempfile.mkdtemp()
+        t0 = time.time()
+        status, res = runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, fitted=True),
+                                       data_root=data, answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(res["stages"]["6a"]["status"], runner.NEEDS_INPUT)
+        self.assertIn("needs a person", res["stages"]["6a"]["note"])
+        self.assertLess(time.time() - t0, 5)
+
     def test_fitted_refuses_person_options(self):
         for extra in ("--detailed", "--overload"):
             with self.assertRaises(SystemExit) as e:
@@ -359,9 +417,10 @@ class TestStagesSim(unittest.TestCase):
 
     def test_q12_from_spotter(self):
         data = tempfile.mkdtemp()
-        with self.assertRaises(SystemExit):
-            cli.main(["--data", data, "record", "--board", "NS-01", "--key", "Q12", "--value", "lots",
-                      "--source", "spotter console"])
+        for key, val in (("Q12", "lots"), ("Q12", "OL"), ("Q12", "nan"), ("Q12", "-5"), ("Q99", "88")):
+            with self.assertRaises(SystemExit, msg=(key, val)):
+                cli.main(["--data", data, "record", "--board", "NS-01", "--key", key, "--value", val,
+                          "--source", "spotter console"])
         import contextlib
         import io
         with contextlib.redirect_stdout(io.StringIO()):

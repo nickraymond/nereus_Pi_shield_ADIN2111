@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import re
 import socket
@@ -91,11 +92,16 @@ def cmd_run(a):
 
 
 def cmd_record(a):
-    if a.source:
+    if a.source:  # a value from a tool (Q12 from the Spotter console): a stage 0 reading, a real number (QE PR #43)
+        ids = [p["id"] for p in load_json("probe_points.json")["points"]]
+        if a.key not in ids:
+            sys.exit("--source: %s is not a stage 0 reading (%s)" % (a.key, ", ".join(ids)))
         try:
-            runner.parse_number(a.value)
+            v = runner.parse_number(a.value)
         except ValueError as e:
-            sys.exit("--source is for readings taken by a tool: %s" % e)
+            sys.exit("--source: %s" % e)
+        if not math.isfinite(v) or v < 0:
+            sys.exit("--source: %s = %r is not a reading (want a finite number >= 0)" % (a.key, a.value))
     ManualStore(os.path.join(a.data or default_data_root(), a.board)).put(a.key, a.value, source=a.source)
     print("recorded %s %s = %s%s" % (a.board, a.key, a.value, " (source: %s)" % a.source if a.source else ""))
 

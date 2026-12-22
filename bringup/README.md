@@ -105,10 +105,13 @@ puts the board in its safe state (payload off, motor asleep, PWM off) at start, 
 For runs with nobody at the bench (power switched through the Spotter bus from a Pi; Nick 2026-12-22): the
 22 ohm load on J7, the 1 kohm load on J5 and the J8 plug stay on the board, and `--fitted` stops stages 3-5
 asking for them. Stage 3 can't read AIN1 open or see the plug come off, so those two are recorded
-"not tested" and the stage's note lists them; they never count as passed. `--fitted` refuses `--detailed`
+"not tested" and the stage's note lists them; they never count as passed. In latest.json a
+not-tested check keeps an earlier FAIL of it and its earlier value, the summary's `not_tested` column lists
+them, and a board with untested checks in stages 0-5 doesn't become a golden board. Any question a `--fitted`
+run would have to ask (stages 6-8 wiring, the stage 7 LED) ends that stage NEEDS_INPUT at once. `--fitted` refuses `--detailed`
 and `--overload`, which need a person. Each new board's first power is still on a current-limited bench
 supply with the stage 0 readings. Q12 (supply current with the Pi on, mA at the bus) can come from the
-Spotter's power readings: `record --board NS-0x --key Q12 --value <mA> --source "spotter console"`; the
+Spotter's power readings: `record --board NS-0x --key Q12 --value <mA> --source "spotter console"`; `--source` takes only stage 0 ids and finite numbers >= 0; the
 source is kept in manual.json and named in stage 2's current check.
 
 ### Order on the bench
