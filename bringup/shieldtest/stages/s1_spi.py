@@ -71,6 +71,7 @@ def run(ctx):
             ctx.record("S1_status0", "0x%08X" % st0)
             ctx.record("S1_resetc", bool(st0 & A.STATUS0_RESETC),
                        note="STATUS0.RESETC after hardware reset (bit 6; confirm on unit 1)")
+            ctx.check("S1_status0_read", True)  # pass path too, so an earlier FAIL can clear (QE PR #43 r3)
         except A.CrcError as e:
             ctx.check("S1_status0_read", False, str(e))
         ctx.record("S1_int_low", hw.gpio.input(pins.ADIN_INT_N) == 0,
@@ -113,8 +114,8 @@ def run(ctx):
         except (kdriver.DriverError, OSError) as e:
             back_err = e
 
-    if back_err is not None:
-        ctx.check("S1_driver_bound", False, "%s: %s" % (type(back_err).__name__, back_err))
+    if not ctx.check("S1_driver_bound", back_err is None,
+                     "%s: %s" % (type(back_err).__name__, back_err) if back_err is not None else ""):
         return
     ctx.measure("S1_netdevs", len(devs), "count", note=str(devs))
     ctx.record("S1_ifnames", ",".join("%s=%s" % kv for kv in sorted(devs.items())))

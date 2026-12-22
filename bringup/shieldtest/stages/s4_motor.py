@@ -26,8 +26,8 @@ def run(ctx):
     prepare(ctx)
     hw = ctx.hw
     resistor = ctx.opts.get("motor_load", "resistor") == "resistor"
-    ctx.ask("S4_load_fitted", "Fit the %s on J7 (pins 1-2 OUT1, 3-4 OUT2)"
-            % ("22 ohm >= 2 W resistor" if resistor else "motor"), "action")
+    ctx.fitted("S4_load_fitted", "the %s on J7 (pins 1-2 OUT1, 3-4 OUT2)"
+               % ("22 ohm >= 2 W resistor" if resistor else "motor"))
 
     hw.gpio.output(pins.MOTOR_NSLEEP, 0)
     _drive(ctx, 0.0, 0.0)
