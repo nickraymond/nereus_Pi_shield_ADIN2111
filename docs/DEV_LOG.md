@@ -19,6 +19,53 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-22 — Sprint S12 — QE round 1 fixes on PR #40
+
+**Branch:** `sprint/12-bringup`
+**Files touched:** `bringup/` (runner, cli, shell, stages 2 / 6 / 7 / 8 / 10, setup and module scripts, tests, README),
+`bm/` (transport, scripts, test, new test app), `docs/design-review/qe/S12.md`, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** all 13 QE findings addressed (table in `docs/design-review/qe/S12.md`). Unit tests 25 → 33 (rounds 1-2), veth test 22 → 31.
+**Broke/surprised us:** the build-script SIGPIPE failure did not reproduce here (timing-dependent); fixed anyway.
+NetworkManager handling (`driver:adin1110` unmanaged) can only be confirmed on the host Pi.
+**Next:** QE approved with nits in round 3 (5748883); Nick's review of PR #40.
+
+## 2026-12-22 — Sprint S12 — Bristlemouth on the Pi over the ADIN2111 (bm/)
+
+**Branch:** `sprint/12-bringup`
+**Files touched:** new `bm/` (transport, patches, build and interface scripts, veth test, README); `bringup/BM_STACK.md`; TRACKER, checklist, this log
+**ERC:** n/a, no schematic or board file touched  ·  **Net diff:** n/a
+**Done:**
+- Nick 2026-12-22: Sofar's SBC repo runs on Linux but assumes a mote on UART; we use generic SPI, not OPEN Alliance.
+  bm_sbc (github.com/bristlemouth/bm_sbc @ 49bb06c) read: only its transport is UART; bm_core's ADIN2111 driver is
+  built for OPEN Alliance (`CONFIG_SPI_OA_EN 1`), so the transport sits on the kernel adin1110 netdevs instead.
+- `bm/src/adin_netdev_device.cpp`: interfaces as BM ports 1 and 2, local peers from 3; AF_PACKET raw sockets;
+  carrier polling reported to L2 on its own thread. `--adin` / `adin-ifaces` patch to bm_sbc's runtime.
+- `bm/tests/veth_chain_test.sh`: 4 nodes, 22 / 22 checks; bm_sbc's ctest and multinode_test (13 / 13) still pass.
+**Broke/surprised us:**
+- bm_core `ll_remove()` leaves a dangling `previous` link; with the ports first numbered 14 / 15 a renegotiation
+  timer was lost and L2 logged "Port up" every 100 ms. Fixed in `bm/patches/0002`; to report to Sofar on Nick's word.
+- VirtualPortDevice always claims 15 ports, so ports after it land at 14 / 15; the ADIN ports go first instead.
+**Next:** QE review of the PR; then `bm/build.sh` and `adin_ifaces.sh` on the Pi with unit 1.
+
+## 2026-12-20 — Sprint S12 — Bench bring-up code for the 20 shields
+
+**Branch:** `sprint/12-bringup` (no PR yet)
+**Files touched:** new `bringup/` only (README, probe.html, pi/, shieldtest/, tests/); TRACKER (S12), checklist, this log
+**ERC:** n/a, no schematic or board file touched  ·  **Net diff:** n/a
+**Done:**
+- Plan doc (https://claude.ai/artifact/Yaewt9GDD5PRaENTVAQNJk) reviewed and updated with Nick's answers of 2026-12-20.
+- `python3 -m shieldtest`: run / record / pending / import-probe / report / probe-page. Stages 0–8 drive the ADIN2111
+  (raw SPI with CRC8, then the kernel adin1110 driver), INA232, ADS1115, MP6550, TPS26621, BM bus and 10BASE-T1L links.
+  Logs per run (events.jsonl, measurements.csv, power.csv); `latest.json` per board; summary.csv/html with golden
+  values from the first three clean boards.
+- Pin map from `production/netlist.ipc` (DESIGN.md's pin map is stale).
+- 25 unit tests on a simulated board, including fault injection; a full stage 0–8 sim run passes.
+**Broke/surprised us:**
+- Raspberry Pi kernels lack the ADIN1100 PHY module (6.18 has ADIN1110 only; 6.12 neither): `pi/build_adin_modules.sh`.
+- lgpio line claims revert to inputs on exit, so GPIO uses the `pinctrl` CLI.
+**Next:** run `pi/setup_host.sh` on the Pi Zero 2 W, then stage 0–1 on NS-01 when boards land.
+
 ## 2026-12-04 — Sprint S11 — JLC order notes, cover sheet stackup and renders, U1 LCSC field
 
 **Branch:** `2026-12-04` (Nick's dated branch; no PR; merge to main after the order is placed, Nick's call)

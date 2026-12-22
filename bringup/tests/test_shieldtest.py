@@ -1,0 +1,359 @@
+"""Unit tests for shieldtest on the simulated board. Run from bringup/: python3 -m unittest discover tests"""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+from shieldtest import cli, report, runner, stages  # noqa: E402
+from shieldtest.hw import adin as A  # noqa: E402
+from shieldtest.hw import make_hw  # noqa: E402
+from shieldtest.hw.crc8 import crc8  # noqa: E402
+from shieldtest.hw.sim import SimBoard  # noqa: E402
+from shieldtest.stages import s0_probe  # noqa: E402
+from shieldtest.runner import ManualStore, load_json, parse_number  # noqa: E402
+
+OPTS = {"sim": True, "peer": "pi@nsref", "setup": "a", "no_tty": True}
+
+
+def run(stage_ids, board=None, opts=None, fault=(), data=None, answers=None, prep=None):
+    b = board or SimBoard()
+    b.fault |= set(fault)
+    hw = make_hw(sim=True, sim_board=b)
+    data = data or tempfile.mkdtemp(prefix="shieldtest_")
+    store = ManualStore(os.path.join(data, "NS-01"))
+    for k, v in cli.sim_probe_values().items():
+        store.put(k, v)
+    if prep:
+        prep(store, b)
+    base = cli.sim_answer_fn(hw)
+
+    def answer(key, prompt, kind):
+        if answers and key in answers:
+            return answers[key]
+        return base(key, prompt, kind)
+
+    o = dict(OPTS, **(opts or {}))
+    sel = [stages.BY_ID[str(i)] for i in stage_ids]
+    lines = []
+    status, res = runner.run_board("NS-01", sel, hw, o, data_root=data, answer_fn=answer, out=lines.append)
+    return status, res, b, data, lines
+
+
+class TestCrcAndFrames(unittest.TestCase):
+    def test_crc8_check_value(self):
+        self.assertEqual(crc8(b"123456789"), 0xF4)  # CRC-8 poly 0x07, init 0 (Linux crc8 msb, adin1110.c)
+
+    def test_read_frame_matches_driver(self):
+        sent = []
+
+        class Spy:
+            def xfer(self, d):
+                sent.append(list(d))
+                payload = list(A.PHY_ID_ADIN2111.to_bytes(4, "big"))
+                return [0] * 4 + payload + [crc8(payload)]
+
+        self.assertEqual(A.Adin(Spy()).read(A.REG_PHY_ID), A.PHY_ID_ADIN2111)
+        hdr = [0x80, 0x01]
+        self.assertEqual(sent[0][:4], hdr + [crc8(hdr), 0x00])  # CD|addr, addr, CRC, turnaround
+        self.assertEqual(len(sent[0]), 9)
+
+    def test_write_frame_matches_driver(self):
+        sent = []
+
+        class Spy:
+            def xfer(self, d):
+                sent.append(list(d))
+                return [0] * len(d)
+
+        A.Adin(Spy()).write(0x0D, 0x12345678)
+        hdr = [0x80 | 0x20, 0x0D]
+        data = [0x12, 0x34, 0x56, 0x78]
+        self.assertEqual(sent[0], hdr + [crc8(hdr)] + data + [crc8(data)])
+
+    def test_crc_error_detected(self):
+        class Bad:
+            def xfer(self, d):
+                return [0] * 4 + [1, 2, 3, 4, 0x00]
+
+        dev = A.Adin(Bad())
+        with self.assertRaises(A.CrcError):
+            dev.read(A.REG_PHY_ID)
+        self.assertEqual(dev.crc_errors, 1)
+
+
+class TestParse(unittest.TestCase):
+    def test_numbers(self):
+        self.assertEqual(parse_number("12k"), 12000)
+        self.assertEqual(parse_number("4.7 kOhm"), 4700)
+        self.assertEqual(parse_number("1M"), 1e6)
+        self.assertEqual(parse_number("0.3"), 0.3)
+        self.assertEqual(parse_number("3.31 V"), 3.31)
+        self.assertEqual(parse_number("OL"), float("inf"))
+        self.assertEqual(parse_number("open"), float("inf"))
+        with self.assertRaises(ValueError):
+            parse_number("45mA")
+
+    def test_probe_rules(self):
+        pts = {p["id"]: p for p in load_json("probe_points.json")["points"]}
+        self.assertFalse(s0_probe.evaluate(pts["P2"], "0.5")[0])   # 3V3 short
+        self.assertTrue(s0_probe.evaluate(pts["P2"], "8k")[0])
+        self.assertFalse(s0_probe.evaluate(pts["P9"], "OL")[0])    # JP1 open
+        self.assertFalse(s0_probe.evaluate(pts["P10"], "0.2")[0])  # JP1 bridged to J4
+        self.assertFalse(s0_probe.evaluate(pts["Q6"], "5.30")[0])
+        self.assertTrue(s0_probe.evaluate(pts["Q6"], "5.11")[0])
+
+
+class TestStagesSim(unittest.TestCase):
+    def test_full_run_passes(self):
+        status, res, _, _, _ = run(range(0, 9), opts={"detailed": True, "overload": True, "uart_loopback": True})
+        self.assertEqual(status, runner.PASS, json.dumps(res["stages"], indent=1))
+        self.assertEqual(res["stages"]["1"]["status"], "PASS")
+
+    def test_wrong_adin_id_fails_and_stops(self):
+        status, res, _, _, _ = run([1, 2], fault=["adin_id"])
+        self.assertEqual(status, runner.FAIL)
+        self.assertIn("S1_phy_id_1mhz", res["stages"]["1"]["failed"])
+        self.assertNotIn("2", res["stages"])  # gated: stage 2 never ran
+
+    def test_continue_runs_on(self):
+        _, res, _, _, _ = run([1, 2], fault=["adin_id"], opts={"continue": True})
+        self.assertIn("2", res["stages"])
+
+    def test_crc_errors_at_25mhz(self):
+        _, res, _, _, _ = run([1], fault=["crc"])
+        self.assertIn("S1_crc_errors", res["stages"]["1"]["failed"])
+
+    def test_generic_phy_fails(self):
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        hw.sh.phy_driver = "Generic PHY"
+        lines = []
+        status, res = runner.run_board("NS-01", [stages.BY_ID["1"]], hw, dict(OPTS),
+                                       data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
+                                       out=lines.append)
+        self.assertIn("S1_phy_driver_p0", res["stages"]["1"]["failed"])
+
+    def test_missing_ina(self):
+        _, res, _, _, _ = run([2], fault=["ina_missing"])
+        self.assertIn("S2_i2c0_devices", res["stages"]["2"]["failed"])
+
+    def test_i2c3_stuck(self):
+        _, res, _, _, _ = run([2], fault=["i2c3_stuck"])
+        self.assertIn("S2_i2c3_sda_high", res["stages"]["2"]["failed"])
+
+    def test_motor_open(self):
+        _, res, _, _, _ = run([4], fault=["motor_open"])
+        self.assertIn("S4_visen_fwd_v", res["stages"]["4"]["failed"])
+
+    def test_payload_dead(self):
+        _, res, _, _, _ = run([5], fault=["payload_dead"])
+        self.assertIn("S5_on_delta_ma", res["stages"]["5"]["failed"])
+
+    def test_overcurrent_aborts_and_goes_safe(self):
+        status, res, b, _, _ = run([5], fault=["overcurrent"])
+        self.assertEqual(status, runner.ABORT)
+        self.assertEqual(b.gpio[26], 0)  # PAYLOAD_EN low after the abort
+        self.assertEqual(b.gpio[5], 0)   # motor asleep
+
+    def test_abort_stops_even_with_continue(self):  # QE S12 #3
+        status, res, _, _, _ = run([5, 6], fault=["overcurrent"], opts={"continue": True})
+        self.assertEqual(status, runner.ABORT)
+        self.assertNotIn("6", res["stages"])
+
+    def test_stage2_abort_in_reset_gives_chip_back(self):  # QE S12 #6
+        class Board(SimBoard):
+            def input_current(self):
+                held = self.gpio.get(24, 1) == 0 and self.driver == "spidev"
+                return SimBoard.input_current(self) + (0.5 if held else 0.0)
+        status, res, b, _, _ = run([2], board=Board())
+        self.assertEqual(status, runner.ABORT, res["stages"])
+        self.assertEqual(b.driver, "adin1110")
+        self.assertEqual(b.gpio[24], 1)
+
+    def test_only_skipped_reports_skip(self):  # QE S12 #13
+        status, res, _, _, _ = run([9, 10])
+        self.assertEqual(status, runner.SKIP)
+
+    def test_stage8_q3_with_unit(self):  # QE S12 #7
+        status, res, _, _, _ = run([8], prep=lambda store, b: store.put("Q3", "24.0 V"))
+        self.assertEqual(res["stages"]["8"]["status"], runner.PASS, res["stages"]["8"])
+        self.assertIn("S8a_vbus_drop_v", res["metrics"])
+
+    def test_sim_readings_refused_in_real_run(self):  # QE S12 #2
+        d = tempfile.mkdtemp()
+        ManualStore(d, sim=True).put("P2", "12k")
+        self.assertEqual(ManualStore(d, sim=True).get("P2"), "12k")
+        self.assertIsNone(ManualStore(d).get("P2"))
+        ManualStore(d).put("P2", "0.4")
+        self.assertEqual(ManualStore(d).get("P2"), "0.4")
+
+    def test_real_stage0_refuses_sim_readings(self):  # QE S12 R2-1
+        d = tempfile.mkdtemp()
+        sim_store = ManualStore(os.path.join(d, "NS-01"), sim=True)
+        for k, v in cli.sim_probe_values().items():
+            sim_store.put(k, v)
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        status, res = runner.run_board("NS-01", [stages.BY_ID["0"]], hw, dict(OPTS, sim=False),
+                                       data_root=d, answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(status, runner.NEEDS_INPUT, res["stages"])
+
+    def test_sim_write_never_overwrites_real_reading(self):  # QE S12 R2-1
+        d = tempfile.mkdtemp()
+        ManualStore(d).put("P2", "0.4")
+        with self.assertRaises(RuntimeError):
+            ManualStore(d, sim=True).put("P2", "12k")
+        self.assertEqual(ManualStore(d).get("P2"), "0.4")
+
+    def test_probe_short_fails_stage0(self):
+        _, res, _, _, _ = run([0, 1], prep=lambda store, b: store.put("P2", "0.4"))
+        self.assertIn("P2", res["stages"]["0"]["failed"])
+        self.assertNotIn("1", res["stages"])
+
+    def test_probe_missing_needs_input(self):
+        def prep(store, b):
+            d = store.load()
+            d.pop("Q4")
+            with open(store.path, "w") as f:
+                json.dump(d, f)
+        status, res, _, _, _ = run([0], prep=prep)
+        self.assertEqual(status, runner.NEEDS_INPUT)
+        self.assertIn("Q4", res["stages"]["0"]["note"])
+
+    def test_peer_down(self):
+        _, res, _, _, _ = run([7], fault=["fault_peer_down"])
+        self.assertIn("S7a_peer_reachable", res["stages"]["7"]["failed"])
+
+    def test_slow_link_fails(self):
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        hw.sh.iperf_mbps = 4.0
+        status, res = runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS),
+                                       data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
+                                       out=lambda *_: None)
+        self.assertIn("S7a_tcp_tx_mbps", res["stages"]["7"]["failed"])
+
+    def test_logs_written(self):
+        _, _, _, data, _ = run([2])
+        rd = [d for d in os.listdir(os.path.join(data, "NS-01")) if d.endswith("_s2-2")][0]
+        files = set(os.listdir(os.path.join(data, "NS-01", rd)))
+        self.assertTrue({"events.jsonl", "measurements.csv", "power.csv", "results.json"} <= files)
+        with open(os.path.join(data, "NS-01", rd, "power.csv")) as f:
+            self.assertGreater(len(f.readlines()), 10)
+
+
+class TestWatched(unittest.TestCase):
+    def test_overcurrent_during_long_command_aborts_and_kills(self):  # QE S12 #8
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        d = tempfile.mkdtemp()
+        ctx = runner.Ctx("NS-01", d, runner.RunLog(os.path.join(d, "run")), hw, dict(OPTS))
+        ctx.stage, ctx.ceiling_a = "7", 0.4
+        from shieldtest.stages import common
+        common.prepare(ctx)  # INA232 configured, power watch on
+
+        class Job:
+            killed = False
+            polls = 0
+
+            def poll(self):
+                Job.polls += 1
+                if Job.polls == 3:
+                    b.fault.add("overcurrent")  # load rises while the command runs
+                return None
+
+            def kill(self):
+                Job.killed = True
+
+            def output(self):
+                return ""
+        hw.sh.start = lambda cmd: Job()
+        with self.assertRaises(runner.Abort):
+            ctx.run_watched("iperf3 -c x", timeout=60)
+        self.assertTrue(Job.killed)
+        ctx.log.close()
+
+
+class TestWaiting(unittest.TestCase):
+    def test_ask_waits_for_record(self):
+        data = tempfile.mkdtemp()
+        hw = make_hw(sim=True)
+        log = runner.RunLog(os.path.join(data, "r"))
+        self.addCleanup(log.close)
+        ctx = runner.Ctx("NS-01", os.path.join(data, "NS-01"), log, hw,
+                         {"no_tty": True, "wait_timeout": 20}, out=lambda *_: None)
+        store = ManualStore(os.path.join(data, "NS-01"))
+        store.put("S3_j8_plug_on", "old answer")  # stale: recorded before the question
+
+        def later():
+            time.sleep(1.5)
+            store.put("S3_j8_plug_on", "done")
+        threading.Thread(target=later).start()
+        t0 = time.time()
+        self.assertEqual(ctx.ask("S3_j8_plug_on", "fit plug", "action"), "done")
+        self.assertGreater(time.time() - t0, 1.0)
+        self.assertIsNone(store.pending())
+
+
+class TestReport(unittest.TestCase):
+    def test_golden_and_flags(self):
+        data = tempfile.mkdtemp()
+        for i, cur in enumerate([87, 88, 89, 140]):
+            b = "NS-%02d" % (i + 1)
+            os.makedirs(os.path.join(data, b))
+            st = {s: {"status": "PASS", "sim": False} for s in "012345"}
+            with open(os.path.join(data, b, "latest.json"), "w") as f:
+                m = {"S2_current_ma": cur, "S4_visen_fwd_v": 0.091}
+                json.dump({"board": b, "stages": st, "updated": "2027-01-0%dT10:00" % (i + 1),
+                           "first_pass_0_5": "2027-01-0%dT10:00" % (i + 1),
+                           "golden_metrics": m, "metrics": m}, f)
+        csv_p, html_p = report.write(data, data)
+        with open(csv_p) as f:
+            rows = f.read().splitlines()
+        self.assertTrue(rows[4].startswith("NS-04"))
+        self.assertIn("S2_current_ma", rows[4].split(",")[-1])   # 140 vs golden 88 +/- 20 %
+        self.assertNotIn("S2_current_ma", rows[1].split(",")[-1])
+        g, who = report.golden(report._boards(data), load_json("limits.json"))
+        self.assertEqual(g["S2_current_ma"], 88)
+        self.assertEqual(who, ["NS-01", "NS-02", "NS-03"])
+
+
+class TestProbePage(unittest.TestCase):
+    def test_page_in_sync(self):
+        from shieldtest import probepage
+        path = os.path.join(os.path.dirname(HERE), "probe.html")
+        with open(path) as f:
+            self.assertEqual(f.read(), probepage.build(),
+                             "probe.html is stale: run python3 -m shieldtest probe-page")
+
+    @unittest.skipUnless(shutil.which("node"), "node not installed")
+    def test_js_rules_match_python(self):
+        from shieldtest import probepage
+        html = probepage.build()
+        js = html.split("<script>", 1)[1].split("function key()", 1)[0]
+        pts = load_json("probe_points.json")["points"]
+        cases = [(p["id"], v) for p in pts for v in ("0.4", "12k", "OL", "5.11", "3.31", "ok", "fail", "24")]
+        prog = js + "\nconst P=Object.fromEntries(DATA.points.map(p=>[p.id,p]));\n" \
+            "console.log(JSON.stringify(%s.map(([i,v])=>evaluate(P[i],v))));" % json.dumps(cases)
+        out = subprocess.run(["node", "-e", prog], capture_output=True, text=True, check=True).stdout
+        js_res = json.loads(out)
+        byid = {p["id"]: p for p in pts}
+        py_res = []
+        for i, v in cases:
+            try:
+                py_res.append(s0_probe.evaluate(byid[i], v)[0])
+            except ValueError:
+                py_res.append(False)
+        self.assertEqual(js_res, py_res)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,136 @@
+# Bench bring-up: Nereus Pi Shield ADIN2111
+
+Code for bringing up the 20 boards from the JLC order of 2026-12-04, one at a time, on a Raspberry Pi
+Zero 2 W. The plan behind it (stages, limits, external hardware, decisions):
+[bench bring-up plan](https://claude.ai/artifact/Yaewt9GDD5PRaENTVAQNJk). Pins and nets come from the
+production netlist (`Nereus_Pi_Shield_Adin2111/production/netlist.ipc`); `shieldtest/pins.py` lists them.
+
+```
+bringup/
+  probe.html              stage 0 tracker: open in a browser, type readings, Export JSON
+  pi/config.txt.snippet   lines for the Pi's config.txt (overlays, pin states at boot)
+  pi/adin2111-shield-overlay.dts   device tree for the kernel's adin1110 driver
+  pi/setup_host.sh        prepare an SD card's Pi as the test host (packages, overlay, config.txt)
+  pi/build_adin_modules.sh   build adin1110 / adin1100 modules when the kernel lacks them
+  shieldtest/             the runner (python3 -m shieldtest)
+    data/probe_points.json   stage 0 rows (one source for probe.html and stage 0)
+    data/limits.json         every pass limit with its source
+    hw/                   ADIN raw SPI + CRC8, INA232, ADS1115, GPIO/PWM/shell, simulated board
+    stages/               s0_probe ... s10_spotter
+  tests/                  unit tests on the simulated board
+```
+
+## Stages
+
+| Stage | What | Bench |
+| --- | --- | --- |
+| 0 | Probe readings (probe.html): unpowered ohms, first power without the Pi, Pi on the shield | meter, supply |
+| 1 | SPI and ADIN2111: reset, PHY_ID at 1/10/25 MHz with CRC, 1000-read soak, kernel MAC + PHY drivers | |
+| 2 | INA232 on I2C0, VBUS and current vs the stage 0 readings, ADIN power signature, I2C3 pull-ups | |
+| 3 | ADS1115: AIN1 open and with the J8 plug, ALERT/RDY on GPIO4, AIN0 idle | J8 plug |
+| 4 | MP6550: forward / reverse / brake / coast / PWM, VISEN and input current | 22 ohm on J7 |
+| 5 | TPS26621: on/off step, 20 toggles, optional overload (`--overload`) | 1 kohm on J5 |
+| 6 | BM link to a Spotter: carrier, Bristlemouth frames, errors | Spotter on J9 |
+| 7 | Ethernet against NS-REF, short cable: ping, iperf3 TCP/UDP, errors, SQI | NS-REF, cable |
+| 8 | Same on the 30 m spool, plus the cable's voltage drop | spool |
+| 9, 10 | Camera node, Spotter in the loop: system tests, not written yet (skip) | |
+
+The runner stops at the first stage that does not pass. `--continue` goes on past a FAIL or a missing
+reading, never past an ABORT (over-current or Ctrl-C / SIGTERM). The bench supply's current limit is the
+protection; the INA232 is sampled at about 10 Hz, also while ping, iperf3 and tcpdump run, and aborts a stage
+above its ceiling (`limits.json` `ceilings_a`); every stage ends with the payload off and the motor asleep.
+A `--sim` dry run keeps its data under `<data root>/sim/` unless `--data` is given, and readings it writes are
+tagged simulated, so a real run never accepts them.
+
+Stop any running Bristlemouth process (`bm/`) before a shieldtest run: stages 1 and 2 hand the chip to
+spidev and back, and stages 7–8 turn kernel IPv6 back on for their link-local tests (rerun
+`bm/adin_ifaces.sh` afterwards).
+
+## Power and wiring rules
+
+- Power enters at **J9 (BM2)**: the INA232's shunt R8 is on that port only. J9/J10: pins 3-4 +, 1-2 -.
+  Check every GH lead and BM cable pin for pin before first use; stock GH cables are often reversed.
+- Never plug USB power into the Pi while the shield feeds it. J15 pin 1 is the Pi's 5 V: a USB-UART
+  connects GND / TX / RX only.
+- Supply limit: 100 mA for stage 0b, 400 mA from 0c on, 600 mA for stages 7a/8a (two Pis), 1.5 A only
+  for the stage 5 overload step.
+- The ADIN stays powered from boot (config.txt `gpio=23=op,dh`). Nothing here switches it off.
+
+## Host Pi, once per SD card
+
+1. Raspberry Pi OS Lite (64-bit) on the Zero 2 W, Wi-Fi and SSH on, hostname `shieldhost` (NS-REF's Pi:
+   `nsref`). Clone this repo on it.
+2. `sudo bringup/pi/setup_host.sh` (shows the config.txt lines and asks), then reboot.
+3. If it reports a missing module: `sudo bringup/pi/build_adin_modules.sh`.
+4. Dry run without a shield: `cd bringup && python3 -m shieldtest run --board NS-01 --sim --auto-answer --from 0 --to 8 --skip 6 --peer pi@nsref`
+5. NS-REF's Pi gets the same image. From the DUT Pi, `ssh pi@nsref true` must work without a password
+   (`ssh-copy-id`), because stages 7-8 start iperf3 there.
+
+### Ready before the boards land
+
+- [ ] `python3 -m unittest discover tests` passes (also on the Mac)
+- [ ] Host image: setup_host.sh run, overlay compiled, `modinfo adin1110` and `modinfo adin1100` both OK
+- [ ] Dry run (step 4) passes on the Pi
+- [ ] probe.html opens on the bench laptop or phone
+
+## Running a board
+
+Run as root on the DUT Pi (GPIO, SPI, sysfs), from `bringup/`:
+
+```bash
+sudo python3 -m shieldtest run --board NS-07 --from 1 --to 5          # repeat run, stages 1-5
+sudo python3 -m shieldtest run --board NS-01 --from 1 --to 5 --detailed --overload   # unit 1
+```
+
+Stage 0 first: fill probe.html for the board, Export, copy the file to the Pi, then
+`python3 -m shieldtest import-probe --board NS-07 NS-07_probe.json` and `run --from 0 --to 0`. Stages 0a
+and 0b happen before the Pi is stacked on the shield.
+
+**Bench input.** When a stage needs the bench (a meter reading, "fit the J8 plug") it prints
+
+```
+WAITING S3_j8_plug_on: Fit the J8 test plug (pins 1-2 shorted: wiper to 3V3)
+        answer (from bringup/): python3 -m shieldtest record --board NS-07 --key S3_j8_plug_on --value <done>
+```
+
+and waits (default 1 h). On a terminal it reads the answer from stdin. An agent runs the stage in the
+background with `--no-tty` (for example `nohup sudo python3 -m shieldtest run --board NS-07 --no-tty
+> run.out 2>&1 &`), relays the prompt to Nick, and answers from a second SSH call with
+`python3 -m shieldtest record`; `python3 -m shieldtest pending --board NS-07` shows what is being waited for.
+GPIO outputs are set with the `pinctrl` CLI, so they hold their level after the runner exits; the runner
+puts the board in its safe state (payload off, motor asleep, PWM off) at start, at end and on SIGINT/SIGTERM.
+
+### Order on the bench
+
+Nick's scope (2026-12-20): a detailed bring-up on unit 1, then the same app with no edits on units 2 and
+3; once 3 boards pass with no issues, the limits freeze and units 4-20 get the repeat run.
+
+1. Stage 0a, 0b by hand; stack the Pi; 0c. Import the probe file.
+2. `run --from 0 --to 5` (`--detailed --overload` on the first boards).
+3. Stage 6 (when a Spotter is on the bench): power off, Spotter to J9, power on, `run --from 6 --to 6`.
+4. Stages 7-8, setup a: bench to DUT J9, `run --from 7 --to 8 --setup a --peer pi@nsref`; the runner asks
+   for NS-REF on DUT J10 (short cable, then the spool; NS-REF reboots between).
+5. Setup b: power off, bench to NS-REF J9, NS-REF J10 to DUT J9 with the short cable, power on,
+   `run --from 7 --to 7 --setup b --peer pi@nsref`; power off, spool in place of the cable, power on,
+   `run --from 8 --to 8 --setup b --peer pi@nsref`.
+6. `python3 -m shieldtest report`.
+
+## Logs and the results table
+
+Everything goes to `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/` on the Pi (`--data` or
+`$SHIELDTEST_DATA` to move it; data stays out of git): per board `manual.json` (bench readings),
+`latest.json`, and one folder per run with `events.jsonl`, `measurements.csv`, `power.csv`,
+`results.json`, dmesg, tcpdump and iperf3 output. `shieldtest report` writes `summary.csv` and
+`summary.html`: one row per board, each stage's status, the key metrics, and the golden values (median of
+the first 3 real boards that pass stages 0-5) with deviations outlined. Copy the folder to the Mac with
+`rsync -a shieldhost:NereusData/nereus_Pi_shield_ADIN2111/bringup/ ~/NereusData/nereus_Pi_shield_ADIN2111/bringup/`.
+
+## Checked and not checked
+
+Checked off the hardware: unit tests on a simulated board (frame format and CRC against the kernel
+driver, every stage passing, and injected faults each caught: wrong chip ID, CRC errors at 25 MHz, Generic
+PHY, missing INA232, stuck I2C3, open motor, dead payload switch, over-current abort, a short in the probe
+readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.html's pass rules match
+stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, pinctrl GPIO, the PWM
+chip, `pinctrl` output parsing, the module build script, and the register details marked "confirm on
+unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode).

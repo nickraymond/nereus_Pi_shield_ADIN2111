@@ -1,0 +1,144 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 9d63493..17807f4 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -85,6 +85,7 @@ add_library(bm_sbc_core STATIC
+   src/transports/uart_l2/crc32c.c
+   src/transports/uart_l2/frame_codec.c
+   src/transports/uart_l2/uart_l2_transport.cpp
++  src/transports/adin_netdev/adin_netdev_device.cpp
+ )
+ 
+ target_include_directories(bm_sbc_core
+@@ -93,6 +94,7 @@ target_include_directories(bm_sbc_core
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/platform/linux
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/net
+     ${CMAKE_CURRENT_SOURCE_DIR}/src/transports/uart_l2
++    ${CMAKE_CURRENT_SOURCE_DIR}/src/transports/adin_netdev
+ )
+ 
+ target_include_directories(bm_sbc_core PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
+diff --git a/src/core/runtime.cpp b/src/core/runtime.cpp
+index 0c0366c..d72a0ef 100644
+--- a/src/core/runtime.cpp
++++ b/src/core/runtime.cpp
+@@ -1,5 +1,6 @@
+ #include "runtime.h"
+ #include "bm_config.h"
++#include "adin_netdev_device.h"
+ #include "bm_log.h"
+ #include "gateway_device.h"
+ #include "pcap_file_sink.h"
+@@ -43,6 +44,9 @@ static const char *k_usage =
+     "  --socket-dir <path>    Unix socket directory (default: /tmp).\n"
+     "  --uart       <device>  Serial device path for UART gateway mode.\n"
+     "  --baud       <rate>    Baud rate for UART (default: 115200).\n"
++    "  --adin       <if>[,<if>] Network interfaces of the ADIN2111 ports\n"
++    "                         (kernel adin1110 driver), e.g. eth0,eth1.\n"
++    "                         TOML: adin-ifaces = [\"eth0\", \"eth1\"].\n"
+     "  --pcap       <path>    Write captured L2 frames to a pcap file.\n"
+     "\n"
+     "  --log-dir    <path>    Log file directory (default: /var/log/bm_sbc).\n"
+@@ -241,6 +245,7 @@ int bm_sbc_runtime_init(int argc, char **argv, const char *app_name) {
+   bool node_id_set = false;
+   char cfg_dir[512] = {0};
+   char uart_path[128] = {0};
++  char adin_list[64] = {0};
+   char pcap_path[256] = {0};
+   int baud_rate = 115200;
+   char init_path[512] = {0};
+@@ -269,6 +274,7 @@ int bm_sbc_runtime_init(int argc, char **argv, const char *app_name) {
+       {"socket-dir", required_argument, NULL, 's'},
+       {"uart", required_argument, NULL, 'u'},
+       {"baud", required_argument, NULL, 'b'},
++      {"adin", required_argument, NULL, 'a'},
+       {"pcap", required_argument, NULL, 'w'},
+       {"log-dir", required_argument, NULL, 'd'},
+       {"log-level", required_argument, NULL, 'l'},
+@@ -329,6 +335,10 @@ int bm_sbc_runtime_init(int argc, char **argv, const char *app_name) {
+       }
+       break;
+     }
++    case 'a': {
++      strncpy(adin_list, optarg, sizeof(adin_list) - 1);
++      break;
++    }
+     case 'w': {
+       strncpy(pcap_path, optarg, sizeof(pcap_path) - 1);
+       break;
+@@ -436,6 +446,48 @@ int bm_sbc_runtime_init(int argc, char **argv, const char *app_name) {
+     }
+   }
+ 
++  // adin-ifaces from the init file, unless --adin was given.
++  if (init_path[0] != '\0' && adin_list[0] == '\0') {
++    toml_result_t res = toml_parse_file_ex(init_path);
++    if (res.ok) {
++      toml_datum_t arr = toml_get(res.toptab, "adin-ifaces");
++      for (int i = 0; arr.type == TOML_ARRAY && i < arr.u.arr.size; i++) {
++        toml_datum_t e = arr.u.arr.elem[i];
++        if (e.type == TOML_STRING) {
++          size_t used = strlen(adin_list);
++          snprintf(adin_list + used, sizeof(adin_list) - used, "%s%s",
++                   used ? "," : "", e.u.s);
++        }
++      }
++      toml_free(res);
++    }
++  }
++
++  // Split the ADIN interface list.
++  char adin_names[ADIN_NETDEV_MAX_IFACES][32] = {{0}};
++  const char *adin_ptrs[ADIN_NETDEV_MAX_IFACES] = {nullptr};
++  int adin_count = 0;
++  if (adin_list[0] != '\0') {
++    char tmp[sizeof(adin_list)];
++    strncpy(tmp, adin_list, sizeof(tmp));
++    char *save = NULL;
++    for (char *tok = strtok_r(tmp, ",", &save); tok;
++         tok = strtok_r(NULL, ",", &save)) {
++      if (adin_count >= ADIN_NETDEV_MAX_IFACES) {
++        fprintf(stderr, "bm_sbc: --adin takes at most %d interfaces: %s\n",
++                ADIN_NETDEV_MAX_IFACES, adin_list);
++        return 1;
++      }
++      strncpy(adin_names[adin_count], tok, sizeof(adin_names[0]) - 1);
++      adin_ptrs[adin_count] = adin_names[adin_count];
++      adin_count++;
++    }
++  }
++  if (adin_count > 0 && uart_path[0] != '\0') {
++    fprintf(stderr, "bm_sbc: use --uart or --adin, not both\n");
++    return 1;
++  }
++
+   if (!node_id_set) {
+     fprintf(stderr, "bm_sbc: --node-id is required (via --init or CLI)\n");
+     fprintf(stderr, "%s", k_usage);
+@@ -463,9 +515,10 @@ int bm_sbc_runtime_init(int argc, char **argv, const char *app_name) {
+ 
+   // --- First structured log line ------------------------------------------
+   bool gateway_mode = (uart_path[0] != '\0');
+-  bm_log_info("node_id=0x%016" PRIx64 " peers=%u socket_dir=%s%s%s",
++  bm_log_info("node_id=0x%016" PRIx64 " peers=%u socket_dir=%s%s%s%s%s",
+               vpc.own_node_id, (unsigned)vpc.num_peers, vpc.socket_dir,
+-              gateway_mode ? " uart=" : "", gateway_mode ? uart_path : "");
++              gateway_mode ? " uart=" : "", gateway_mode ? uart_path : "",
++              adin_count ? " adin=" : "", adin_count ? adin_list : "");
+ 
+   // --- device_init --------------------------------------------------------
+   // Build the version string in the same format as bm_protocol embedded
+@@ -514,6 +567,13 @@ int bm_sbc_runtime_init(int argc, char **argv, const char *app_name) {
+       return 1;
+     }
+     net_dev = gateway_device_get(&vpd_dev);
++  } else if (adin_count > 0) {
++    // ADIN mode: composite device wrapping VPD + the ADIN2111 interfaces.
++    if (adin_netdev_init(adin_ptrs, adin_count) != 0) {
++      bm_log_error("ADIN transport init failed");
++      return 1;
++    }
++    net_dev = adin_netdev_device_get(&vpd_dev);
+   } else {
+     // Normal mode: VPD only.
+     net_dev = vpd_dev;
