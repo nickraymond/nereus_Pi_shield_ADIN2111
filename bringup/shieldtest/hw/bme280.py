@@ -89,10 +89,15 @@ class Bme280:
         cal = parse_calib(self.i2c.read_block(self.addr, 0x88, 26), self.i2c.read_block(self.addr, 0xE1, 7))
         self.i2c.write_byte(self.addr, REG_CTRL_HUM, 0x01)    # osrs_h x1 (applies on the ctrl_meas write)
         self.i2c.write_byte(self.addr, REG_CTRL_MEAS, 0x25)   # osrs_t x1, osrs_p x1, forced mode
+        status = None
         for _ in range(50):                                   # x1/x1/x1 takes <= 9.3 ms (datasheet 9.1)
             self.sleep(0.005)
-            if not self.i2c.read_block(self.addr, REG_STATUS, 1)[0] & 0x08:
+            status = self.i2c.read_block(self.addr, REG_STATUS, 1)[0]
+            if not status & 0x08:
                 break
+        else:
+            raise RuntimeError("BME280 at 0x%02X still measuring after 250 ms (status 0x%02X): check J3 and "
+                               "the breakout's power" % (self.addr, status))
         d = self.i2c.read_block(self.addr, REG_DATA, 8)
         adc_p = (d[0] << 12) | (d[1] << 4) | (d[2] >> 4)
         adc_t = (d[3] << 12) | (d[4] << 4) | (d[5] >> 4)

@@ -295,8 +295,7 @@ class Ctx:
     def limit(self, key):
         if key in self.limits:
             return self.limits[key]
-        m = re.match(r"S([678])[ab]?_(.+)$", key)  # setups a/b share S6_ (stage 6) or S7_ (stages 7, 8) limits
-        alt = ("S6_" if m.group(1) == "6" else "S7_") + m.group(2) if m else None
+        alt = limit_base(key)
         return self.limits.get(alt, {"record": True, "source": "no limit defined"})
 
     def ref_value(self, key):
@@ -484,9 +483,10 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
             finally:
                 ctx.safe_state()
             failed = [i["key"] for i in ctx.items if not i["ok"]]
-            results["stages"][st.ID] = {"name": st.NAME, "status": status, "note": note, "failed": failed}
+            results["stages"][stage_key(st, opts)] = {"name": st.NAME, "status": status, "note": note,
+                                                      "failed": failed}
             log.event(stage=st.ID, event="stage_end", status=status, note=note, failed=failed)
-            out("-- Stage %s: %s%s%s" % (st.ID, status, ("  " + note) if note else "",
+            out("-- Stage %s: %s%s%s" % (stage_key(st, opts), status, ("  " + note) if note else "",
                                          ("  failed: " + ", ".join(failed)) if failed else ""))
             if status not in (PASS, SKIP):
                 overall = status if overall == PASS else overall
@@ -511,6 +511,18 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
             signal.signal(sig, h)
     out("\nRun %s: %s  (%s)" % (board, overall, run_dir))
     return overall, results
+
+
+def stage_key(st, opts):
+    """Results key: the stage id, plus the setup letter for stages run once per wiring (6a, 7b, ...), so one
+    setup's PASS never hides the other's FAIL and a setup never run stays blank (QE PR #42 #2)."""
+    return st.ID + opts.get("setup", "a") if getattr(st, "PER_SETUP", False) else st.ID
+
+
+def limit_base(key):
+    """Setup keys share their stage's limits: S6a_x / S6b_x -> S6_x, S7a_x / S8b_x -> S7_x; else None."""
+    m = re.match(r"S([678])[ab]?_(.+)$", key)
+    return ("S6_" if m.group(1) == "6" else "S7_") + m.group(2) if m else None
 
 
 def _merge_latest(board_dir, results):

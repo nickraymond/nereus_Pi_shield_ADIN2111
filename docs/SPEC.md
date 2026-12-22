@@ -252,7 +252,10 @@ See TRACKER.md — every sprint ends with a demo Nick can run.
 - ~~Bus power budget~~ done (power_budget §2): against the 12 W v1 module limit a 1 A
   Pi leaves ≈ 6.2 W for the payload; against 890 mA it leaves 645 mA at 24 V for
   payload + pass-through (VBUS behind L1's 0.656 Ω included).
-- ADIN2111 port LEDs (D9 / D10) under the kernel driver: neither adin1110.c nor adin1100.c sets LED_1, so
-  shieldtest stage 7 sets LED1_EN itself through the MII ioctls, at MMD 0x1E register 0x8C82 bit 15. The address
-  and bit come from Zephyr's `phy_adin2111.c`, not from the datasheet, which couldn't be fetched here. Check them
-  against ADIN2111 Rev. B, along with whether DIGIO_LED1_PINMUX needs setting too (DESIGN D25), on unit 1. — S12
+- ADIN2111 port LEDs (D9 / D10) under the kernel driver: neither adin1110.c nor adin1100.c touches them, so
+  shieldtest stage 7 sets them itself through the MII ioctls, on the tested port's PHY. It clears
+  DIGIO_LED1_PINMUX (MMD 0x1E 0x8C56 bits 3:1, reset 7 = LED_1 not enabled) and sets LED_CNTRL (0x8C82) to
+  LED1_EN with LED1_FUNCTION 0 = link + activity (reset 0x8E80 = OFF). Addresses, fields and reset values
+  come from ADI's ADIN2111_phy_addr_rdef.h in bm_core, not from the datasheet, which couldn't be fetched
+  here. DESIGN D25 gives TXRX_ACTIVITY as the default function, which disagrees with the header; stage 7
+  writes the function explicitly, so the difference doesn't matter. Confirm on unit 1 that D9 / D10 blink. — S12

@@ -14,6 +14,7 @@ from . import net
 from .common import prepare
 
 ID = "6"
+PER_SETUP = True  # status saved as 6a / 6b (QE PR #42 #2)
 NAME = "BM bus link to a Spotter"
 CAPTURE_S = 60
 SETUPS = {"a": (net.PORT2, "J9 (BM2)"), "b": (net.PORT1, "J10 (BM1)")}
@@ -30,7 +31,9 @@ def run(ctx):
     ifn = net.ifname(ctx, port)
     net.up(ctx, ifn)
     ctx.ask(p + "spotter_connected", "Setup %s: confirm the wiring made before power-on: the Spotter's BM cable "
-            "(polarity checked) feeds DUT %s, the bench supply is disconnected" % (name, conn), "action")
+            "(polarity checked) feeds DUT %s, the bench supply is disconnected%s" % (
+                name, conn, "" if name == "a" else ". The INA232 can't see this port's current: no "
+                "over-current stop in this setup"), "action")
     t = net.wait_carrier(ctx, ifn, 30)
     ctx.measure(p + "link_s", t, "s", note="%s (%s)" % (ifn, conn))
     if t is None:

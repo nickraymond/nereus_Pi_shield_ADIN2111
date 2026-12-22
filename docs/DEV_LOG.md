@@ -28,12 +28,19 @@ what broke, what's next.*
 connector and some adafruit breakout board like the BMe280", "the leds should work here when sending Ethernet packets".
 Stage 6 takes `--setup a` (Spotter on J9) or `b` (J10); keys S6a_ / S6b_ share the S6_ limits. Stage 2 reads a BME280 on
 I2C bus 3 (chip id 0x60, T / P / RH sanity bands; `--detailed` compares with a room thermometer, 2 °C); `--no-qwiic` skips.
-Stage 7 sets LED1_EN on the tested port through SIOCSMIIREG (Clause 22 MMD pair: the adin1110 MDIO bus has no C45),
-records LED_CNTRL and asks the operator whether BM1 / BM2 blinked; `--no-led` skips the question. BME280 maths checked
-against the BMP280 datasheet's worked example (25.08 °C, 100653.27 Pa). 37 tests OK.
-**Broke/surprised us:** neither kernel driver enables the port LEDs, so D9 / D10 would stay dark under the kernel
-driver; the LED_CNTRL address is Zephyr's, to check against the datasheet (SPEC open questions).
-**Next:** QE review of the PR.
+Stage 7 sets up the tested port's LED through SIOCSMIIREG (Clause 22 MMD pair: the adin1110 MDIO bus has no C45),
+records the registers and asks the operator whether BM1 / BM2 blinked; `--no-led` skips it. BME280 maths checked
+against the BMP280 datasheet's worked example (25.08 °C, 100653.27 Pa).
+**QE round 1 (PR #42):** CHANGES REQUESTED. (1) LED1_EN alone lights nothing: LED_1 is not routed after reset
+(DIGIO_PINMUX 0x1E8C56 = 0xFE) and its function resets to OFF (LED_CNTRL 0x8E80), per ADI's header in bm_core.
+The pin mux is now cleared and the function set to link + activity, both read back. (2) setups a and b shared one
+stage status, so a 6a FAIL then 6b PASS showed PASS; stages 6-8 now save and report 6a / 6b / 7a / 7b / 8a / 8b,
+a fault from PR #40 in 7 / 8. Also: LED errors no longer stop stage 7, writes are read back and retried (the
+kernel shares the 0x0D / 0x0E pair), the BME280 busy wait raises, setup b warns there is no over-current stop, and
+report.write maps S6 keys. 39 tests OK.
+**Broke/surprised us:** neither kernel driver sets up the port LEDs, so D9 / D10 would stay dark; register facts
+from ADI's header, to confirm on unit 1 (SPEC open questions).
+**Next:** QE round 2.
 
 ---
 

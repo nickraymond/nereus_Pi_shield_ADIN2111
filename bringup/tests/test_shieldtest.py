@@ -188,7 +188,7 @@ class TestStagesSim(unittest.TestCase):
 
     def test_stage8_q3_with_unit(self):  # QE S12 #7
         status, res, _, _, _ = run([8], prep=lambda store, b: store.put("Q3", "24.0 V"))
-        self.assertEqual(res["stages"]["8"]["status"], runner.PASS, res["stages"]["8"])
+        self.assertEqual(res["stages"]["8a"]["status"], runner.PASS, res["stages"]["8a"])
         self.assertIn("S8a_vbus_drop_v", res["metrics"])
 
     def test_sim_readings_refused_in_real_run(self):  # QE S12 #2
@@ -233,7 +233,7 @@ class TestStagesSim(unittest.TestCase):
 
     def test_peer_down(self):
         _, res, _, _, _ = run([7], fault=["fault_peer_down"])
-        self.assertIn("S7a_peer_reachable", res["stages"]["7"]["failed"])
+        self.assertIn("S7a_peer_reachable", res["stages"]["7a"]["failed"])
 
     def test_slow_link_fails(self):
         b = SimBoard()
@@ -242,7 +242,7 @@ class TestStagesSim(unittest.TestCase):
         status, res = runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS),
                                        data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
                                        out=lambda *_: None)
-        self.assertIn("S7a_tcp_tx_mbps", res["stages"]["7"]["failed"])
+        self.assertIn("S7a_tcp_tx_mbps", res["stages"]["7a"]["failed"])
 
     def test_bme280_compensation(self):
         # BMP280 datasheet 3.12 worked example (same T and P formulas as the BME280): 25.08 C, 100653.27 Pa
@@ -264,27 +264,61 @@ class TestStagesSim(unittest.TestCase):
 
     def test_stage6_both_ports(self):
         _, res, b, _, _ = run([6], opts={"setup": "b"})
-        self.assertEqual(res["stages"]["6"]["status"], runner.PASS)
+        self.assertEqual(res["stages"]["6b"]["status"], runner.PASS)
+        self.assertLess(res["metrics"]["S6b_current_ma"], 1.0)  # fed at J10: the J9 shunt sees ~0
+        # J10 = port 1 = p0 = eth0 dark: setup b fails, setup a passes, and latest.json keeps both
         hw = make_hw(sim=True)
-        hw.sh.carrier["eth0"] = "0"  # J10 = port 1 = p0 = eth0 dark: setup b fails, setup a still passes
-        for setup, want in (("b", runner.FAIL), ("a", runner.PASS)):
-            status, res = runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, setup=setup),
-                                           data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
-                                           out=lambda *_: None)
-            self.assertEqual(res["stages"]["6"]["status"], want, setup)
-        self.assertIn("S6b_link_s", runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, setup="b"),
-                                                     data_root=tempfile.mkdtemp(),
-                                                     answer_fn=cli.sim_answer_fn(hw),
-                                                     out=lambda *_: None)[1]["stages"]["6"]["failed"])
+        hw.sh.carrier["eth0"] = "0"
+        data = tempfile.mkdtemp()
+        for setup in ("b", "a"):
+            runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, setup=setup), data_root=data,
+                             answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            st = json.load(f)["stages"]
+        self.assertEqual(st["6b"]["status"], runner.FAIL)
+        self.assertIn("S6b_link_s", st["6b"]["failed"])
+        self.assertEqual(st["6a"]["status"], runner.PASS)
+        self.assertNotIn("6", st)
+
+    def test_setups_reported_apart(self):
+        # 7a FAIL then 7b PASS: the summary shows both, and 8a / 8b stay blank (never run)
+        data = tempfile.mkdtemp()
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        for setup, mbps in (("a", 4.0), ("b", 8.9)):
+            hw.sh.iperf_mbps = mbps
+            runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS, setup=setup), data_root=data,
+                             answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        csv_p, _ = report.write(data, data)
+        with open(csv_p) as f:
+            row = list(__import__("csv").DictReader(f))[0]
+        self.assertEqual((row["stage_7a"], row["stage_7b"], row["stage_8a"]), ("FAIL", "PASS", ""))
 
     def test_port_led(self):
+        _, res, _, _, _ = run([7])
+        self.assertEqual(res["stages"]["7a"]["status"], runner.PASS)
+        self.assertEqual(res["metrics"]["S7a_digio_pinmux"], "0x00FE -> 0x00F0")
+        self.assertEqual(res["metrics"]["S7a_led_cntrl"], "0x8E80 -> 0x8080")
         _, res, _, _, _ = run([7], answers={"S7a_led_seen": "no"})
-        self.assertIn("S7a_led_blinked", res["stages"]["7"]["failed"])
-        _, res, _, _, _ = run([7], fault=["led_stuck"])
-        self.assertIn("S7a_led1_en", res["stages"]["7"]["failed"])
-        _, res, _, _, lines = run([7], opts={"no_led": True})
-        self.assertEqual(res["stages"]["7"]["status"], runner.PASS)
-        self.assertFalse(any("led_seen" in l for l in lines))
+        self.assertIn("S7a_led_blinked", res["stages"]["7a"]["failed"])
+        _, res, _, _, _ = run([7], fault=["led_stuck"])  # writes ignored: read-back never matches
+        self.assertEqual(res["stages"]["7a"]["failed"], ["S7a_led1_setup"])
+        _, res, _, _, _ = run([7], fault=["mii_error"])  # ioctl error: LED check fails, traffic still runs
+        self.assertEqual(res["stages"]["7a"]["failed"], ["S7a_led1_setup"])
+        self.assertIn("S7a_tcp_tx_mbps", res["metrics"])
+        _, res, b, _, lines = run([7], opts={"no_led": True}, fault=["mii_error"])
+        self.assertEqual(res["stages"]["7a"]["status"], runner.PASS)
+        self.assertFalse(any("led" in l for l in lines))
+
+    def test_bme280_busy_times_out(self):
+        class Busy:
+            def read_block(self, addr, reg, n):
+                return [0x08] * n
+
+            def write_byte(self, addr, reg, val):
+                pass
+        with self.assertRaises(RuntimeError):
+            bme280.Bme280(Busy(), 0x77, sleep=lambda s: None).read()
 
     def test_logs_written(self):
         _, _, _, data, _ = run([2])

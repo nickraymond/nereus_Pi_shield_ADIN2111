@@ -25,6 +25,10 @@ def sim_answer_fn(hw):
             b.j8_plug = True
         elif key == "S3_j8_plug_off":
             b.j8_plug = False
+        elif key in ("S6a_spotter_connected", "S6b_spotter_connected"):
+            b.feed = "J9" if key.startswith("S6a") else "J10"
+        elif key.endswith("_wired"):  # stages 7 / 8: bench power at a J9 again
+            b.feed = "J9"
         elif key == "S5_overload_setup":
             b.payload_load = 22.0
         elif key == "S5_overload_restore":

@@ -13,9 +13,9 @@ import json
 import os
 import statistics
 
-from .runner import load_json
+from .runner import limit_base, load_json
 
-STAGES = [str(i) for i in range(11)]
+STAGES = ["0", "1", "2", "3", "4", "5", "6a", "6b", "7a", "7b", "8a", "8b", "9", "10"]  # 6-8 per setup
 GOLDEN_STAGES = ["0", "1", "2", "3", "4", "5"]
 EXTRA = ["Q2", "Q4", "Q5", "Q6", "Q12"]
 
@@ -58,9 +58,7 @@ def _metric_keys(boards, limits):
     seen = set(keys)
     for b in boards:  # stage 6/7/8 setup keys (S6a_, S7a_, S8b_ ...) that map onto golden limits
         for k in sorted(b.get("metrics", {})):
-            base = None
-            if k[:2] in ("S6", "S7", "S8") and "_" in k:
-                base = ("S6_" if k[:2] == "S6" else "S7_") + k.split("_", 1)[1]
+            base = limit_base(k)
             if base and base in limits and "golden_tol" in limits[base] and k not in seen:
                 keys.append(k)
                 seen.add(k)
@@ -82,7 +80,7 @@ def write(data_root, out_dir):
         for k in keys:
             v = b["metrics"].get(k)
             row[k] = v
-            base = k if k in limits else ("S7_" + k.split("_", 1)[1] if k[:2] in ("S7", "S8") else k)
+            base = k if k in limits else (limit_base(k) or k)
             if base in gold and _num(v) is not None:
                 tol = limits[base]["golden_tol"] * abs(gold[base])
                 if abs(_num(v) - gold[base]) > tol:
@@ -125,7 +123,7 @@ def _html(rows, cols, keys, gold, gold_boards):
     gold_row = "<tr class='gold'><td>golden</td><td>%s</td>%s%s<td></td></tr>" % (
         html.escape(", ".join(gold_boards)) if gold else "needs 3 passing boards",
         "<td></td>" * (1 + len(STAGES)),
-        "".join("<td>%s</td>" % _cell(gold.get(k if k in gold else "S7_" + k.split("_", 1)[-1])) for k in keys))
+        "".join("<td>%s</td>" % _cell(gold.get(k if k in gold else limit_base(k))) for k in keys))
     return """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shield bring-up summary</title>
 <style>
 body{font:13px -apple-system,Segoe UI,sans-serif;margin:16px;color:#1d1d1f}

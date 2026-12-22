@@ -34,6 +34,7 @@ class SimBoard:
         self.motor_load = 22.0
         self.payload_load = 1000.0
         self.j8_plug = False
+        self.feed = "J9"            # where bus power enters: J9 (INA232 shunt R8 in path) or J10
         self.fault = set()          # e.g. {"adin_id", "crc", "ina_missing", "motor_open", "payload_dead"}
         self.adin_regs = {adin_mod.REG_PHY_ID: adin_mod.PHY_ID_ADIN2111, adin_mod.REG_STATUS0: 0,
                           adin_mod.REG_IMASK1: 0x00001FFF, adin_mod.REG_IDVER: 0x0}
@@ -77,7 +78,7 @@ class SimBoard:
         i += self.payload_current()
         if "overcurrent" in self.fault:
             i += 0.5
-        return i
+        return i if self.feed == "J9" else 0.0  # fed at J10: the shunt on J9 sees nothing
 
     def ain(self, ch):
         if ch == 0:
@@ -214,7 +215,8 @@ class SimMii:
 
     def __init__(self, board):
         self.b = board
-        self.mmd = {}      # (phy, devad, reg) -> value
+        # ADI reset values (ADIN2111_phy_addr_rdef.h): DIGIO_PINMUX 0xFE (LED_1 not routed), LED_CNTRL 0x8E80
+        self.mmd = {(phy, 0x1E, reg): v for phy in (1, 2) for reg, v in ((0x8C56, 0xFE), (0x8C82, 0x8E80))}
         self.ctrl = {}     # phy -> (devad, reg, data_mode)
 
     def phy_addr(self, ifname):
@@ -222,6 +224,8 @@ class SimMii:
 
     def read(self, ifname, phy, reg):
         devad, r, _ = self.ctrl[phy]
+        if "mii_error" in self.b.fault:
+            raise OSError(95, "Operation not supported")
         return self.mmd.get((phy, devad, r), 0x0000)
 
     def write(self, ifname, phy, reg, val):

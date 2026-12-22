@@ -124,7 +124,8 @@ Everything goes to `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/` on the Pi (
 `$SHIELDTEST_DATA` to move it; data stays out of git): per board `manual.json` (bench readings),
 `latest.json`, and one folder per run with `events.jsonl`, `measurements.csv`, `power.csv`,
 `results.json`, dmesg, tcpdump and iperf3 output. `shieldtest report` writes `summary.csv` and
-`summary.html`: one row per board, each stage's status, the key metrics, and the golden values (median of
+`summary.html`: one row per board, each stage's status (stages 6-8 once per setup: 6a / 6b, 7a / 7b,
+8a / 8b, blank when that setup hasn't run), the key metrics, and the golden values (median of
 the first 3 real boards that pass stages 0-5) with deviations outlined. Copy the folder to the Mac with
 `rsync -a shieldhost:NereusData/nereus_Pi_shield_ADIN2111/bringup/ ~/NereusData/nereus_Pi_shield_ADIN2111/bringup/`.
 
@@ -136,5 +137,5 @@ PHY, missing INA232, stuck I2C3, missing BME280, a port LED that won't enable, a
 readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.html's pass rules match
 stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, pinctrl GPIO, the PWM
 chip, `pinctrl` output parsing, the module build script, and the register details marked "confirm on
-unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode), the port-LED write through the MII ioctls (LED_CNTRL address and bit
-from Zephyr's phy_adin2111.c, not checked against the datasheet) and the BME280 over the i2c-gpio bus 3.
+unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode), the port-LED setup through the MII ioctls (DIGIO_PINMUX and LED_CNTRL
+from ADI's register header in bm_core, not checked against the datasheet; see SPEC open questions) and the BME280 over the i2c-gpio bus 3.

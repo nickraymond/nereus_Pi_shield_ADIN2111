@@ -9,7 +9,7 @@ Order on the bench: 7a, 8a (swap the cable for the spool at DUT J10; NS-REF rebo
 rewire b, 7b, power off, spool, 8b.
 Per setup: link time, 1000 pings over IPv6 link-local, iperf3 TCP both ways 60 s, UDP 8 Mbit/s, link
 errors, SQI. Stage 8 is the same with the 30 m spool (s8_ethernet30.py).
-Stage 7 also turns on the port LED (LED1_EN, hw/mii.py) and asks the operator whether the DUT's LED for the
+Stage 7 also turns on the port LED (pin mux + LED_CNTRL, hw/mii.py) and asks the operator whether the DUT's LED for the
 tested port blinked during the traffic (Nick 2026-12-22, DoD doc; `--no-led` leaves the question out).
 """
 
@@ -18,6 +18,7 @@ from .common import prepare
 from ..hw import mii
 
 ID = "7"
+PER_SETUP = True  # status saved as 7a / 7b (QE PR #42 #2)
 NAME = "Ethernet, short wire"
 CABLE = "short BM cable (<= 0.5 m)"
 PREFIX = "S7"
@@ -67,12 +68,18 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
     if addr is None:
         return
     target = "%s%%%s" % (addr, ifn)
-    led = prefix == "S7" and ctx.hw.mii is not None
+    led = prefix == "S7" and ctx.hw.mii is not None and not ctx.opts.get("no_led")
     if led:
-        before, after = mii.led1_on(ctx.hw.mii, ifn)
-        ctx.record(p + "led_cntrl", "0x%04X -> 0x%04X" % (before, after), note="PHY MMD 0x1E 0x8C82, %s" % ifn)
-        ctx.check(p + "led1_en", bool(after & mii.LED1_EN), "LED1_EN reads back set")
-        led = led and not ctx.opts.get("no_led")
+        try:  # a failure here fails the LED check only; ping and iperf still run (QE PR #42 #3)
+            regs = mii.led1_on(ctx.hw.mii, ifn)
+        except OSError as e:
+            ctx.check(p + "led1_setup", False, "%s: %s" % (ifn, e))
+            led = False
+        else:
+            for name, (b, a) in sorted(regs.items()):
+                ctx.record(p + name.lower(), "0x%04X -> 0x%04X" % (b, a), note="PHY MMD 0x1E, %s" % ifn)
+            led = ctx.check(p + "led1_setup", mii.led1_ready(regs),
+                            "LED_1 routed (DIGIO_PINMUX 3:1 = 0), LED1_EN, function link + activity")
     if led:
         ctx.ask(p + "led_watch", "Watch the DUT's %s LED for the next ~3 minutes of traffic" % LEDS[port], "action")
 
