@@ -49,7 +49,15 @@ static struct {
   pthread_t carrier_thread;
   bool carrier_started;
   std::atomic<bool> running;
+  std::atomic<bool> powered; ///< trait enable / disable (bm_l2_netif_set_power)
 } s_ad;
+
+/// The state L2 should see for an interface: carrier, port enabled, device powered.
+static inline bool effective_up(const Iface *ifc) {
+  return ifc->carrier.load() && ifc->enabled.load() && s_ad.powered.load();
+}
+
+static int join_promisc(Iface *ifc);
 
 // Port map: the interfaces are BM ports 1..count, as on a mote (BM1, BM2);
 // the VPD's local peers follow at count+1..count+vpd_ports.
@@ -164,7 +172,7 @@ static void *rx_main(void *arg) {
     if ((size_t)n < 14 || (size_t)n > k_eth_max_frame) {
       continue;
     }
-    if (!ifc->enabled.load()) {
+    if (!ifc->enabled.load() || !s_ad.powered.load()) {
       continue;
     }
     if (s_ad.cbs.receive) {
@@ -181,9 +189,30 @@ static void *carrier_main(void *arg) {
   while (s_ad.running.load()) {
     bool changed = first;
     for (int i = 0; i < s_ad.count; i++) {
-      bool c = read_carrier(s_ad.ifs[i].name);
-      if (c != s_ad.ifs[i].carrier.exchange(c)) {
-        bm_log_info("adin: %s (port %u) carrier %s", s_ad.ifs[i].name,
+      Iface *ifc = &s_ad.ifs[i];
+      // The interface can go away and come back with a new index (shieldtest stages 1-2 rebind the
+      // driver): rebind the socket to it, or the port stays deaf while its carrier reads up.
+      int idx = (int)if_nametoindex(ifc->name);
+      if (idx != 0 && idx != ifc->ifindex) {
+        struct sockaddr_ll sll;
+        memset(&sll, 0, sizeof(sll));
+        sll.sll_family = AF_PACKET;
+        sll.sll_protocol = htons(ETH_P_IPV6);
+        sll.sll_ifindex = idx;
+        if (bind(ifc->fd, (struct sockaddr *)&sll, sizeof(sll)) == 0) {
+          bm_log_warn("adin: %s came back (index %d -> %d); socket rebound", ifc->name,
+                      ifc->ifindex, idx);
+          ifc->ifindex = idx;
+          join_promisc(ifc);
+          check_host_setup(ifc->name);
+        } else {
+          bm_log_error("adin: %s came back but rebinding failed: %s; restart bm_sbc",
+                       ifc->name, strerror(errno));
+        }
+      }
+      bool c = idx != 0 && idx == ifc->ifindex && read_carrier(ifc->name);
+      if (c != ifc->carrier.exchange(c)) {
+        bm_log_info("adin: %s (port %u) carrier %s", ifc->name,
                     port_of(i), c ? "up" : "down");
         changed = true;
       }
@@ -204,7 +233,7 @@ static uint8_t ad_num_ports(void) { return (uint8_t)(s_ad.vpd_ports + s_ad.count
 
 static BmErr send_iface(int i, uint8_t *data, size_t length) {
   Iface *ifc = &s_ad.ifs[i];
-  if (!ifc->enabled.load() || !ifc->carrier.load()) {
+  if (!effective_up(ifc)) {
     return BmOK; // nobody to hear it; not an error to L2
   }
   if (length > k_eth_max_frame) {
@@ -257,6 +286,7 @@ static BmErr ad_send(void *self, uint8_t *data, size_t length, uint8_t port) {
 
 static BmErr ad_enable(void *self) {
   (void)self;
+  s_ad.powered = true;
   BmErr err = s_ad.vpd.trait->enable(s_ad.vpd.self);
   for (int i = 0; i < s_ad.count; i++) {
     s_ad.ifs[i].resync = true;
@@ -265,15 +295,17 @@ static BmErr ad_enable(void *self) {
   return err;
 }
 
+/// Power off (bm_l2_netif_set_power(false)): the ports go quiet and read down, but the sockets and
+/// threads stay, so a later enable brings them back. adin_netdev_deinit() closes them for good.
 static BmErr ad_disable(void *self) {
   (void)self;
+  s_ad.powered = false;
   for (int i = 0; i < s_ad.count; i++) {
     if (s_ad.ifs[i].reported && s_ad.cbs.link_change) {
       s_ad.cbs.link_change(port_of(i) - 1, false);
     }
     s_ad.ifs[i].reported = false;
   }
-  adin_netdev_deinit();
   return s_ad.vpd.trait->disable(s_ad.vpd.self);
 }
 
@@ -285,6 +317,9 @@ static BmErr ad_enable_port(void *self, uint8_t port_num) {
     return vp ? s_ad.vpd.trait->enable_port(s_ad.vpd.self, vp) : BmEINVAL;
   }
   s_ad.ifs[i].enabled = true;
+  // L2 marks the port up after this call whatever the cable says: report the real state next.
+  s_ad.ifs[i].resync = true;
+  bm_l2_handle_device_interrupt();
   return BmOK;
 }
 
@@ -296,6 +331,8 @@ static BmErr ad_disable_port(void *self, uint8_t port_num) {
     return vp ? s_ad.vpd.trait->disable_port(s_ad.vpd.self, vp) : BmEINVAL;
   }
   s_ad.ifs[i].enabled = false;
+  s_ad.ifs[i].resync = true; // L2 marks it down itself; keep our record in step
+  bm_l2_handle_device_interrupt();
   return BmOK;
 }
 
@@ -315,7 +352,7 @@ static BmErr ad_retry_negotiation(void *self, uint8_t port_num,
   if (renegotiated) {
     *renegotiated = false;
   }
-  if (s_ad.ifs[i].carrier.load()) {
+  if (effective_up(&s_ad.ifs[i])) {
     s_ad.ifs[i].resync = true;
     bm_l2_handle_device_interrupt();
     if (renegotiated) {
@@ -340,7 +377,7 @@ static BmErr ad_handle_interrupt(void *self) {
   BmErr err = s_ad.vpd.trait->handle_interrupt(s_ad.vpd.self);
   for (int i = 0; i < s_ad.count; i++) {
     Iface *ifc = &s_ad.ifs[i];
-    bool c = ifc->carrier.load();
+    bool c = effective_up(ifc);
     bool resync = ifc->resync.exchange(false);
     if ((c != ifc->reported || resync) && s_ad.cbs.link_change) {
       ifc->reported = c;
@@ -359,6 +396,19 @@ static const NetworkDeviceTrait s_ad_trait = {
 // ---------------------------------------------------------------------------
 // Public API
 // ---------------------------------------------------------------------------
+
+/// BM unicast goes to node MACs other than the interface's own: promiscuous.
+static int join_promisc(Iface *ifc) {
+  struct packet_mreq mr;
+  memset(&mr, 0, sizeof(mr));
+  mr.mr_ifindex = ifc->ifindex;
+  mr.mr_type = PACKET_MR_PROMISC;
+  if (setsockopt(ifc->fd, SOL_PACKET, PACKET_ADD_MEMBERSHIP, &mr, sizeof(mr)) != 0) {
+    bm_log_warn("adin: promiscuous mode on %s failed: %s", ifc->name, strerror(errno));
+    return -1;
+  }
+  return 0;
+}
 
 static int open_iface(Iface *ifc, const char *name) {
   if (strlen(name) >= IFNAMSIZ) {
@@ -390,14 +440,7 @@ static int open_iface(Iface *ifc, const char *name) {
     ifc->fd = -1;
     return -1;
   }
-  // BM unicast goes to node MACs other than the interface's own: promiscuous.
-  struct packet_mreq mr;
-  memset(&mr, 0, sizeof(mr));
-  mr.mr_ifindex = ifc->ifindex;
-  mr.mr_type = PACKET_MR_PROMISC;
-  if (setsockopt(ifc->fd, SOL_PACKET, PACKET_ADD_MEMBERSHIP, &mr, sizeof(mr)) != 0) {
-    bm_log_warn("adin: promiscuous mode on %s failed: %s", name, strerror(errno));
-  }
+  join_promisc(ifc);
   int one = 1;
   (void)setsockopt(ifc->fd, SOL_PACKET, PACKET_IGNORE_OUTGOING, &one, sizeof(one));
   ifc->carrier = false;
@@ -426,6 +469,7 @@ int adin_netdev_init(const char *const *ifnames, int count) {
     s_ad.count = i + 1;
   }
   s_ad.running = true;
+  s_ad.powered = true;
   for (int i = 0; i < s_ad.count; i++) {
     if (pthread_create(&s_ad.ifs[i].rx_thread, nullptr, rx_main, &s_ad.ifs[i]) != 0) {
       bm_log_error("adin: RX thread for %s failed", s_ad.ifs[i].name);

@@ -47,12 +47,14 @@ def run(ctx):
     # Signature: ADIN held in reset vs running (driver unbound while reset is held)
     sh = hw.sh
     kdriver.to_spidev(sh)
-    hw.gpio.output(pins.ADIN_RST_N, 0)
-    ctx.sleep(0.5)
-    _, a_rst = ctx.avg_power(1.5)
-    hw.gpio.output(pins.ADIN_RST_N, 1)
-    hw.gpio.release(pins.ADIN_RST_N)
-    devs = kdriver.to_kernel(sh)
+    try:
+        hw.gpio.output(pins.ADIN_RST_N, 0)
+        ctx.sleep(0.5)
+        _, a_rst = ctx.avg_power(1.5)
+    finally:  # an abort here must not leave the ADIN in reset and off its driver (QE S12 #6)
+        hw.gpio.output(pins.ADIN_RST_N, 1)
+        hw.gpio.release(pins.ADIN_RST_N)
+        devs = kdriver.to_kernel(sh)
     for ifname in devs.values():
         sh.run("ip link set %s up" % ifname)
     ctx.sleep(1.0)

@@ -4,8 +4,10 @@
 #
 #   port p0 = BM1 = BM port 1, port p1 = BM2 = BM port 2   (confirm on unit 1)
 #
-# Prepares: kernel IPv6 off (so Linux sends nothing of its own on the bus),
-# out of any bridge (no hardware forwarding between ports), link up.
+# Prepares: not managed by NetworkManager (no DHCP), kernel IPv6 off (so Linux
+# sends nothing of its own on the bus), out of any bridge (no hardware forwarding
+# between ports), link up. Shieldtest stages 7-8 turn IPv6 back on: stop bm_sbc
+# and rerun this script after them.
 # Usage: sudo bm/adin_ifaces.sh            -> prints e.g. "--adin eth0,eth1"
 set -euo pipefail
 [[ $(id -u) -eq 0 ]] || { echo "Run as root" >&2; exit 1; }
@@ -24,6 +26,13 @@ if [[ -z "${by_port[p0]:-}" || -z "${by_port[p1]:-}" ]]; then
   exit 1
 fi
 for n in "${by_port[p0]}" "${by_port[p1]}"; do
+  # NetworkManager would run DHCP / IPv6 autoconf here (bringup/pi/setup_host.sh makes this permanent)
+  if command -v nmcli >/dev/null && nmcli -t -f DEVICE,STATE device 2>/dev/null | grep -q "^$n:" ; then
+    st=$(nmcli -t -f DEVICE,STATE device | awk -F: -v d="$n" '$1==d{print $2}')
+    if [[ "$st" != "unmanaged" ]]; then
+      nmcli device set "$n" managed no && echo "NetworkManager: $n set unmanaged (was $st)" >&2
+    fi
+  fi
   [[ -e "/sys/class/net/$n/master" ]] && ip link set "$n" nomaster
   f="/proc/sys/net/ipv6/conf/$n/disable_ipv6"
   [[ -e "$f" ]] && echo 1 >"$f"

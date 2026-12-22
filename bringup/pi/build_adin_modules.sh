@@ -12,7 +12,9 @@ CFG="/boot/config-$KREL"
 [ -f "$CFG" ] || CFG=/proc/config.gz
 
 echo "== kernel $KREL, source branch $BRANCH, work dir $WORK"
-need() { (zcat -f "$CFG" 2>/dev/null || cat "$CFG") | grep -q "^$1=[ym]" || { echo "kernel lacks $1: these modules cannot load"; exit 1; }; }
+# Read the config once: piping zcat into grep -q under pipefail fails when grep exits at the match (SIGPIPE)
+KCONFIG="$(zcat -f "$CFG" 2>/dev/null || cat "$CFG")"
+need() { grep -q "^$1=[ym]" <<<"$KCONFIG" || { echo "kernel lacks $1: these modules cannot load ($CFG)"; exit 1; }; }
 need CONFIG_SPI
 need CONFIG_NET_SWITCHDEV
 need CONFIG_CRC8

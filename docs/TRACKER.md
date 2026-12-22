@@ -813,9 +813,9 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Code review findings 1–17 fixed (pinctrl GPIO, signals and safe state, tcpdump filter, sudo file ownership, golden from first passes, and more)
 - [ ] Not run on a Pi or a board yet: sysfs driver hand-over, pinctrl, PWM chip, module build, register details marked "confirm on unit 1"
 - [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs
-- [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 22 / 22; bm_core `ll_remove` fix
+- [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 31 / 31 after QE round 1; bm_core `ll_remove` fix
 - [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
-- [ ] QE review and PR, on Nick's word
+- [~] PR #40 open (Nick 2026-12-22); QE round 1 CHANGES REQUESTED (4 major, 8 minor, 1 nit), fixed; round 2 pending
 
 ---
 

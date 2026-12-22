@@ -35,9 +35,16 @@ bringup/
 | 8 | Same on the 30 m spool, plus the cable's voltage drop | spool |
 | 9, 10 | Camera node, Spotter in the loop: system tests, not written yet (skip) | |
 
-The runner stops at the first stage that does not pass (`--continue` overrides). The bench supply's
-current limit is the protection; the INA232 is sampled at about 10 Hz and aborts a stage above its
-ceiling (`limits.json` `ceilings_a`), and every stage ends with the payload off and the motor asleep.
+The runner stops at the first stage that does not pass. `--continue` goes on past a FAIL or a missing
+reading, never past an ABORT (over-current or Ctrl-C / SIGTERM). The bench supply's current limit is the
+protection; the INA232 is sampled at about 10 Hz, also while ping, iperf3 and tcpdump run, and aborts a stage
+above its ceiling (`limits.json` `ceilings_a`); every stage ends with the payload off and the motor asleep.
+A `--sim` dry run keeps its data under `<data root>/sim/` unless `--data` is given, and readings it writes are
+tagged simulated, so a real run never accepts them.
+
+Stop any running Bristlemouth process (`bm/`) before a shieldtest run: stages 1 and 2 hand the chip to
+spidev and back, and stages 7–8 turn kernel IPv6 back on for their link-local tests (rerun
+`bm/adin_ifaces.sh` afterwards).
 
 ## Power and wiring rules
 

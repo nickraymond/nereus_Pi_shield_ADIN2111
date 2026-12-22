@@ -2,8 +2,8 @@
 
 The Spotter feeds DUT J9 (BM2) in place of the bench supply, so this stage runs on its own after a
 power-off and rewire (`--from 6 --to 6`), and a repeat run without a Spotter passes `--skip 6`. This stage proves the 10BASE-T1L link and that Bristlemouth frames from
-the Spotter arrive (IPv6, BCMP = IP protocol 0xBC). Sending BCMP from the Pi needs a Linux Bristlemouth
-stack, which does not exist yet (bm_core supports lwIP + FreeRTOS only), so that step is skipped.
+the Spotter arrive (IPv6, BCMP = IP protocol 0xBC). Sending BCMP from the Pi is bm/ (Sofar's bm_sbc over the
+ADIN netdevs); it is not wired into this stage yet, so that step is recorded as skipped.
 """
 
 from . import net
@@ -31,8 +31,8 @@ def run(ctx):
         own_mac = None
     filt = "ip6 and not ether src %s" % own_mac if own_mac else "ip6"
     # -Q in: received frames only, so the Pi's own router solicitations / MLD / DAD can't count
-    _, out = sh.run("timeout %d tcpdump -Q in -n -l -i %s '%s' 2>/dev/null" % (CAPTURE_S, ifn, filt),
-                    timeout=CAPTURE_S + 15)
+    _, out = ctx.run_watched("timeout %d tcpdump -Q in -n -l -i %s '%s' 2>/dev/null" % (CAPTURE_S, ifn, filt),
+                             timeout=CAPTURE_S + 15)
     ctx.log.artifact("s6_tcpdump.txt", out)
     lines = [l for l in out.splitlines() if "IP6" in l]
     bcmp = [l for l in lines if "ip-proto-188" in l or "proto 188" in l]
@@ -45,4 +45,4 @@ def run(ctx):
     v, a = ctx.avg_power(2.0)
     ctx.record("S6_vbus_v", v, "V", note="bus voltage from the Spotter at the DUT")
     ctx.record("S6_current_ma", a * 1000, "mA")
-    ctx.record("S6_bcmp_heartbeat", "skipped", note="needs a Linux Bristlemouth stack (open with Nick)")
+    ctx.record("S6_bcmp_heartbeat", "skipped", note="send side not in this stage yet: run bm/ (bm_sbc_multinode --adin) by hand")

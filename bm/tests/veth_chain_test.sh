@@ -9,7 +9,9 @@
 # B uses two interfaces, like a shield with BM1 and BM2 cabled; A and C are leaves.
 # Checks: neighbour discovery on each link, a multicast ping and a publish from
 # A reaching C through B (bm_core forwards in software), and link down/up on
-# one link when its carrier drops.
+# one link when its carrier drops, the link deleted and created again (a driver
+# rebind: the socket must follow the new interface), and L2's port and power
+# controls on a fifth node (E, test app bm_sbc_adin_portctl).
 #
 # Needs root (veth + raw sockets) and iproute2. No hardware.
 # Usage: sudo bm/tests/veth_chain_test.sh [path/to/bm_sbc_multinode]
@@ -18,6 +20,7 @@ trap '' HUP INT
 set -euo pipefail
 
 BIN="${1:-/tmp/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode}"
+PORTCTL="$(dirname "$BIN")/bm_sbc_adin_portctl"
 [[ -x "$BIN" ]] || { echo "Binary not found: $BIN (build with bm/build.sh)"; exit 1; }
 [[ $(id -u) -eq 0 ]] || { echo "Run as root: veth links and raw sockets"; exit 1; }
 command -v ip >/dev/null || { echo "Needs iproute2 (ip)"; exit 1; }
@@ -25,6 +28,7 @@ command -v ip >/dev/null || { echo "Needs iproute2 (ip)"; exit 1; }
 WORK=$(mktemp -d /tmp/bm_adin_veth_XXXXXX)
 PASS=0; FAIL=0; PIDS=()
 A=0000000000000a01; B=0000000000000b02; C=0000000000000c03; D=0000000000000d04
+E=0000000000000e05; F=0000000000000f06
 
 check() { # desc file fixed-string
   if grep -qF "$3" "$2" 2>/dev/null; then echo "  PASS: $1"; PASS=$((PASS+1))
@@ -45,14 +49,15 @@ cleanup() {
   wait 2>/dev/null || true
   ip link del a1 2>/dev/null || true
   ip link del b2 2>/dev/null || true
+  ip link del e1 2>/dev/null || true
   echo "  Logs in: $WORK"
 }
 trap cleanup EXIT
 
-start() { # name id socket-dir-of [args...]
+start() { # name id socket-dir-of [args...]   (BIN_OVERRIDE picks another binary)
   local n="$1" id="$2" sd="$WORK/sock_$3"; shift 3
   mkdir -p "$sd" "$WORK/cfg_$n"
-  env BM_SBC_LOG_STDOUT=1 BM_SBC_LOG_LEVEL=debug "$BIN" --log-dir "$WORK/logs_$n" \
+  env BM_SBC_LOG_STDOUT=1 BM_SBC_LOG_LEVEL=debug "${BIN_OVERRIDE:-$BIN}" --log-dir "$WORK/logs_$n" \
     --node-id "0x$id" --socket-dir "$sd" --cfg-dir "$WORK/cfg_$n" \
     "$@" >"$WORK/$n.log" 2>&1 &
   PIDS+=($!)
@@ -103,6 +108,36 @@ for n in A B C D; do
     echo "  FAIL: $n logged a host warning or send failure"; FAIL=$((FAIL+1))
   fi
 done
+
+echo "=== Delete the b2-c1 link for 30 s, create it again (new interface index) ==="
+ip link del b2
+sleep 30
+check "B lost C (heartbeats stopped)"   "$LB" "NEIGHBOR_DOWN node=$C"
+link b2 c1
+sleep 25
+check "B rebound its socket to b2"      "$LB" "adin: b2 came back"
+check "C rebound its socket to c1"      "$LC" "adin: c1 came back"
+if awk -v c="NEIGHBOR_UP node=$C" '/adin: b2 came back/{r=1} r && index($0,c){f=1} END{exit !f}' "$LB"; then
+  echo "  PASS: B found C again through the new b2"; PASS=$((PASS+1))
+else
+  echo "  FAIL: B found C again through the new b2"; FAIL=$((FAIL+1))
+fi
+
+echo "=== Port and power controls: E (adin_portctl, e1) -- F (multinode, f1) ==="
+if [[ -x "$PORTCTL" ]]; then
+  link e1 f1
+  start F $F F --adin f1
+  BIN_OVERRIDE="$PORTCTL" start E $E E --adin e1
+  sleep 18
+  LE="$WORK/E.log"
+  check "E: port 1 down after disable_port"  "$LE" "PORTCTL after_disable port1=0"
+  check "E: port 1 up after enable_port"     "$LE" "PORTCTL after_enable port1=1"
+  check "E: port 1 down after power off"     "$LE" "PORTCTL after_power_off port1=0"
+  check "E: port 1 up after power on"        "$LE" "PORTCTL after_power_on port1=1"
+  check "E: ping reply from F after power on" "$LE" "from $F bcmp_seq="
+else
+  echo "  FAIL: $PORTCTL not built (bm/build.sh builds it)"; FAIL=$((FAIL+1))
+fi
 
 echo "=== Results: $PASS passed, $FAIL failed ==="
 [[ $FAIL -eq 0 ]]

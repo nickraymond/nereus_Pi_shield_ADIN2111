@@ -46,7 +46,8 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
         ctx.sleep(5)
     ifn = net.ifname(ctx, port)
     net.up(ctx, ifn)
-    net.peer_run(ctx, "for d in /sys/bus/spi/devices/spi0.0/net/*; do sudo ip link set $(basename $d) up; done")
+    net.peer_run(ctx, "for d in /sys/bus/spi/devices/spi0.0/net/*; do n=$(basename $d); "
+                      "sudo sysctl -qw net.ipv6.conf.$n.disable_ipv6=0; sudo ip link set $n up; done")
     t = net.wait_carrier(ctx, ifn, 30)
     ctx.measure(p + "link_s", t, "s", note="%s (%s)" % (ifn, port))
     if t is None:
@@ -63,16 +64,16 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
         return
     target = "%s%%%s" % (addr, ifn)
 
-    _, out = sh.run("ping -6 -c 1000 -i 0.01 -q %s" % target, timeout=60)
+    _, out = ctx.run_watched("ping -6 -c 1000 -i 0.01 -q %s" % target, timeout=60)
     loss, rtt = net.parse_ping(out)
     ctx.measure(p + "ping_loss_pct", loss, "%")
     ctx.record(p + "ping_rtt_ms", rtt, "ms")
 
     net.peer_run(ctx, "pkill -x iperf3; iperf3 -s -D")
     ctx.sleep(1.0)
-    _, tx = sh.run("iperf3 -J -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
-    _, rx = sh.run("iperf3 -J -R -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
-    _, udp = sh.run("iperf3 -J -u -b 8M -t 20 -c %s" % target, timeout=60)
+    _, tx = ctx.run_watched("iperf3 -J -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
+    _, rx = ctx.run_watched("iperf3 -J -R -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
+    _, udp = ctx.run_watched("iperf3 -J -u -b 8M -t 20 -c %s" % target, timeout=60)
     net.peer_run(ctx, "pkill -x iperf3")
     ctx.log.artifact("%s_iperf_tx.json" % p.rstrip("_"), tx)
     ctx.log.artifact("%s_iperf_rx.json" % p.rstrip("_"), rx)

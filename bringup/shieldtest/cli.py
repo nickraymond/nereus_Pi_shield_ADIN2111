@@ -52,13 +52,14 @@ def cmd_run(a):
         sys.exit("board id %r: use NS-01 .. NS-20 or NS-REF (or --any-id)" % a.board)
     from .hw import make_hw
     hw = make_hw(sim=a.sim)
-    data = a.data or default_data_root()
+    # A dry run keeps its own data root unless --data is given, so it never touches a real board's files
+    data = a.data or (os.path.join(default_data_root(), "sim") if a.sim else default_data_root())
     answer_fn = None
     if a.auto_answer:
         if not a.sim:
             sys.exit("--auto-answer is for --sim dry runs only")
         answer_fn = sim_answer_fn(hw)
-        store = ManualStore(os.path.join(data, a.board))
+        store = ManualStore(os.path.join(data, a.board), sim=True)
         for k, v in sim_probe_values().items():
             store.put(k, v)
     opts = {"sim": a.sim, "detailed": a.detailed, "continue": a.cont, "peer": a.peer, "setup": a.setup,

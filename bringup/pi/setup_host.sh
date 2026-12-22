@@ -15,6 +15,22 @@ apt-get update -qq
 apt-get install -y -qq python3-smbus2 python3-spidev iperf3 tcpdump ethtool \
     device-tree-compiler i2c-tools
 
+echo "== i2c-dev (makes /dev/i2c-0 and /dev/i2c-3; raspi-config would add it, the overlay route does not)"
+echo i2c-dev > /etc/modules-load.d/nereus-shield.conf
+modprobe i2c-dev || echo "modprobe i2c-dev failed; it loads at the next boot"
+
+echo "== NetworkManager: leave the ADIN ports alone"
+# By default NetworkManager starts DHCP and IPv6 autoconf on every Ethernet port, which would put the host's
+# own traffic on the Bristlemouth bus. The stages and bm/ bring the ports up themselves.
+if [ -d /etc/NetworkManager ]; then
+    mkdir -p /etc/NetworkManager/conf.d
+    printf '[keyfile]\nunmanaged-devices=driver:adin1110\n' > /etc/NetworkManager/conf.d/90-nereus-adin.conf
+    if systemctl is-active -q NetworkManager; then nmcli general reload conf || systemctl reload NetworkManager; fi
+    echo "wrote /etc/NetworkManager/conf.d/90-nereus-adin.conf (unmanaged-devices=driver:adin1110)"
+else
+    echo "no NetworkManager; if dhcpcd runs (older images), add 'denyinterfaces eth*' for the ADIN ports"
+fi
+
 echo "== overlay -> $BOOT/overlays/adin2111-shield.dtbo"
 dtc -@ -I dts -O dtb -o "$BOOT/overlays/adin2111-shield.dtbo" "$HERE/adin2111-shield-overlay.dts"
 

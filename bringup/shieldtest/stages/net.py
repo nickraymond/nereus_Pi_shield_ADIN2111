@@ -18,6 +18,9 @@ def ifname(ctx, port):
 
 
 def up(ctx, ifn):
+    """Link up with kernel IPv6 on: stages 7-8 ping and iperf over link-local. bm/adin_ifaces.sh turns it off
+    for Bristlemouth, so turn it back on here (QE S12 #11)."""
+    ctx.hw.sh.run("sysctl -qw net.ipv6.conf.%s.disable_ipv6=0" % ifn)
     ctx.hw.sh.run("ip link set %s up" % ifn)
 
 

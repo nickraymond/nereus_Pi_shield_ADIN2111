@@ -152,7 +152,39 @@ class PWM:
             self._w(p + "/enable", 0)
 
 
+class Started:
+    """A command running in the background (Shell.start); output goes to a temp file, so no pipe fills up."""
+
+    def __init__(self, cmd):
+        import tempfile
+        self._out = tempfile.TemporaryFile(mode="w+")
+        self._p = subprocess.Popen(cmd, shell=True, stdout=self._out, stderr=subprocess.STDOUT, text=True,
+                                   start_new_session=True)
+
+    def poll(self):
+        return self._p.poll()
+
+    def kill(self):
+        import signal as _signal
+        if self._p.poll() is None:
+            try:
+                os.killpg(self._p.pid, _signal.SIGTERM)
+                self._p.wait(timeout=5)
+            except (OSError, subprocess.TimeoutExpired):
+                self._p.kill()
+                self._p.wait()
+
+    def output(self):
+        self._out.seek(0)
+        s = self._out.read()
+        self._out.close()
+        return s
+
+
 class Shell:
+    def start(self, cmd):
+        return Started(cmd)
+
     def run(self, cmd, timeout=120, check=False):
         p = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
         if check and p.returncode != 0:

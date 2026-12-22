@@ -1,6 +1,6 @@
 """Stage 10: Spotter in the loop with Sofar's stack (system test). Not written yet.
 
-Needs a Bristlemouth stack on the Pi (bm_core supports lwIP + FreeRTOS only; open question with Nick).
+Will run the Bristlemouth stack from bm/ (Sofar's bm_sbc over the ADIN netdevs) on the DUT.
 At minimum the node publishes data that reaches the Spotter; at best stage 9's camera flow runs over
 the real bus.
 """
@@ -12,4 +12,4 @@ NAME = "Spotter in the loop (system test)"
 
 
 def run(ctx):
-    raise StageSkip("not written yet: waits on a Linux Bristlemouth stack")
+    raise StageSkip("not written yet: will use bm/ (bm_sbc over the ADIN netdevs)")

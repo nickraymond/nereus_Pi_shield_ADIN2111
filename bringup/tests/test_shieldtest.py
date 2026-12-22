@@ -164,6 +164,38 @@ class TestStagesSim(unittest.TestCase):
         self.assertEqual(b.gpio[26], 0)  # PAYLOAD_EN low after the abort
         self.assertEqual(b.gpio[5], 0)   # motor asleep
 
+    def test_abort_stops_even_with_continue(self):  # QE S12 #3
+        status, res, _, _, _ = run([5, 6], fault=["overcurrent"], opts={"continue": True})
+        self.assertEqual(status, runner.ABORT)
+        self.assertNotIn("6", res["stages"])
+
+    def test_stage2_abort_in_reset_gives_chip_back(self):  # QE S12 #6
+        class Board(SimBoard):
+            def input_current(self):
+                held = self.gpio.get(24, 1) == 0 and self.driver == "spidev"
+                return SimBoard.input_current(self) + (0.5 if held else 0.0)
+        status, res, b, _, _ = run([2], board=Board())
+        self.assertEqual(status, runner.ABORT, res["stages"])
+        self.assertEqual(b.driver, "adin1110")
+        self.assertEqual(b.gpio[24], 1)
+
+    def test_only_skipped_reports_skip(self):  # QE S12 #13
+        status, res, _, _, _ = run([9, 10])
+        self.assertEqual(status, runner.SKIP)
+
+    def test_stage8_q3_with_unit(self):  # QE S12 #7
+        status, res, _, _, _ = run([8], prep=lambda store, b: store.put("Q3", "24.0 V"))
+        self.assertEqual(res["stages"]["8"]["status"], runner.PASS, res["stages"]["8"])
+        self.assertIn("S8a_vbus_drop_v", res["metrics"])
+
+    def test_sim_readings_refused_in_real_run(self):  # QE S12 #2
+        d = tempfile.mkdtemp()
+        ManualStore(d, sim=True).put("P2", "12k")
+        self.assertEqual(ManualStore(d, sim=True).get("P2"), "12k")
+        self.assertIsNone(ManualStore(d).get("P2"))
+        ManualStore(d).put("P2", "0.4")
+        self.assertEqual(ManualStore(d).get("P2"), "0.4")
+
     def test_probe_short_fails_stage0(self):
         _, res, _, _, _ = run([0, 1], prep=lambda store, b: store.put("P2", "0.4"))
         self.assertIn("P2", res["stages"]["0"]["failed"])
@@ -199,6 +231,38 @@ class TestStagesSim(unittest.TestCase):
         self.assertTrue({"events.jsonl", "measurements.csv", "power.csv", "results.json"} <= files)
         with open(os.path.join(data, "NS-01", rd, "power.csv")) as f:
             self.assertGreater(len(f.readlines()), 10)
+
+
+class TestWatched(unittest.TestCase):
+    def test_overcurrent_during_long_command_aborts_and_kills(self):  # QE S12 #8
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        d = tempfile.mkdtemp()
+        ctx = runner.Ctx("NS-01", d, runner.RunLog(os.path.join(d, "run")), hw, dict(OPTS))
+        ctx.stage, ctx.ceiling_a = "7", 0.4
+        from shieldtest.stages import common
+        common.prepare(ctx)  # INA232 configured, power watch on
+
+        class Job:
+            killed = False
+            polls = 0
+
+            def poll(self):
+                Job.polls += 1
+                if Job.polls == 3:
+                    b.fault.add("overcurrent")  # load rises while the command runs
+                return None
+
+            def kill(self):
+                Job.killed = True
+
+            def output(self):
+                return ""
+        hw.sh.start = lambda cmd: Job()
+        with self.assertRaises(runner.Abort):
+            ctx.run_watched("iperf3 -c x", timeout=60)
+        self.assertTrue(Job.killed)
+        ctx.log.close()
 
 
 class TestWaiting(unittest.TestCase):

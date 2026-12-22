@@ -246,6 +246,20 @@ class SimShell:
         self.iperf_mbps = 8.9
         self.commands = []
 
+    def start(self, cmd):
+        rc, out = self.run(cmd)
+
+        class Done:
+            def poll(self):
+                return rc
+
+            def kill(self):
+                pass
+
+            def output(self):
+                return out
+        return Done()
+
     def run(self, cmd, timeout=120, check=False):
         self.commands.append(cmd)
         if cmd.startswith("ssh "):

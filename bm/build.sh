@@ -29,6 +29,7 @@ cd "$SRC"
 if [[ -n "$(git status --porcelain --ignore-submodules=none)" ]]; then
   echo "Resetting local changes in $SRC"
   git reset -q --hard
+  git clean -qfd -e build
   git submodule foreach -q --recursive git reset -q --hard
 fi
 git fetch -q origin
@@ -37,6 +38,11 @@ git submodule update -q --init --recursive
 
 mkdir -p src/transports/adin_netdev
 cp "$HERE/src/adin_netdev_device.h" "$HERE/src/adin_netdev_device.cpp" src/transports/adin_netdev/
+# Test apps (bm/tests/apps/<name>/app_main.cpp) are built with the rest as bm_sbc_<name>
+for d in "$HERE"/tests/apps/*/; do
+  mkdir -p "apps/$(basename "$d")"
+  cp "$d"*.cpp "apps/$(basename "$d")/"
+done
 for p in "$HERE"/patches/*.patch; do
   echo "apply $(basename "$p")"
   git apply --whitespace=nowarn "$p"

@@ -97,9 +97,14 @@ class StageSkip(Exception):
 
 # ---------------------------------------------------------------------------------------------
 class ManualStore:
-    """Values typed at the bench: <board>/manual.json {key: {"value", "at", "t"}}."""
+    """Values typed at the bench: <board>/manual.json {key: {"value", "at", "t"[, "sim"]}}.
 
-    def __init__(self, board_dir):
+    A store opened for a simulated run tags what it writes "sim": true; a store for a real run never returns
+    tagged values, so dry-run readings cannot stand in for real ones (QE S12 #2).
+    """
+
+    def __init__(self, board_dir, sim=False):
+        self.sim = bool(sim)
         self.path = os.path.join(board_dir, "manual.json")
         self.pending_path = os.path.join(board_dir, "pending.json")
         os.makedirs(board_dir, exist_ok=True)
@@ -114,6 +119,8 @@ class ManualStore:
     def put(self, key, value):
         d = self.load()
         d[key] = {"value": value, "at": now_iso(), "t": time.time()}
+        if self.sim:
+            d[key]["sim"] = True
         tmp = self.path + ".tmp"
         with open(tmp, "w") as f:
             json.dump(d, f, indent=1, sort_keys=True)
@@ -132,6 +139,8 @@ class ManualStore:
         e = self.load().get(key)
         if e is None or (newer_than is not None and e.get("t", 0) < newer_than):
             return None
+        if e.get("sim") and not self.sim:
+            return None  # a simulated reading never counts in a real run
         return e["value"]
 
     def set_pending(self, key, prompt, kind):
@@ -195,7 +204,7 @@ class Ctx:
         self.hw = hw
         self.opts = opts
         self.limits = load_json("limits.json")
-        self.manual = ManualStore(board_dir)
+        self.manual = ManualStore(board_dir, sim=opts.get("sim"))
         self.answer_fn = answer_fn
         self.out = out
         self.stage = None
@@ -237,6 +246,22 @@ class Ctx:
         else:
             self._over = 0
         return v, a
+
+    def run_watched(self, cmd, timeout=120):
+        """Run a shell command while sampling the INA232 (so the stage ceiling still holds during a long
+        ping / iperf3 / tcpdump, QE S12 #8). Returns (rc, output); rc 124 on timeout. An abort kills it."""
+        job = self.hw.sh.start(cmd)
+        end = self.now() + timeout
+        try:
+            while job.poll() is None:
+                if self.now() > end:
+                    job.kill()
+                    return 124, job.output() + "\n[timed out after %d s]" % timeout
+                self.sleep(0.1)
+        except BaseException:
+            job.kill()
+            raise
+        return job.poll(), job.output()
 
     def avg_power(self, seconds=1.0):
         """Mean (vbus V, current A) over `seconds` from the INA232, ~10 Hz."""
@@ -462,11 +487,16 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
                                          ("  failed: " + ", ".join(failed)) if failed else ""))
             if status not in (PASS, SKIP):
                 overall = status if overall == PASS else overall
-                if not opts.get("continue"):
+                # --continue goes on past a FAIL (or a missing reading), never past an ABORT:
+                # an over-current or a signal stops the run (QE S12 #3)
+                if status == ABORT or not opts.get("continue"):
                     break
     finally:
         results["metrics"] = ctx.metrics
         results["finished"] = now_iso()
+        done = [v["status"] for v in results["stages"].values()]
+        if overall == PASS and done and all(x == SKIP for x in done):
+            overall = SKIP  # nothing ran (QE S12 #13)
         results["status"] = overall
         with open(os.path.join(run_dir, "results.json"), "w") as f:
             json.dump(results, f, indent=1, default=str)
