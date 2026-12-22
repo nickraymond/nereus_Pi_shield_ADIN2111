@@ -18,7 +18,7 @@ def run(ctx):
     prepare(ctx)
     hw = ctx.hw
     ohms = float(ctx.opts.get("payload_ohms", 1000))
-    ctx.ask("S5_load_fitted", "Wire the %g ohm payload resistor to J5 (pad 1 VBUS_OUT, pad 2 GND)" % ohms, "action")
+    ctx.fitted("S5_load_fitted", "the %g ohm payload resistor on J5 (pad 1 VBUS_OUT, pad 2 GND)" % ohms)
 
     hw.gpio.output(pins.PAYLOAD_EN, 0)
     ctx.sleep(0.3)

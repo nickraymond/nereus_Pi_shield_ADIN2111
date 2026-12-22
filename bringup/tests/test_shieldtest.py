@@ -328,6 +328,57 @@ class TestStagesSim(unittest.TestCase):
             cli.main(["--data", tempfile.mkdtemp(), "run", "--board", "NS-01", "--sim", "--auto-answer",
                       "--skip", "6a"])
 
+    def test_fitted_runs_unattended(self):
+        b = SimBoard()
+        b.j8_plug = True  # loads and plug left on the board
+        asked = []
+
+        def no_person(key, prompt, kind):
+            asked.append(key)
+            raise AssertionError("asked %s with --fitted" % key)
+        hw = make_hw(sim=True, sim_board=b)
+        data = tempfile.mkdtemp()
+        store = ManualStore(os.path.join(data, "NS-01"))
+        for k, v in cli.sim_probe_values().items():
+            store.put(k, v)
+        status, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "345"], hw, dict(OPTS, fitted=True),
+                                       data_root=data, answer_fn=no_person, out=lambda *_: None)
+        self.assertEqual(status, runner.PASS, res["stages"])
+        self.assertEqual(asked, [])
+        for k in ("S3_ain1_open_v", "S3_j8_plug_removed"):
+            self.assertEqual(res["metrics"][k], "not tested")
+        self.assertEqual(res["metrics"]["S4_load_fitted"], "fitted")
+        self.assertIn("not tested: S3_ain1_open_v, S3_j8_plug_removed", res["stages"]["3"]["note"])
+
+    def test_fitted_refuses_person_options(self):
+        for extra in ("--detailed", "--overload"):
+            with self.assertRaises(SystemExit) as e:
+                cli.main(["--data", tempfile.mkdtemp(), "run", "--board", "NS-01", "--sim", "--auto-answer",
+                          "--fitted", extra])
+            self.assertIn("need a person", str(e.exception.code))
+
+    def test_q12_from_spotter(self):
+        data = tempfile.mkdtemp()
+        with self.assertRaises(SystemExit):
+            cli.main(["--data", data, "record", "--board", "NS-01", "--key", "Q12", "--value", "lots",
+                      "--source", "spotter console"])
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            cli.main(["--data", data, "record", "--board", "NS-01", "--key", "Q12", "--value", "88",
+                      "--source", "spotter console"])
+        store = ManualStore(os.path.join(data, "NS-01"))
+        self.assertEqual(store.source("Q12"), "spotter console")
+        self.assertEqual(store.source("Q3"), "typed")
+
+        def prep(st, b):
+            st.put("Q12", "88", source="spotter console")
+        _, _, _, d, _ = run([2], prep=prep)
+        rd = [x for x in os.listdir(os.path.join(d, "NS-01")) if x.endswith("_s2-2")][0]
+        with open(os.path.join(d, "NS-01", rd, "measurements.csv")) as f:
+            row = [r for r in f if "S2_current_ma" in r][0]
+        self.assertIn("ref Q12 = 88 (spotter console)", row)
+
     def test_bme280_busy_times_out(self):
         class Busy:
             def read_block(self, addr, reg, n):
