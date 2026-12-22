@@ -33,7 +33,8 @@ any invalid or lost state is cut, disk and lock faults no longer stop a cut, a s
 in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 tests.
 **QE round 2 (PR #44):** CHANGES REQUESTED, all 8 findings fixed: `restore` halts the Pi, confirms the bus off and needs
 `--always-on` for a bus nothing cuts; impossible deadlines are cut; an unreadable state is cut once. 35 tests.
-**Next:** QE round 3; then the bench proofs once Nick confirms which Spotter.
+**QE round 3 (PR #44):** APPROVED WITH NITS; all 4 fixed (a remembered cut no longer covers a later run). 37 tests.
+**Next:** the bench proofs once Nick confirms which Spotter.
 
 ## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
 

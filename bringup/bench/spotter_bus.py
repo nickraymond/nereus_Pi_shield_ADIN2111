@@ -205,16 +205,20 @@ class Bus:
         self.beat = os.path.join(d, "guard.json")
         self.live = None   # target of the last armed or unfinished run seen, in case the state file is lost
         self.done = None   # raw state file whose run was cut although the new state could not be saved
-        # Above the longest healthy action: every console step at its full timeout, both waits, three ssh calls
-        self.lock_s = 1.5 * (cfg["cut_s"] + cfg["on_s"] + cfg["settle_s"] + 3 * cfg["ssh_s"]
-                             + 10 * (cfg["consume_s"] + cfg["reply_s"]) + 4 * cfg["set_s"])
+        self.lock_s = None  # tests set it; otherwise lock_time()
+
+    def lock_time(self):
+        """Above the longest healthy action: every console step at its full timeout, both waits, three ssh calls."""
+        c = self.cfg
+        return self.lock_s or 1.5 * (c["cut_s"] + c["on_s"] + c["settle_s"] + 3 * c["ssh_s"]
+                                     + 10 * (c["consume_s"] + c["reply_s"]) + 4 * c["set_s"])
 
     # --- state -----------------------------------------------------------------------------
     @contextlib.contextmanager
     def lock(self, force=False):
-        """One actor at a time. force: go on after lock_s, which is longer than any healthy action takes."""
+        """One actor at a time. force: go on after lock_time(), which is longer than any healthy action takes."""
         with open(os.path.join(self.cfg["state_dir"], "lock"), "w") as f:
-            end = time.monotonic() + self.lock_s
+            end = time.monotonic() + self.lock_time()
             while True:
                 try:
                     fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -494,8 +498,8 @@ class Bus:
 
     def _last_bus(self):
         con = self.console()
-        logs = con._logs()
-        return bus_state(con.since((logs[-1], 0))) if logs else None
+        logs = con._logs()[-2:]  # two days: the 00:00 UTC wake can be logged at the end of the day before
+        return bus_state(con.since((logs[0], 0))) if logs else None
 
     def guard(self, stop=lambda: False, reload=None):
         """Service loop. Whatever goes wrong is printed (journal) and the loop goes on: a cut is retried until confirmed."""
@@ -520,6 +524,7 @@ class Bus:
         st = self.state()
         if st["mode"] in ("armed", "cutting"):
             self.live = st["target"]
+            self.done = None  # that memory was for an earlier run
         elif st["mode"] in ("off", "released"):
             self.live = None
         reason = self.due(st)
@@ -559,7 +564,7 @@ class Bus:
         if st["mode"] == "armed":
             line += ", " + (self.due(st) or "%.1f min left" % ((st["deadline"] - boottime()) / 60))
         self.say(line)
-        self.say("bus (last console line today): %s" % {"1": "on", "0": "off"}.get(self._last_bus(), "unknown"))
+        self.say("bus (last console line): %s" % {"1": "on", "0": "off"}.get(self._last_bus(), "unknown"))
 
 
 def main(argv=None):

@@ -18,6 +18,7 @@ is in the script's header.
 - `on` refuses if the guard is not running, the disk is nearly full, or anything answers at the shield's Pi's address (a
   commit cuts its power). `dut` must be an IPv4 address reserved for that Pi on the router.
 - Run every command as `pi`, never with sudo.
+- Lowering `max_total_min` during a run can cut that run at once.
 - Restart the shield's Pi with `reboot`, not the bus: a hard cut corrupted an SD card before, and every commit also
   causes a cellular sync.
 

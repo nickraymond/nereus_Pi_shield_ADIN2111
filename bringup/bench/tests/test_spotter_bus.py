@@ -353,6 +353,24 @@ class TestBus(unittest.TestCase):
         time.sleep(0.6)
         self.assertEqual(len([x for x in self.spot.sent if "commit" in x]), 1)
 
+    # QE round 3
+    def test_remembered_cut_does_not_cover_a_later_run(self):
+        def broken(*a):
+            raise OSError(5, "I/O error")
+        g = self.make()
+        g.done = sb.UNREADABLE  # an earlier run, cut while the file could not be read
+        self.arm()
+        self.start_guard(g)
+        self.until(lambda: g.live)
+        g._raw = broken
+        self.until(lambda: "bus off" in self.said)
+
+    def test_last_bus_line_in_the_previous_days_log(self):
+        self.spot.log("[BRIDGE_SYS] Bridge bus power: 1")
+        with open(os.path.join(self.spot.d, "console_20260102.log"), "w") as f:
+            f.write("nothing about the bus\n")
+        self.assertEqual(self.bus._last_bus(), "1")
+
     def test_on_refused_during_a_scheduled_wake(self):
         self.bus._save(self.bus.path, {"mode": "off"})
         self.start_guard()
@@ -363,7 +381,7 @@ class TestBus(unittest.TestCase):
     def test_lock_time_is_above_the_longest_cut(self):
         c = sb.DEFAULTS
         longest = c["cut_s"] + c["settle_s"] + 2 * c["ssh_s"] + 10 * (c["consume_s"] + c["reply_s"]) + 3 * c["set_s"]
-        self.assertGreater(sb.Bus(dict(c, state_dir=self.cfg["state_dir"])).lock_s, longest)
+        self.assertGreater(sb.Bus(dict(c, state_dir=self.cfg["state_dir"])).lock_time(), longest)
 
     def test_extend_needs_the_guard(self):
         self.arm()
