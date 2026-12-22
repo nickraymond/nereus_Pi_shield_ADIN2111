@@ -106,7 +106,9 @@ class TestParse(unittest.TestCase):
         pts = {p["id"]: p for p in load_json("probe_points.json")["points"]}
         self.assertFalse(s0_probe.evaluate(pts["Q4"], "0.5")[0])   # 3V3 pulled down: a short
         self.assertTrue(s0_probe.evaluate(pts["Q4"], "3.31")[0])
-        self.assertFalse(s0_probe.evaluate(pts["Q8"], "23.9")[0])  # payload output on without the Pi
+        self.assertFalse(s0_probe.evaluate(pts["Q14"], "5.1")[0])  # J1 bridge: 5 V on PI_3V3 without the Pi
+        self.assertFalse(s0_probe.evaluate(pts["Q14"], "3.3")[0])  # J1 bridge to the shield 3V3
+        self.assertTrue(s0_probe.evaluate(pts["Q14"], "0.0")[0])
         self.assertFalse(s0_probe.evaluate(pts["Q2"], "60")[0])    # first-power current too high
         self.assertFalse(s0_probe.evaluate(pts["Q6"], "5.30")[0])
         self.assertTrue(s0_probe.evaluate(pts["Q6"], "5.11")[0])

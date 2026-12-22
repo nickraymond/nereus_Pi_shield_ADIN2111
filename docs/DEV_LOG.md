@@ -28,7 +28,9 @@ what broke, what's next.*
 like are the voltages correct at the expected points. Five test points or less max per board". 40 points → Q3 VBUS, Q4 3V3, Q5 1V8,
 Q6 5V_PI, Q8 payload off, plus the supply readouts Q2 / Q12 and the Pi boot time Q11. Ids kept, so limits.json refs hold. 33 tests OK.
 **Broke/surprised us:** nothing; the plan doc still lists the 40-point tables.
-**Next:** QE review of the PR.
+**QE round 1 (PR #41):** a J1 bridge (PI_3V3 to 5 V) would pass every point; Q14 (J1 pin 1 ~0 V, no Pi) replaces Q8
+(payload off, covered by stage 5), plus a look at the J1 joints. 33 tests OK.
+**Next:** QE round 2.
 
 ## 2026-12-22 — Sprint S12 — QE round 1 fixes on PR #40
 

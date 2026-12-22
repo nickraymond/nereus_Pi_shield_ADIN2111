@@ -42,10 +42,9 @@ tr.bad td.id{color:var(--bad)}td.catch{color:var(--mute);font-size:12px}
  <span class="summary" id="sum"></span>
 </header>
 <main>
-<p class="note">Type each reading in the unit its row shows: ohms as 12k, 0.3 or OL; volts and mA as plain
-numbers; visual rows as ok or fail. Readings save in this browser per board. Export gives
-<code>NS-xx_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND) unless
-the To column says otherwise. Not short = above __NOT_SHORT__ ohm once the reading settles.</p>
+<p class="note">Before first power, look over the J1 joints (Pi header) for bridges. Type each reading as a
+plain number in the unit its row shows (volts, mA, seconds). Readings save in this browser per board. Export
+gives <code>NS-xx_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND).</p>
 <div id="sections"></div>
 </main>
 <script>

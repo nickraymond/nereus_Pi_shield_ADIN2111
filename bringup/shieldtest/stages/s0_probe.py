@@ -1,8 +1,10 @@
 """Stage 0: check the probe readings typed at the bench (probe.html export or `shieldtest record`).
 
 Nothing is measured by the Pi here: 0b (five voltages and the supply current at first power) happens before
-the Pi is on the shield, 0c with it. Nick 2026-12-22: five test points at most per board, no ohm checks; the
-100 mA supply limit at first power covers shorts. The stage gates the rest of the run.
+the Pi is on the shield, 0c with it. Nick 2026-12-22: five test points at most per board, no ohm checks. The
+100 mA supply limit at first power limits the damage of a short, which then shows as a rail out of range or
+too much current (Q2); a J1 bridge draws nothing without the Pi, so Q14 (J1 pin 1 ~0 V) and a look at the J1
+joints catch it. The stage gates the rest of the run.
 """
 
 import math

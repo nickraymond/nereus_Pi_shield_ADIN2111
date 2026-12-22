@@ -1,5 +1,5 @@
 {
- "_doc": "Stage 0 manual checks (Nick 2026-12-22: minimum critical points, five test points at most per board): five voltages at first power (Q3 VBUS, Q4 3V3, Q5 1V8, Q6 5V_PI, Q8 payload output off) plus the supply's own current readout (Q2, Q12) and the Pi's boot time (Q11). No ohm checks: the 100 mA supply limit at first power covers shorts. One source for probe.html and the stage 0 check. kind: range (min..max). Meter black lead on TP23 (GND). IDs kept from the 40-point list so stored readings and limits.json refs (Q3, Q4, Q12) stay valid.",
+ "_doc": "Stage 0 manual checks (Nick 2026-12-22: minimum critical points, five test points at most per board): five voltages at first power without the Pi (Q3 VBUS, Q4 3V3, Q5 1V8, Q6 5V_PI, Q14 J1 pin 1 PI_3V3 ~0 V) plus the supply's own current readout (Q2, Q12) and the Pi's boot time (Q11). No ohm checks: the 100 mA supply limit at first power limits the damage a short can do, and a short shows as a rail out of range or Q2 too high; a J1 bridge draws nothing without the Pi, so Q14 and a look at the J1 joints catch it. The payload switch is checked in stage 5. One source for probe.html and the stage 0 check. kind: range (min..max). Meter black lead on TP23 (GND). IDs kept from the 40-point list so stored readings and limits.json refs (Q3, Q4, Q12) stay valid.",
  "sections": [
   {
    "id": "0b",
@@ -69,15 +69,15 @@
    "catches": "5 V buck U10 (R38 13.3k: 5.11 V nominal); flag > 5.25 V"
   },
   {
-   "id": "Q8",
+   "id": "Q14",
    "s": "0b",
-   "from": "J5 pad 1 VBUS_OUT",
+   "from": "J1 pin 1 PI_3V3",
    "to": "GND",
    "kind": "range",
    "min": 0,
-   "max": 1.0,
+   "max": 0.5,
    "unit": "V",
-   "catches": "payload off"
+   "catches": "J1 solder bridge to 5 V or to the shield's 3V3 (no Pi yet: should read ~0 V; 0.5 V max to confirm on unit 1)"
   },
   {
    "id": "Q11",
