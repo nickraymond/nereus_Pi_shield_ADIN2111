@@ -413,6 +413,17 @@ class TestBus(unittest.TestCase):
         self.bus.status()
         self.assertEqual(self.said[0], "guard: NOT RUNNING")
 
+    # QE on c3ce0fb
+    def test_unfinished_cut_does_not_hide_a_dead_guard(self):
+        now = sb.boottime()
+        self.arm(mode="cutting")
+        for beat in (None, {"boot": sb.boot_id(), "t": now - self.bus.lock_time() - 1}, {"boot": "earlier", "t": now}):
+            if beat:
+                self.bus._save(self.bus.beat, beat)
+            self.said.clear()
+            self.bus.status()
+            self.assertEqual(self.said[0], "guard: NOT RUNNING", beat)
+
     def test_early_zero_after_commit_is_not_off(self):
         t0 = time.monotonic()
         self.bus.off()

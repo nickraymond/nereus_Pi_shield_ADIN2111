@@ -59,7 +59,8 @@ change.
       schedule survived a Spotter `reset`; the 19:30 UTC wake lasted 120 s and ended by itself; Pi halt still open*
 - [x] Turn `allow_send` on after the guard has started, then let a run go long: it is cut (2026-12-22)
 - [ ] `restore` returns the bridge to its earlier schedule, and the Pi was shut down cleanly
-- [x] How long the cut takes: 131 s from the deadline and 130 s from `off` (2026-12-22)
+- [x] How long the cut takes: 131 s from the guard's "cutting the bus" line (which comes up to about
+      7 s after the deadline) and 130 s from `off` (2026-12-22). Halting a Pi will add to it
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.

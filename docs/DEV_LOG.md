@@ -35,8 +35,8 @@ in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 test
 `--always-on` for a bus nothing cuts; impossible deadlines are cut; an unreadable state is cut once. 35 tests.
 **QE round 3 (PR #44):** APPROVED WITH NITS; all 4 fixed (a remembered cut no longer covers a later run). 37 tests.
 **On the real Spotter (SPOT-33507C, empty bus, guard on nereus000):** a 5 min run left alone was cut by the guard at its
-limit, bus off 131 s later; `on` / `extend` / `off` took 130 s. The off schedule survived a `reset` and a scheduled wake
-ended by itself after 120 s. Found and fixed: `status` said NOT RUNNING right after an `off`. 39 tests.
+limit, bus off 131 s after the cut began; a second run, extended and ended with `off`, took 130 s from `off`. The off schedule survived a `reset` and a scheduled wake
+ended by itself after 120 s. Found and fixed: `status` said NOT RUNNING right after an `off`. 40 tests.
 **Next:** the proofs that need a Pi on the bus (`bringup/bench/README.md`), and all of them again after the Spotter's
 firmware update.
 

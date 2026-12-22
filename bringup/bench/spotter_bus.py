@@ -290,14 +290,17 @@ class Bus:
                 return "the run passed its time limit"
         return None
 
-    def need_guard(self):
+    def beat_age(self):
+        """Seconds since the guard's last heartbeat; infinite if there is none from this boot."""
         try:
             with open(self.beat) as f:
                 b = json.load(f)
-            alive = b["boot"] == boot_id() and boottime() - b["t"] < self.cfg["guard_stale_s"]
+            return boottime() - b["t"] if b["boot"] == boot_id() else math.inf
         except (OSError, ValueError, KeyError, TypeError):
-            alive = False
-        if not alive:
+            return math.inf
+
+    def need_guard(self):
+        if not self.beat_age() < self.cfg["guard_stale_s"]:
             raise BusError("the guard is not running: start shield-bus-guard first, or nothing would cut a long run")
 
     def need_send(self):
@@ -560,13 +563,14 @@ class Bus:
             self.halt_dut(self.cfg["dut"], booted_within=boottime() - self.wake + 30)
 
     def status(self):
-        try:
-            self.need_guard()
+        st, age = self.state(), self.beat_age()
+        if age < self.cfg["guard_stale_s"]:
             self.say("guard: running")
-        except BusError:
-            self.say("guard: no heartbeat, normal for a few minutes while a cut is under way"
-                     if self.state()["mode"] == "cutting" else "guard: NOT RUNNING")
-        st = self.state()
+        elif st["mode"] == "cutting" and age < self.lock_time():
+            self.say("guard: last heartbeat %.0f s ago, normal up to %.0f s while a cut is under way"
+                     % (age, self.lock_time()))
+        else:
+            self.say("guard: NOT RUNNING")
         line = "run: %s" % st["mode"]
         if st["mode"] == "armed":
             line += ", " + (self.due(st) or "%.1f min left" % ((st["deadline"] - boottime()) / 60))
