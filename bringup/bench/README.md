@@ -10,7 +10,9 @@ is in the script's header.
 
 ## Rules
 
-- The Spotter's ID must be in `ALLOWED` in `spotter_bus.py` (empty until Nick names it), and `allow_send` stays `false` until Nick has said this Spotter may be switched and the shield is alone on its bus.
+- Only Spotters in `ALLOWED` in `spotter_bus.py` can be switched: SPOT-33507C (Nick, 2026-12-22). `allow_send` stays
+  `false` until the shield is known to be alone on its bus. In October that bus carried the camera bmcam004
+  (bm_cam_legacy `hil/hil.env.example`), so check first.
 - A new board's first power (stage 0) stays on the bench supply at 100 mA. No current limit was found for the Spotter.
   Run `release` before working on a bench supply, so the guard leaves the shield's Pi alone.
 - Unplug the shield's Pi from the bus before `release`, and after `restore`: nobody halts it any more, so every later
@@ -26,7 +28,7 @@ is in the script's header.
 
 ```bash
 cd ~/nereus_Pi_shield_ADIN2111/bringup/bench
-cp spotter_bus.example.json spotter_bus.json      # fill in; git-ignored
+cp spotter_bus.example.json spotter_bus.json      # fill in dut; git-ignored
 ssh -o BatchMode=yes pi@<shield Pi IP> 'sudo -n true' && echo OK    # this Pi must reach the shield's Pi by key
 sudo cp shield-bus-guard.service /etc/systemd/system/ && sudo systemctl enable --now shield-bus-guard
 python3 spotter_bus.py status

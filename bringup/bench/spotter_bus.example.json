@@ -1,6 +1,6 @@
 {
- "spotter": "SPOT-XXXXXX",
- "bridge": "0000000000000000",
+ "spotter": "SPOT-33507C",
+ "bridge": "c3c564b91856226c",
  "dut": "pi@192.168.1.XXX",
  "log_root": "/home/pi/spotter_logs",
  "allow_send": false,

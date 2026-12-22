@@ -36,8 +36,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# The only Spotters this script may switch. Empty until Nick names the shield's Spotter; add its ID here, by PR.
-ALLOWED = set()
+# The only Spotters this script may switch. Nick, 2026-12-22, on SPOT-33507C: "You now control that spotter".
+ALLOWED = {"SPOT-33507C"}
 CONTROL, INTERVAL, DURATION = "bridgePowerControllerEnabled", "sampleIntervalMs", "sampleDurationMs"
 DEFAULTS = {
     "log_root": "/home/pi/spotter_logs",
