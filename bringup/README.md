@@ -26,12 +26,12 @@ bringup/
 | --- | --- | --- |
 | 0 | Manual checks (probe.html): look over the J1 joints, then 5 voltages at first power without the Pi (VBUS, 3V3, 1V8, 5V_PI, J1 pin 1 ~0 V), the supply's current, then the Pi on the shield | meter, supply |
 | 1 | SPI and ADIN2111: reset, PHY_ID at 1/10/25 MHz with CRC, 1000-read soak, kernel MAC + PHY drivers | |
-| 2 | INA232 on I2C0, VBUS and current vs the stage 0 readings, ADIN power signature, I2C3 pull-ups | |
+| 2 | INA232 on I2C0, VBUS and current vs the stage 0 readings, ADIN power signature, I2C3 pull-ups, BME280 on Qwiic J3 (`--no-qwiic` without one) | BME280 breakout on J3 |
 | 3 | ADS1115: AIN1 open and with the J8 plug, ALERT/RDY on GPIO4, AIN0 idle | J8 plug |
 | 4 | MP6550: forward / reverse / brake / coast / PWM, VISEN and input current | 22 ohm on J7 |
 | 5 | TPS26621: on/off step, 20 toggles, optional overload (`--overload`) | 1 kohm on J5 |
-| 6 | BM link to a Spotter: carrier, Bristlemouth frames, errors | Spotter on J9 |
-| 7 | Ethernet against NS-REF, short cable: ping, iperf3 TCP/UDP, errors, SQI | NS-REF, cable |
+| 6 | BM link to a Spotter: carrier, Bristlemouth frames, errors; `--setup a` on J9, `b` on J10 | Spotter |
+| 7 | Ethernet against NS-REF, short cable: ping, iperf3 TCP/UDP, errors, SQI; the port LED is switched on and the operator says if it blinked (`--no-led` to skip) | NS-REF, cable |
 | 8 | Same on the 30 m spool, plus the cable's voltage drop | spool |
 | 9, 10 | Camera node, Spotter in the loop: system tests, not written yet (skip) | |
 
@@ -107,8 +107,10 @@ Nick's scope (2026-12-20): a detailed bring-up on unit 1, then the same app with
 
 1. Look over the J1 joints for bridges (a J1 bridge draws no current until the Pi is on). Stage 0b by hand
    (first power, no Pi); stack the Pi; 0c. Import the probe file.
-2. `run --from 0 --to 5` (`--detailed --overload` on the first boards).
-3. Stage 6 (when a Spotter is on the bench): power off, Spotter to J9, power on, `run --from 6 --to 6`.
+2. Plug the BME280 breakout into J3, then `run --from 0 --to 5` (`--detailed --overload` on the first boards;
+   `--detailed` asks for a room thermometer reading).
+3. Stage 6 (when a Spotter is on the bench), both ports: power off, Spotter to J9, power on,
+   `run --from 6 --to 6 --setup a`; power off, Spotter to J10, power on, `run --from 6 --to 6 --setup b`.
 4. Stages 7-8, setup a: bench to DUT J9, `run --from 7 --to 8 --setup a --peer pi@nsref`; the runner asks
    for NS-REF on DUT J10 (short cable, then the spool; NS-REF reboots between).
 5. Setup b: power off, bench to NS-REF J9, NS-REF J10 to DUT J9 with the short cable, power on,
@@ -122,7 +124,8 @@ Everything goes to `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/` on the Pi (
 `$SHIELDTEST_DATA` to move it; data stays out of git): per board `manual.json` (bench readings),
 `latest.json`, and one folder per run with `events.jsonl`, `measurements.csv`, `power.csv`,
 `results.json`, dmesg, tcpdump and iperf3 output. `shieldtest report` writes `summary.csv` and
-`summary.html`: one row per board, each stage's status, the key metrics, and the golden values (median of
+`summary.html`: one row per board, each stage's status (stages 6-8 once per setup: 6a / 6b, 7a / 7b,
+8a / 8b, blank when that setup hasn't run), the key metrics, and the golden values (median of
 the first 3 real boards that pass stages 0-5) with deviations outlined. Copy the folder to the Mac with
 `rsync -a shieldhost:NereusData/nereus_Pi_shield_ADIN2111/bringup/ ~/NereusData/nereus_Pi_shield_ADIN2111/bringup/`.
 
@@ -130,8 +133,9 @@ the first 3 real boards that pass stages 0-5) with deviations outlined. Copy the
 
 Checked off the hardware: unit tests on a simulated board (frame format and CRC against the kernel
 driver, every stage passing, and injected faults each caught: wrong chip ID, CRC errors at 25 MHz, Generic
-PHY, missing INA232, stuck I2C3, open motor, dead payload switch, over-current abort, a short in the probe
+PHY, missing INA232, stuck I2C3, missing BME280, a port LED that won't enable, a dark J10 in stage 6, open motor, dead payload switch, over-current abort, a short in the probe
 readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.html's pass rules match
 stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, pinctrl GPIO, the PWM
 chip, `pinctrl` output parsing, the module build script, and the register details marked "confirm on
-unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode).
+unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode), the port-LED setup through the MII ioctls (DIGIO_PINMUX and LED_CNTRL
+from ADI's register header in bm_core, not checked against the datasheet; see SPEC open questions) and the BME280 over the i2c-gpio bus 3.

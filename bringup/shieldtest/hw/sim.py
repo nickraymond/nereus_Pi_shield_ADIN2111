@@ -8,6 +8,7 @@ to prove that the stages catch them (tests/test_stages.py).
 from . import adin as adin_mod
 from . import ina232 as ina_mod
 from . import ads1115 as ads_mod
+from . import bme280 as bme_mod
 from .crc8 import crc8
 from .. import pins
 
@@ -33,6 +34,7 @@ class SimBoard:
         self.motor_load = 22.0
         self.payload_load = 1000.0
         self.j8_plug = False
+        self.feed = "J9"            # where bus power enters: J9 (INA232 shunt R8 in path) or J10
         self.fault = set()          # e.g. {"adin_id", "crc", "ina_missing", "motor_open", "payload_dead"}
         self.adin_regs = {adin_mod.REG_PHY_ID: adin_mod.PHY_ID_ADIN2111, adin_mod.REG_STATUS0: 0,
                           adin_mod.REG_IMASK1: 0x00001FFF, adin_mod.REG_IDVER: 0x0}
@@ -76,7 +78,7 @@ class SimBoard:
         i += self.payload_current()
         if "overcurrent" in self.fault:
             i += 0.5
-        return i
+        return i if self.feed == "J9" else 0.0  # fed at J10: the shunt on J9 sees nothing
 
     def ain(self, ch):
         if ch == 0:
@@ -112,6 +114,8 @@ class SimI2C:
         self.bus = bus
 
     def _devices(self):
+        if self.bus == pins.I2C3_BUS:
+            return set() if "bme_missing" in self.b.fault else {0x77}
         if self.bus != pins.I2C0_BUS:
             return set()
         d = {ads_mod.ADDR}
@@ -154,6 +158,15 @@ class SimI2C:
             return b.ads_hi
         return 0
 
+    def read_block(self, addr, reg, n):
+        if addr not in self._devices():
+            raise OSError(121, "Remote I/O error")
+        return [SIM_BME_REGS.get(reg + i, 0) for i in range(n)]
+
+    def write_byte(self, addr, reg, val):
+        if addr not in self._devices():
+            raise OSError(121, "Remote I/O error")
+
     def write_word(self, addr, reg, val):
         if addr not in self._devices():
             raise OSError(121, "Remote I/O error")
@@ -174,6 +187,55 @@ class SimI2C:
             b.ads_lo = val
         elif reg == ads_mod.REG_HI:
             b.ads_hi = val
+
+
+def _sim_bme_regs():
+    """BME280 registers: T and P trimming and raw values from the BMP280 datasheet's worked example
+    (BST-BMP280-DS001 3.12: 25.08 degC, 100653.27 Pa); H trimming made up, giving 43.9 %RH."""
+    import struct
+    c1 = struct.pack("<HhhHhhhhhhhh", 27504, 26435, -1000, 36477, -10685, 3024, 2855, 140, -7, 15500,
+                     -14600, 6000) + bytes([0, 75])
+    h4, h5 = 313, 50
+    c2 = struct.pack("<hB", 362, 0) + bytes([h4 >> 4, (h4 & 0xF) | ((h5 & 0xF) << 4), h5 >> 4, 30])
+    adc_p, adc_t, adc_h = 415148, 519888, 28000
+    data = [adc_p >> 12, (adc_p >> 4) & 0xFF, (adc_p & 0xF) << 4, adc_t >> 12, (adc_t >> 4) & 0xFF,
+            (adc_t & 0xF) << 4, adc_h >> 8, adc_h & 0xFF]
+    regs = {bme_mod.REG_ID: bme_mod.CHIP_ID, bme_mod.REG_STATUS: 0}
+    regs.update({0x88 + i: v for i, v in enumerate(c1)})
+    regs.update({0xE1 + i: v for i, v in enumerate(c2)})
+    regs.update({bme_mod.REG_DATA + i: v for i, v in enumerate(data)})
+    return regs
+
+
+SIM_BME_REGS = _sim_bme_regs()
+
+
+class SimMii:
+    """PHY registers behind the netdevs: just enough for LED_CNTRL through the MMD access pair."""
+
+    def __init__(self, board):
+        self.b = board
+        # ADI reset values (ADIN2111_phy_addr_rdef.h): DIGIO_PINMUX 0xFE (LED_1 not routed), LED_CNTRL 0x8E80
+        self.mmd = {(phy, 0x1E, reg): v for phy in (1, 2) for reg, v in ((0x8C56, 0xFE), (0x8C82, 0x8E80))}
+        self.ctrl = {}     # phy -> (devad, reg, data_mode)
+
+    def phy_addr(self, ifname):
+        return {"eth0": 1, "eth1": 2}[ifname]
+
+    def read(self, ifname, phy, reg):
+        devad, r, _ = self.ctrl[phy]
+        if "mii_error" in self.b.fault:
+            raise OSError(95, "Operation not supported")
+        return self.mmd.get((phy, devad, r), 0x0000)
+
+    def write(self, ifname, phy, reg, val):
+        devad, r, data = self.ctrl.get(phy, (0, 0, False))
+        if reg == 0x0D:
+            self.ctrl[phy] = (val & 0x1F, r, bool(val & 0x4000))
+        elif reg == 0x0E and not data:
+            self.ctrl[phy] = (devad, val, False)
+        elif reg == 0x0E and "led_stuck" not in self.b.fault:
+            self.mmd[(phy, devad, r)] = val
 
 
 class SimSPI:

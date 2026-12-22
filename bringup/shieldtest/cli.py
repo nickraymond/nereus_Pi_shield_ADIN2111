@@ -15,7 +15,7 @@ BOARD_RE = re.compile(r"^NS-(\d{2}|REF)$")
 # Nominal answers for simulated dry runs (--sim --auto-answer): stage 0 readings and bench prompts
 SIM_ANSWERS = {"Q2": "4", "Q3": "24.0", "Q4": "3.31", "Q5": "1.80", "Q6": "5.11", "Q14": "0.0",
                "Q11": "35", "Q12": "88", "S1_tp1_v": "1.80", "S1_tp2_v": "3.31",
-               "S4_tp38_loaded_v": "5.05"}
+               "S4_tp38_loaded_v": "5.05", "S2_room_t_c": "24.5"}
 
 
 def sim_answer_fn(hw):
@@ -25,6 +25,10 @@ def sim_answer_fn(hw):
             b.j8_plug = True
         elif key == "S3_j8_plug_off":
             b.j8_plug = False
+        elif key in ("S6a_spotter_connected", "S6b_spotter_connected"):
+            b.feed = "J9" if key.startswith("S6a") else "J10"
+        elif key.endswith("_wired"):  # stages 7 / 8: bench power at a J9 again
+            b.feed = "J9"
         elif key == "S5_overload_setup":
             b.payload_load = 22.0
         elif key == "S5_overload_restore":
@@ -66,10 +70,15 @@ def cmd_run(a):
             sys.exit(str(e))
     opts = {"sim": a.sim, "detailed": a.detailed, "continue": a.cont, "peer": a.peer, "setup": a.setup,
             "motor_load": a.motor_load, "payload_ohms": a.payload_ohms, "overload": a.overload,
-            "uart_loopback": a.uart_loopback, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
+            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
             "host": socket.gethostname()}
     try:
-        chosen = [s for s in stages.select(a.first, a.last) if s.ID not in (a.skip or "").split(",")]
+        skip = [x for x in (a.skip or "").split(",") if x]
+        bad = [x for x in skip if x not in stages.BY_ID]
+        if bad:
+            sys.exit("--skip %s: no such stage (ids %s; a setup is chosen with --setup, not skipped)"
+                     % (",".join(bad), ",".join(stages.BY_ID)))
+        chosen = [s for s in stages.select(a.first, a.last) if s.ID not in skip]
         status, _ = runner.run_board(a.board, chosen, hw, opts, data_root=data,
                                      answer_fn=answer_fn)
     finally:
@@ -129,7 +138,9 @@ def main(argv=None):
     r.add_argument("--sim", action="store_true", help="simulated board (no hardware)")
     r.add_argument("--auto-answer", action="store_true", help="with --sim: answer bench prompts with nominal values")
     r.add_argument("--peer", help="NS-REF host for stages 7-8, user@host")
-    r.add_argument("--setup", choices=["a", "b"], default="a", help="stage 7/8 wiring (see s7_ethernet.py)")
+    r.add_argument("--setup", choices=["a", "b"], default="a", help="wiring: stage 6 a = Spotter on J9, b = on J10; stages 7/8 see s7_ethernet.py")
+    r.add_argument("--no-led", action="store_true", help="stage 7: don't ask whether the port LED blinked")
+    r.add_argument("--no-qwiic", action="store_true", help="stage 2: no BME280 on Qwiic J3, skip that check")
     r.add_argument("--motor-load", choices=["resistor", "motor"], default="resistor")
     r.add_argument("--payload-ohms", type=float, default=1000.0)
     r.add_argument("--overload", action="store_true", help="stage 5 payload current-limit test (first boards)")

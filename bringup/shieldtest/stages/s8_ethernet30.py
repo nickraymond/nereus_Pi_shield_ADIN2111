@@ -4,6 +4,7 @@ from . import s7_ethernet
 from ..runner import parse_number
 
 ID = "8"
+PER_SETUP = True  # status saved as 8a / 8b
 NAME = "Ethernet, 30 m wound cable"
 
 

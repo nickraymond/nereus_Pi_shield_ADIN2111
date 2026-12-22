@@ -815,7 +815,8 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs
 - [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 31 / 31 after QE round 1; bm_core `ll_remove` fix
 - [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
-- [~] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41, QE round 1 fixed (J1 pin 1 replaces payload-off), round 2 APPROVED WITH NITS (both fixed); Nick's review and merge next
+- [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
+- [~] Both BM ports in stage 6 (`--setup a` J9, `b` J10), BME280 on Qwiic J3 in stage 2, port LED on + operator check in stage 7 (Nick 2026-12-22, doc comments): PR #42, QE round 1 fixed (LED pin mux + function, per-setup status for stages 6-8), round 2 APPROVED WITH NITS, fixed
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---
