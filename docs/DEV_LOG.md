@@ -31,7 +31,9 @@ Spotter; its guard service halts the shield's Pi and puts the bus on schedule at
 **QE round 1 (PR #44):** CHANGES REQUESTED, all 9 findings fixed: an armed run now carries its own target and permission,
 any invalid or lost state is cut, disk and lock faults no longer stop a cut, a scheduled wake halts only a Pi that booted
 in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 tests.
-**Next:** QE round 2; then the bench proofs once Nick confirms which Spotter.
+**QE round 2 (PR #44):** CHANGES REQUESTED, all 8 findings fixed: `restore` halts the Pi, confirms the bus off and needs
+`--always-on` for a bus nothing cuts; impossible deadlines are cut; an unreadable state is cut once. 35 tests.
+**Next:** QE round 3; then the bench proofs once Nick confirms which Spotter.
 
 ## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
 

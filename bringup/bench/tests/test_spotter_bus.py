@@ -11,6 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import spotter_bus as sb  # noqa: E402
 
+sb.POLL_S = 0.005
 NODE = "0123456789abcdef"
 
 
@@ -25,6 +26,7 @@ class FakeSpotter(threading.Thread):
         self.keys = {"bridgePowerControllerEnabled": 1, "sampleIntervalMs": 3600000, "sampleDurationMs": 600000}
         self.staged, self.sent = {}, []
         self.off_at, self.stop, self.deaf, self.refuse, self.stuck_on = None, False, False, None, False
+        self.lose_commit = False
         open(self.cmd, "w").close()
         self.log("boot")
 
@@ -44,7 +46,7 @@ class FakeSpotter(threading.Thread):
                     if line:
                         f.truncate(0)
                         self.handle(line)
-            time.sleep(0.01)
+            time.sleep(0.003)
 
     def handle(self, line):
         self.sent.append(line)
@@ -53,7 +55,7 @@ class FakeSpotter(threading.Thread):
             self.staged[w[6]] = int(w[7])
         elif w[2] == "get":
             self.log("Value: %d" % dict(self.keys, **self.staged).get(w[5], 0))
-        elif w[2] == "commit":
+        elif w[2] == "commit" and not self.lose_commit:
             self.keys.update(self.staged)
             self.log("[BRIDGE_SYS] Bridge bus power: 0")
             self.log("[BRIDGE_SYS] Bridge bus power: 1")
@@ -72,7 +74,7 @@ class TestBus(unittest.TestCase):
         sb.ALLOWED.add("SPOT-TEST")
         self.cfg = dict(sb.DEFAULTS, spotter="SPOT-TEST", bridge=NODE, dut="pi@192.0.2.1", log_root=t,
                         state_dir=os.path.join(t, "state"), allow_send=True, min_free_mb=1, consume_s=0.3, set_s=0.03,
-                        reply_s=0.3, on_s=1, cut_s=1.5, settle_s=0, lock_s=0.5, guard_tick_s=0.03, guard_stale_s=1,
+                        reply_s=0.3, on_s=1, cut_s=1.5, settle_s=0, guard_tick_s=0.03, guard_stale_s=1,
                         retry_s=0.2)
         self.spot = FakeSpotter(os.path.join(t, "SPOT-TEST"))
         self.spot.start()
@@ -81,7 +83,7 @@ class TestBus(unittest.TestCase):
         self.bus = self.make()
         self.thread = None
 
-    def make(self, **change):
+    def make(self, stuck=False, **change):
         bus = sb.Bus(dict(self.cfg, **change), say=self.said.append)
 
         def halt(dut, booted_within=None):
@@ -90,6 +92,7 @@ class TestBus(unittest.TestCase):
                 self.halts.append(dut)
             return ok
         bus.halt_dut, bus.dut_answers = halt, lambda: self.dut_up
+        bus.lock_s = 0.5 if stuck else 10
         return bus
 
     def tearDown(self):
@@ -177,10 +180,12 @@ class TestBus(unittest.TestCase):
 
     # finding 2
     def test_any_invalid_state_is_cut(self):
-        good = {"mode": "armed", "boot": sb.boot_id(), "start": 0, "deadline": 1e12,
+        good = {"mode": "armed", "boot": sb.boot_id(), "start": 5, "deadline": 60,
                 "target": {k: self.cfg[k] for k in sb.TARGET}}
         bad = ["{", "null", "[]", "3", '{"mode": "armed"}', '{"mode": "sleepy"}', '{"mode": []}', "",
-               json.dumps(dict(good, deadline=None)), json.dumps(dict(good, target=None))]
+               json.dumps(dict(good, deadline=None)), json.dumps(dict(good, target=None)),
+               json.dumps(dict(good, deadline=float("nan"))), json.dumps(dict(good, deadline=float("inf"))),
+               json.dumps(dict(good, deadline=1e300)), json.dumps(dict(good, deadline=4))]
         for text in bad:
             with open(self.bus.path, "w") as f:
                 f.write(text)
@@ -216,9 +221,10 @@ class TestBus(unittest.TestCase):
         self.arm(0)
         with open(os.path.join(self.cfg["state_dir"], "lock"), "w") as f:
             fcntl.flock(f, fcntl.LOCK_EX)
+            self.bus.lock_s = 0.1
             with self.assertRaisesRegex(sb.BusError, "still busy"):
                 self.bus.release()
-            self.start_guard()
+            self.start_guard(self.make(stuck=True))
             self.until_off()
 
     def test_other_user_refused(self):
@@ -302,6 +308,63 @@ class TestBus(unittest.TestCase):
         self.until(lambda: self.spot.keys == before)
         self.assertEqual(self.bus.state()["mode"], "released")
 
+    # QE round 2
+    def test_restore_halts_the_pi_and_waits_for_off(self):
+        self.bus._save(self.bus.original(), {sb.CONTROL: 1, sb.INTERVAL: 3600000, sb.DURATION: 600000})
+        self.bus.dut_answers = lambda: False  # off before the commit, up in the window after it
+        self.dut_up = True
+        self.bus.restore()
+        self.assertTrue(self.halts)
+        self.assertEqual(self.bus._last_bus(), "0")
+
+    def test_restore_keeps_the_copy_when_the_commit_is_lost(self):
+        self.bus._save(self.bus.original(), {sb.CONTROL: 1, sb.INTERVAL: 3600000, sb.DURATION: 600000})
+        self.spot.lose_commit = True
+        with self.assertRaisesRegex(sb.BusError, "NOT CONFIRMED"):
+            self.bus.restore()
+        self.assertTrue(os.path.exists(self.bus.original()))
+
+    def test_restore_of_always_on_must_be_asked_for(self):
+        self.bus._save(self.bus.original(), {sb.CONTROL: 0, sb.INTERVAL: 3600000, sb.DURATION: 600000})
+        with self.assertRaisesRegex(sb.BusError, "ALWAYS ON"):
+            self.bus.restore()
+        self.assertEqual(self.spot.sent, [])
+        self.bus.restore(always_on=True)
+        self.assertIn("THE BUS STAYS ON", self.said[-1])
+
+    def test_off_before_the_first_on_keeps_the_earlier_schedule(self):
+        before = dict(self.spot.keys)
+        self.bus.off()
+        with open(self.bus.original()) as f:
+            self.assertEqual(json.load(f), before)
+
+    def test_own_schedule_is_never_saved_as_the_original(self):
+        self.spot.keys = {sb.CONTROL: 1, sb.INTERVAL: 5400000, sb.DURATION: 120000}
+        self.bus.save_original(self.bus.console())
+        self.assertFalse(os.path.exists(self.bus.original()))
+
+    def test_unreadable_and_unwritable_state_is_cut_once(self):
+        def broken(*a):
+            raise OSError(5, "I/O error")
+        g = self.make()
+        g._raw = broken
+        self.start_guard_unchecked(g, broken)
+        self.until(lambda: "bus off" in self.said)
+        time.sleep(0.6)
+        self.assertEqual(len([x for x in self.spot.sent if "commit" in x]), 1)
+
+    def test_on_refused_during_a_scheduled_wake(self):
+        self.bus._save(self.bus.path, {"mode": "off"})
+        self.start_guard()
+        self.spot.log("[BRIDGE_SYS] Bridge bus power: 1")
+        with self.assertRaisesRegex(sb.BusError, "scheduled wake"):
+            self.bus.on(1)
+
+    def test_lock_time_is_above_the_longest_cut(self):
+        c = sb.DEFAULTS
+        longest = c["cut_s"] + c["settle_s"] + 2 * c["ssh_s"] + 10 * (c["consume_s"] + c["reply_s"]) + 3 * c["set_s"]
+        self.assertGreater(sb.Bus(dict(c, state_dir=self.cfg["state_dir"])).lock_s, longest)
+
     def test_extend_needs_the_guard(self):
         self.arm()
         with self.assertRaisesRegex(sb.BusError, "guard is not running"):
@@ -327,7 +390,7 @@ class TestBus(unittest.TestCase):
             self.bus.extend(120)
 
     def test_restart_of_this_pi_cuts(self):
-        self.arm(1e9, boot="another boot")
+        self.arm(600, boot="another boot")
         self.start_guard()
         self.until_off()
 

@@ -13,6 +13,8 @@ is in the script's header.
 - The Spotter's ID must be in `ALLOWED` in `spotter_bus.py` (empty until Nick names it), and `allow_send` stays `false` until Nick has said this Spotter may be switched and the shield is alone on its bus.
 - A new board's first power (stage 0) stays on the bench supply at 100 mA. No current limit was found for the Spotter.
   Run `release` before working on a bench supply, so the guard leaves the shield's Pi alone.
+- Unplug the shield's Pi from the bus before `release`, and after `restore`: nobody halts it any more, so every later
+  scheduled window ends in a hard cut. `restore` goes back to an always-on bus only with `--always-on`.
 - `on` refuses if the guard is not running, the disk is nearly full, or anything answers at the shield's Pi's address (a
   commit cuts its power). `dut` must be an IPv4 address reserved for that Pi on the router.
 - Run every command as `pi`, never with sudo.
@@ -47,7 +49,7 @@ journalctl -u shield-bus-guard -n 50           # what the guard did
 - [ ] Reboot this Pi during a run: the bus is cut when it is back
 - [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted
 - [ ] Turn `allow_send` on after the guard has started, then let a run go long: it is cut
-- [ ] `restore` returns the bridge to its earlier schedule
+- [ ] `restore` returns the bridge to its earlier schedule, and the Pi was shut down cleanly
 - [ ] How long the cut takes (expected about 2 min after the commit)
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that

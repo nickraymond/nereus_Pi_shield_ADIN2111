@@ -27,6 +27,7 @@ import fcntl
 import glob
 import ipaddress
 import json
+import math
 import os
 import re
 import socket
@@ -46,14 +47,18 @@ DEFAULTS = {
     "off_interval_ms": 5400000,  # 90 min: the longest interval used on these bridges so far
     "off_duration_ms": 120000,
     "min_free_mb": 200,         # the monitor stops when it cannot write its log, and then nothing can be sent
-    "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 5, "lock_s": 420,
+    "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 5, "ssh_s": 15,
     "guard_tick_s": 5, "guard_stale_s": 20, "retry_s": 60,
 }
+POLL_S = 0.05  # how often files are looked at while waiting
 TARGET = ("spotter", "bridge", "dut", "log_root")
 
 
 class BusError(Exception):
     pass
+
+
+UNREADABLE = object()
 
 
 def load_config(path):
@@ -86,7 +91,7 @@ def load_config(path):
 
 
 def is_number(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
 
 
 def boottime():
@@ -139,7 +144,7 @@ class Console:
             if time.monotonic() > end:
                 open(cmd, "w").close()  # do not leave a power command to be sent much later
                 raise BusError("the monitor did not pick up %r in %g s" % (line, self.cfg["consume_s"]))
-            time.sleep(0.05)
+            time.sleep(POLL_S)
         return mark
 
     def wait(self, mark, test, timeout):
@@ -150,7 +155,7 @@ class Console:
                 return got
             if time.monotonic() > end:
                 return None
-            time.sleep(0.1)
+            time.sleep(POLL_S)
 
     def set_key(self, key, value):
         """Set one bridge key and read it back: a failed set can be silent."""
@@ -200,13 +205,16 @@ class Bus:
         self.beat = os.path.join(d, "guard.json")
         self.live = None   # target of the last armed or unfinished run seen, in case the state file is lost
         self.done = None   # raw state file whose run was cut although the new state could not be saved
+        # Above the longest healthy action: every console step at its full timeout, both waits, three ssh calls
+        self.lock_s = 1.5 * (cfg["cut_s"] + cfg["on_s"] + cfg["settle_s"] + 3 * cfg["ssh_s"]
+                             + 10 * (cfg["consume_s"] + cfg["reply_s"]) + 4 * cfg["set_s"])
 
     # --- state -----------------------------------------------------------------------------
     @contextlib.contextmanager
     def lock(self, force=False):
         """One actor at a time. force: go on after lock_s, which is longer than any healthy action takes."""
         with open(os.path.join(self.cfg["state_dir"], "lock"), "w") as f:
-            end = time.monotonic() + self.cfg["lock_s"]
+            end = time.monotonic() + self.lock_s
             while True:
                 try:
                     fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -217,7 +225,7 @@ class Bus:
                             raise BusError("another spotter_bus command is still busy")
                         self.say("GUARD: a stuck command holds the lock, going on without it")
                         break
-                    time.sleep(0.1)
+                    time.sleep(POLL_S)
             yield
 
     def _save(self, path, obj):
@@ -238,7 +246,10 @@ class Bus:
     def state(self):
         """The saved state; {"mode": "bad"} for anything that is not exactly one of the known states."""
         try:
-            raw = self._raw()
+            try:
+                raw = self._raw()
+            except OSError:
+                return {"mode": "off" if self.done is UNREADABLE else "bad"}
             if raw is None:
                 return {"mode": "none"}
             if raw == self.done:
@@ -249,10 +260,13 @@ class Bus:
                 return st
             t = st["target"]
             if mode in ("armed", "cutting") and all(isinstance(t[k], str) for k in TARGET):
-                if mode == "cutting" or (isinstance(st["boot"], str) and is_number(st["start"])
-                                         and is_number(st["deadline"])):
+                if mode == "cutting":
                     return st
-        except (OSError, ValueError, KeyError, TypeError):
+                start, end = st["start"], st["deadline"]
+                if isinstance(st["boot"], str) and is_number(start) and is_number(end) \
+                        and start <= end <= start + self.cfg["max_total_min"] * 60 + 1:
+                    return st
+        except (ValueError, KeyError, TypeError):
             pass
         return {"mode": "bad"}
 
@@ -294,7 +308,7 @@ class Bus:
         try:
             return subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=4", dut, command],
                                   stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                  timeout=15).returncode == 0
+                                  timeout=self.cfg["ssh_s"]).returncode == 0
         except subprocess.TimeoutExpired:
             return False
 
@@ -327,10 +341,13 @@ class Bus:
         keys = {k: con.get_key(k) for k in (CONTROL, INTERVAL, DURATION)}
         if None in keys.values():
             raise BusError("the bridge did not report its schedule: %s" % keys)
+        if keys == {CONTROL: 1, INTERVAL: self.cfg["off_interval_ms"], DURATION: self.cfg["off_duration_ms"]}:
+            self.say("the bridge is already on this script's off schedule: nothing to keep for restore")
+            return
         self._save(self.original(), keys)
         self.say("schedule before the first change (kept for restore): %s" % keys)
 
-    def restore(self):
+    def restore(self, always_on=False):
         self.need_send()
         with self.lock():
             if self.state()["mode"] not in ("off", "released", "none"):
@@ -341,13 +358,22 @@ class Bus:
                     keys = json.load(f)
             except FileNotFoundError:
                 raise BusError("no saved schedule for bridge %s" % self.cfg["bridge"])
+            if not keys[CONTROL] and not always_on:
+                raise BusError("the earlier schedule was ALWAYS ON, with nothing to cut it: "
+                               "add --always-on if that is what you want")
             con = self.console()
             for k in (INTERVAL, DURATION, CONTROL):
                 con.set_key(k, keys[k])
-            con.commit()
+            mark = con.commit()
+            if keys[CONTROL]:
+                self._wait_off(con, mark)
+            elif not con.wait(mark, held_on, self.cfg["on_s"]):
+                raise BusError("the restored schedule was not confirmed: the saved copy is kept, run restore again")
             self._save(self.path, {"mode": "released"})
             os.remove(self.original())
-        self.say("restored %s; the guard leaves the bus alone now" % keys)
+        self.say("restored %s. The guard leaves the bus alone now: %s" % (keys, (
+            "every scheduled window ends in a hard cut, so unplug the shield's Pi from this bus") if keys[CONTROL]
+            else "THE BUS STAYS ON with no time limit"))
 
     # --- actions ---------------------------------------------------------------------------
     def on(self, minutes):
@@ -360,6 +386,8 @@ class Bus:
         with self.lock():
             if self.state()["mode"] in ("armed", "cutting", "bad"):
                 raise BusError("a run is already armed or being cut: use extend or off")
+            if self.state()["mode"] == "off" and self._last_bus() == "1":
+                raise BusError("a scheduled wake is under way and the shield's Pi may be booting: try again in 3 min")
             self.need_dut_off()
             con = self.console()
             self.save_original(con)
@@ -425,25 +453,35 @@ class Bus:
                 time.sleep(cfg["settle_s"])
             else:
                 self.say("the shield's Pi did not take a shutdown: cutting anyway")
+            if not guard and st["mode"] != "armed":  # an armed run saved it before it started
+                try:
+                    self.save_original(con)
+                except (BusError, OSError) as e:
+                    self.say("earlier schedule not saved: %s" % e)
             for key, value in ((INTERVAL, cfg["off_interval_ms"]), (DURATION, cfg["off_duration_ms"])):
                 try:
                     con.set_key(key, value)
                 except BusError as e:
                     self.say("%s; cutting with the old value" % e)
             con.set_key(CONTROL, 1)
-            mark = con.commit()
-            # The commit restarts the bus for ~120 s and boots the Pi again: halt it a second time
-            end = time.monotonic() + cfg["cut_s"]
-            halted = False
-            while not is_off(con.since(mark)):
-                if time.monotonic() > end:
-                    raise BusError("BUS NOT CONFIRMED OFF after %g s" % cfg["cut_s"])
-                halted = halted or self.halt_dut(cfg["dut"])
-                time.sleep(min(1.0, cfg["guard_tick_s"]))
+            self._wait_off(con, con.commit())
             self.live = None
             if not self._try_save({"mode": "off", "reason": reason}):
-                self.done = self._raw()
+                try:
+                    self.done = self._raw()
+                except OSError:
+                    self.done = UNREADABLE
         self.say("bus off")
+
+    def _wait_off(self, con, mark):
+        """After a commit to a schedule: the bus comes on for ~120 s and boots the Pi, so halt it, then see the bus off."""
+        end = time.monotonic() + con.cfg["cut_s"]
+        halted = False
+        while not is_off(con.since(mark)):
+            if time.monotonic() > end:
+                raise BusError("BUS NOT CONFIRMED OFF after %g s" % con.cfg["cut_s"])
+            halted = halted or self.halt_dut(con.cfg["dut"])
+            time.sleep(min(1.0, con.cfg["guard_tick_s"]))
 
     def _try_save(self, st):
         """A full or read-only disk must not stop a cut."""
@@ -530,8 +568,10 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("on", "extend"):
         sub.add_parser(name).add_argument("--minutes", type=float, required=True)
-    for name in ("off", "release", "restore", "status", "guard"):
+    for name in ("off", "release", "status", "guard"):
         sub.add_parser(name)
+    sub.add_parser("restore").add_argument("--always-on", action="store_true",
+                                           help="allow going back to a bus that nothing cuts")
     a = ap.parse_args(argv)
     say = lambda s: print(s, flush=True)
     try:
@@ -544,7 +584,7 @@ def main(argv=None):
             Bus(cfg, say).guard(reload=lambda: load_config(a.config))
         else:
             bus = Bus(load_config(a.config), say)
-            getattr(bus, a.cmd)(*([a.minutes] if a.cmd in ("on", "extend") else []))
+            getattr(bus, a.cmd)(**{k: v for k, v in vars(a).items() if k in ("minutes", "always_on")})
     except (BusError, OSError, ValueError) as e:
         print("spotter_bus: %s" % e, file=sys.stderr)
         return 1
