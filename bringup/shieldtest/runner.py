@@ -23,6 +23,7 @@ import traceback
 from . import pins
 
 PASS, FAIL, NEEDS_INPUT, SKIP, ERROR, ABORT = "PASS", "FAIL", "NEEDS_INPUT", "SKIP", "ERROR", "ABORT"
+NOT_TESTED = "not tested"  # recorded for a check a run left out on purpose; never counts as a pass
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
 
@@ -116,12 +117,15 @@ class ManualStore:
         with open(self.path) as f:
             return json.load(f)
 
-    def put(self, key, value):
+    def put(self, key, value, source=None):
+        """source: where a value came from when nobody typed it, e.g. "spotter console" (kept in manual.json)."""
         d = self.load()
         if self.sim and key in d and not d[key].get("sim"):
             raise RuntimeError("%s already holds a real reading for %s; a simulated run will not overwrite it "
                                "(use another --data for dry runs)" % (self.path, key))
         d[key] = {"value": value, "at": now_iso(), "t": time.time()}
+        if source:
+            d[key]["source"] = source
         if self.sim:
             d[key]["sim"] = True
         tmp = self.path + ".tmp"
@@ -137,6 +141,10 @@ class ManualStore:
                     os.remove(self.pending_path)
             except (OSError, ValueError):
                 pass
+
+    def source(self, key):
+        e = self.load().get(key) or {}
+        return e.get("source", "typed")
 
     def get(self, key, newer_than=None):
         e = self.load().get(key)
@@ -212,6 +220,7 @@ class Ctx:
         self.out = out
         self.stage = None
         self.items = []
+        self.untested = []
         self.metrics = {}
         self.ceiling_a = None
         self.power_ok = False
@@ -319,6 +328,8 @@ class Ctx:
             lo = hi = want
         elif "ref" in lim:
             ref = self.ref_value(lim["ref"])
+            note = ("%s; " % note if note else "") + "ref %s = %g (%s)" % (lim["ref"], ref,
+                                                                         self.manual.source(lim["ref"]))
             tol = lim.get("tol_abs", 0) + abs(ref) * lim.get("tol_rel", 0)
             lo, hi = ref - tol, ref + tol
         elif not lim.get("record"):
@@ -346,13 +357,24 @@ class Ctx:
         return ok
 
     def record(self, key, value, unit="", note=""):
+        if value == NOT_TESTED:
+            self.untested.append(key)
         self.metrics[key] = value
         self.log.measurement(self.stage, key, value, unit, "", "", "", "record", note)
         self.out("  %-24s %-14s %-6s recorded" % (key, _fmt(value), unit))
 
     # --- bench input -----------------------------------------------------------------------
+    def fitted(self, key, what):
+        """A bench fixture: with --fitted (unattended runs) it is on the board already and nobody is asked."""
+        if self.opts.get("fitted"):
+            self.record(key, "fitted", note="--fitted: %s left on the board" % what)
+            return
+        self.ask(key, "Fit %s" % what, "action")
+
     def ask(self, key, prompt, kind="value", timeout=None):
         """Get a fresh answer from the bench. kind: value | action (any answer = done) | yesno."""
+        if self.opts.get("fitted"):  # unattended: nobody to answer, so don't wait an hour (QE PR #43 #2)
+            raise NeedsInput("--fitted run: %s needs a person (%s)" % (key, prompt))
         asked = time.time()
         self.manual.set_pending(key, prompt, kind)
         self.log.event(stage=self.stage, event="waiting", key=key, prompt=prompt, kind=kind)
@@ -462,7 +484,7 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
     out("Board %s, stages %s, log %s" % (board, ",".join(ids), run_dir))
     try:
         for st in stages:
-            ctx.stage, ctx.items = st.ID, []
+            ctx.stage, ctx.items, ctx.untested = st.ID, [], []
             ctx.ceiling_a = ctx.limits["ceilings_a"].get(st.ID)
             out("\n== Stage %s: %s" % (st.ID, st.NAME))
             log.event(stage=st.ID, event="stage_start", name=st.NAME)
@@ -483,8 +505,11 @@ def run_board(board, stages, hw, opts, data_root=None, answer_fn=None, out=print
             finally:
                 ctx.safe_state()
             failed = [i["key"] for i in ctx.items if not i["ok"]]
+            if ctx.untested:  # a PASS with checks left out says so (--fitted, QE-style "not tested, not passed")
+                note = "; ".join(x for x in (note, "not tested: " + ", ".join(ctx.untested)) if x)
             results["stages"][stage_key(st, opts)] = {"name": st.NAME, "status": status, "note": note,
-                                                      "failed": failed}
+                                                      "failed": failed, "untested": list(ctx.untested),
+                                                      "passed": [i["key"] for i in ctx.items if i["ok"]]}
             log.event(stage=st.ID, event="stage_end", status=status, note=note, failed=failed)
             out("-- Stage %s: %s%s%s" % (stage_key(st, opts), status, ("  " + note) if note else "",
                                          ("  failed: " + ", ".join(failed)) if failed else ""))
@@ -533,12 +558,28 @@ def _merge_latest(board_dir, results):
         with open(p) as f:
             d = json.load(f)
     for sid, s in results["stages"].items():
-        d["stages"][sid] = dict(s, at=results["finished"], sim=results["sim"])
-    d["metrics"].update(results["metrics"])
+        new = dict(s, at=results["finished"], sim=results["sim"])
+        prev = d["stages"].get(sid, {})
+        # Open failures outlive runs: a key that failed stays open until a later run checks it and it passes, so a
+        # --fitted run (check left out) or an ERROR run (check never reached) can't clear it (QE PR #43 #1)
+        prev_open = prev.get("open_failed", prev.get("failed", []) if prev.get("status") == FAIL else [])
+        still = [k for k in prev_open if k not in new.get("passed", []) and k not in new["failed"]]
+        new["open_failed"] = new["failed"] = new["failed"] + still  # latest.json = the board's standing state
+        if still:
+            if new["status"] == PASS:
+                new["status"] = FAIL
+            new["note"] = "; ".join(x for x in (new.get("note"), "earlier FAIL still open, not retested: "
+                                                  + ", ".join(still)) if x)
+        d["stages"][sid] = new
+    # ... and never replaces the value it measured
+    d["metrics"].update({k: v for k, v in results["metrics"].items()
+                         if not (v == NOT_TESTED and k in d["metrics"])})
     d["updated"] = results["finished"]
     gate = [str(i) for i in range(6)]  # golden candidates: first time stages 0-5 all passed on real hardware
+    # golden candidates need every check of stages 0-5 run: a stage with untested checks doesn't count
     if "first_pass_0_5" not in d and all(d["stages"].get(g, {}).get("status") == PASS
-                                          and not d["stages"].get(g, {}).get("sim") for g in gate):
+                                          and not d["stages"].get(g, {}).get("sim")
+                                          and not d["stages"].get(g, {}).get("untested") for g in gate):
         d["first_pass_0_5"] = results["finished"]
         d["golden_metrics"] = dict(d["metrics"])
     with open(p, "w") as f:

@@ -85,11 +85,12 @@ def write(data_root, out_dir):
                 tol = limits[base]["golden_tol"] * abs(gold[base])
                 if abs(_num(v) - gold[base]) > tol:
                     flags.append(k)
+        row["not_tested"] = " ".join(k for st in sorted(b["stages"]) for k in b["stages"][st].get("untested", []))
         row["golden_flags"] = " ".join(flags)
         rows.append(row)
 
     os.makedirs(out_dir, exist_ok=True)
-    cols = ["board", "updated", "sim"] + ["stage_" + s for s in STAGES] + keys + ["golden_flags"]
+    cols = ["board", "updated", "sim"] + ["stage_" + s for s in STAGES] + ["not_tested"] + keys + ["golden_flags"]
     csv_p = os.path.join(out_dir, "summary.csv")
     with open(csv_p, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=cols)
@@ -122,7 +123,7 @@ def _html(rows, cols, keys, gold, gold_boards):
         body.append("<tr>%s</tr>" % "".join(tds))
     gold_row = "<tr class='gold'><td>golden</td><td>%s</td>%s%s<td></td></tr>" % (
         html.escape(", ".join(gold_boards)) if gold else "needs 3 passing boards",
-        "<td></td>" * (1 + len(STAGES)),
+        "<td></td>" * (2 + len(STAGES)),
         "".join("<td>%s</td>" % _cell(gold.get(k if k in gold else limit_base(k))) for k in keys))
     return """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Shield bring-up summary</title>
 <style>

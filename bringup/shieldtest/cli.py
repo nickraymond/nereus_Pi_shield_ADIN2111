@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import os
 import re
 import socket
@@ -68,9 +69,13 @@ def cmd_run(a):
                 store.put(k, v)
         except RuntimeError as e:
             sys.exit(str(e))
+    if a.fitted and (a.detailed or a.overload):
+        sys.exit("--fitted is for unattended runs: --detailed and --overload need a person at the bench")
+    if a.fitted and a.sim:
+        hw.sim.j8_plug = True
     opts = {"sim": a.sim, "detailed": a.detailed, "continue": a.cont, "peer": a.peer, "setup": a.setup,
             "motor_load": a.motor_load, "payload_ohms": a.payload_ohms, "overload": a.overload,
-            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
+            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "fitted": a.fitted, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
             "host": socket.gethostname()}
     try:
         skip = [x for x in (a.skip or "").split(",") if x]
@@ -87,8 +92,18 @@ def cmd_run(a):
 
 
 def cmd_record(a):
-    ManualStore(os.path.join(a.data or default_data_root(), a.board)).put(a.key, a.value)
-    print("recorded %s %s = %s" % (a.board, a.key, a.value))
+    if a.source:  # a value from a tool (Q12 from the Spotter console): a stage 0 reading, a real number (QE PR #43)
+        ids = [p["id"] for p in load_json("probe_points.json")["points"]]
+        if a.key not in ids:
+            sys.exit("--source: %s is not a stage 0 reading (%s)" % (a.key, ", ".join(ids)))
+        try:
+            v = runner.parse_number(a.value)
+        except ValueError as e:
+            sys.exit("--source: %s" % e)
+        if not math.isfinite(v) or v < 0:
+            sys.exit("--source: %s = %r is not a reading (want a finite number >= 0)" % (a.key, a.value))
+    ManualStore(os.path.join(a.data or default_data_root(), a.board)).put(a.key, a.value, source=a.source)
+    print("recorded %s %s = %s%s" % (a.board, a.key, a.value, " (source: %s)" % a.source if a.source else ""))
 
 
 def cmd_pending(a):
@@ -139,6 +154,9 @@ def main(argv=None):
     r.add_argument("--auto-answer", action="store_true", help="with --sim: answer bench prompts with nominal values")
     r.add_argument("--peer", help="NS-REF host for stages 7-8, user@host")
     r.add_argument("--setup", choices=["a", "b"], default="a", help="wiring: stage 6 a = Spotter on J9, b = on J10; stages 7/8 see s7_ethernet.py")
+    r.add_argument("--fitted", action="store_true",
+                   help="unattended: 22 ohm on J7, 1 kohm on J5 and the J8 plug stay on; nobody is asked to fit them "
+                        "(not with --detailed or --overload, which need a person)")
     r.add_argument("--no-led", action="store_true", help="stage 7: don't ask whether the port LED blinked")
     r.add_argument("--no-qwiic", action="store_true", help="stage 2: no BME280 on Qwiic J3, skip that check")
     r.add_argument("--motor-load", choices=["resistor", "motor"], default="resistor")
@@ -154,6 +172,8 @@ def main(argv=None):
     s.add_argument("--board", required=True)
     s.add_argument("--key", required=True)
     s.add_argument("--value", required=True)
+    s.add_argument("--source", help="where the value came from when not typed off a meter, e.g. "
+                                    "\"spotter console\" for Q12 (mA at the bus) read from the Spotter's power log")
     s.set_defaults(fn=cmd_record)
 
     s = sub.add_parser("pending", help="show what the runner is waiting for")

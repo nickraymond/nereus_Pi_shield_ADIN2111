@@ -328,6 +328,183 @@ class TestStagesSim(unittest.TestCase):
             cli.main(["--data", tempfile.mkdtemp(), "run", "--board", "NS-01", "--sim", "--auto-answer",
                       "--skip", "6a"])
 
+    def test_fitted_runs_unattended(self):
+        b = SimBoard()
+        b.j8_plug = True  # loads and plug left on the board
+        asked = []
+
+        def no_person(key, prompt, kind):
+            asked.append(key)
+            raise AssertionError("asked %s with --fitted" % key)
+        hw = make_hw(sim=True, sim_board=b)
+        data = tempfile.mkdtemp()
+        store = ManualStore(os.path.join(data, "NS-01"))
+        for k, v in cli.sim_probe_values().items():
+            store.put(k, v)
+        status, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "345"], hw, dict(OPTS, fitted=True),
+                                       data_root=data, answer_fn=no_person, out=lambda *_: None)
+        self.assertEqual(status, runner.PASS, res["stages"])
+        self.assertEqual(asked, [])
+        for k in ("S3_ain1_open_v", "S3_j8_plug_removed"):
+            self.assertEqual(res["metrics"][k], "not tested")
+        self.assertEqual(res["metrics"]["S4_load_fitted"], "fitted")
+        self.assertIn("not tested: S3_ain1_open_v, S3_j8_plug_removed", res["stages"]["3"]["note"])
+
+    def test_fitted_never_hides_a_fail(self):
+        # AIN1 stuck high: attended stage 3 FAILs; a later --fitted run can't clear it or count as golden
+        b = SimBoard()
+        b.j8_plug = True
+        hw = make_hw(sim=True, sim_board=b)
+        data = tempfile.mkdtemp()
+        store = ManualStore(os.path.join(data, "NS-01"))
+        for k, v in cli.sim_probe_values().items():
+            store.put(k, v)
+        answers = cli.sim_answer_fn(hw)
+
+        def stuck(key, prompt, kind):
+            r = answers(key, prompt, kind)
+            b.j8_plug = True  # the wiper never leaves 3V3
+            return r
+        sel = [stages.BY_ID[str(i)] for i in range(6)]
+        runner.run_board("NS-01", sel, hw, dict(OPTS, **{"continue": True}), data_root=data, answer_fn=stuck,
+                         out=lambda *_: None)
+        status, res = runner.run_board("NS-01", sel, hw, dict(OPTS, fitted=True), data_root=data,
+                                       answer_fn=stuck, out=lambda *_: None)
+        self.assertEqual(res["stages"]["3"]["status"], runner.PASS)  # this run alone
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            lat = json.load(f)
+        s3 = lat["stages"]["3"]
+        self.assertEqual(s3["status"], runner.FAIL)
+        self.assertIn("S3_ain1_open_v", s3["failed"])
+        self.assertIn("earlier FAIL still open", s3["note"])
+        self.assertNotEqual(lat["metrics"]["S3_ain1_open_v"], runner.NOT_TESTED)
+        self.assertNotIn("first_pass_0_5", lat)
+        csv_p, _ = report.write(data, data)
+        with open(csv_p) as f:
+            row = list(__import__("csv").DictReader(f))[0]
+        self.assertEqual(row["stage_3"], "FAIL")
+        self.assertIn("S3_j8_plug_removed", row["not_tested"])
+
+    def test_error_run_keeps_open_fail(self):
+        # FAIL, then a --fitted run that ERRORs (early or late), then a --fitted PASS: still FAIL; an attended
+        # run that passes the check closes it
+        for late in (False, True):
+            b = SimBoard()
+            b.j8_plug = True
+            hw = make_hw(sim=True, sim_board=b)
+            data = tempfile.mkdtemp()
+            store = ManualStore(os.path.join(data, "NS-01"))
+            for k, v in cli.sim_probe_values().items():
+                store.put(k, v)
+            st3 = [stages.BY_ID["3"]]
+            answers = cli.sim_answer_fn(hw)
+
+            def stuck(key, prompt, kind):
+                r = answers(key, prompt, kind)
+                b.j8_plug = True
+                return r
+
+            def latest():
+                with open(os.path.join(data, "NS-01", "latest.json")) as f:
+                    return json.load(f)["stages"]["3"]
+            runner.run_board("NS-01", st3, hw, dict(OPTS), data_root=data, answer_fn=stuck, out=lambda *_: None)
+            self.assertEqual(latest()["status"], runner.FAIL)
+            real = hw.ads.average
+            calls = [0]
+
+            def boom(*a, **k):
+                calls[0] += 1
+                if not late or calls[0] > 1:
+                    raise OSError(121, "Remote I/O error")
+                return real(*a, **k)
+            hw.ads.average = boom
+            runner.run_board("NS-01", st3, hw, dict(OPTS, fitted=True), data_root=data, answer_fn=None,
+                             out=lambda *_: None)
+            self.assertEqual(latest()["status"], runner.ERROR, late)
+            hw.ads.average = real
+            runner.run_board("NS-01", st3, hw, dict(OPTS, fitted=True), data_root=data, answer_fn=None,
+                             out=lambda *_: None)
+            lt = latest()
+            self.assertEqual(lt["status"], runner.FAIL, late)
+            self.assertIn("S3_ain1_open_v", lt["open_failed"])
+            b.j8_plug = False  # fixed board, attended run
+            runner.run_board("NS-01", st3, hw, dict(OPTS), data_root=data, answer_fn=cli.sim_answer_fn(hw),
+                             out=lambda *_: None)
+            self.assertEqual(latest()["status"], runner.PASS, late)
+            self.assertEqual(latest()["open_failed"], [])
+
+    def test_fail_only_checks_clear(self):
+        # NS-REF unreachable once, then a good run: the open S7a_peer_reachable clears
+        data = tempfile.mkdtemp()
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        b.fault.add("fault_peer_down")
+        runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS), data_root=data,
+                         answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        b.fault.discard("fault_peer_down")
+        runner.run_board("NS-01", [stages.BY_ID["7"]], hw, dict(OPTS), data_root=data,
+                         answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            st = json.load(f)["stages"]["7a"]
+        self.assertEqual((st["status"], st["open_failed"]), (runner.PASS, []))
+        # every fail-only check in stage 1 has a pass path in a good run
+        _, res, _, _, _ = run([1])
+        self.assertTrue(res["metrics"]["S1_driver_bound"])
+        self.assertTrue(res["metrics"]["S1_status0_read"])
+
+    def test_fitted_passing_board_not_golden(self):
+        b = SimBoard()
+        b.j8_plug = True
+        hw = make_hw(sim=True, sim_board=b)
+        data = tempfile.mkdtemp()
+        store = ManualStore(os.path.join(data, "NS-01"))
+        for k, v in cli.sim_probe_values().items():
+            store.put(k, v)
+        runner.run_board("NS-01", [stages.BY_ID[str(i)] for i in range(6)], hw, dict(OPTS, fitted=True),
+                         data_root=data, answer_fn=None, out=lambda *_: None)
+        with open(os.path.join(data, "NS-01", "latest.json")) as f:
+            self.assertNotIn("first_pass_0_5", json.load(f))
+
+    def test_fitted_ask_does_not_wait(self):
+        hw = make_hw(sim=True)
+        data = tempfile.mkdtemp()
+        t0 = time.time()
+        status, res = runner.run_board("NS-01", [stages.BY_ID["6"]], hw, dict(OPTS, fitted=True),
+                                       data_root=data, answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(res["stages"]["6a"]["status"], runner.NEEDS_INPUT)
+        self.assertIn("needs a person", res["stages"]["6a"]["note"])
+        self.assertLess(time.time() - t0, 5)
+
+    def test_fitted_refuses_person_options(self):
+        for extra in ("--detailed", "--overload"):
+            with self.assertRaises(SystemExit) as e:
+                cli.main(["--data", tempfile.mkdtemp(), "run", "--board", "NS-01", "--sim", "--auto-answer",
+                          "--fitted", extra])
+            self.assertIn("need a person", str(e.exception.code))
+
+    def test_q12_from_spotter(self):
+        data = tempfile.mkdtemp()
+        for key, val in (("Q12", "lots"), ("Q12", "OL"), ("Q12", "nan"), ("Q12", "-5"), ("Q99", "88")):
+            with self.assertRaises(SystemExit, msg=(key, val)):
+                cli.main(["--data", data, "record", "--board", "NS-01", "--key", key, "--value", val,
+                          "--source", "spotter console"])
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()):
+            cli.main(["--data", data, "record", "--board", "NS-01", "--key", "Q12", "--value", "88",
+                      "--source", "spotter console"])
+        store = ManualStore(os.path.join(data, "NS-01"))
+        self.assertEqual(store.source("Q12"), "spotter console")
+        self.assertEqual(store.source("Q3"), "typed")
+
+        def prep(st, b):
+            st.put("Q12", "88", source="spotter console")
+        _, _, _, d, _ = run([2], prep=prep)
+        rd = [x for x in os.listdir(os.path.join(d, "NS-01")) if x.endswith("_s2-2")][0]
+        with open(os.path.join(d, "NS-01", rd, "measurements.csv")) as f:
+            row = [r for r in f if "S2_current_ma" in r][0]
+        self.assertIn("ref Q12 = 88 (spotter console)", row)
+
     def test_bme280_busy_times_out(self):
         class Busy:
             def read_block(self, addr, reg, n):

@@ -19,6 +19,7 @@ what broke, what's next.*
 
 ---
 
+<<<<<<< HEAD
 ## 2026-12-22 — Sprint S12 — Spotter bus power and run-too-long cutoff
 
 **Branch:** `sprint/12-bus-guard`
@@ -28,7 +29,35 @@ what broke, what's next.*
 need to control if the test runs long". `spotter_bus.py` holds the bus on with a deadline kept on the Pi that has the
 Spotter; its guard service halts the shield's Pi and puts the bus on schedule at the deadline. 14 tests, simulated Spotter.
 **Broke/surprised us:** a cut takes about 2 min (the commit holds the bus on ~120 s), and "off" still wakes every interval.
-**Next:** QE review; then the bench proofs once Nick confirms which Spotter.
+**QE round 1 (PR #44):** CHANGES REQUESTED, all 9 findings fixed: an armed run now carries its own target and permission,
+any invalid or lost state is cut, disk and lock faults no longer stop a cut, a scheduled wake halts only a Pi that booted
+in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 tests.
+**Next:** QE round 2; then the bench proofs once Nick confirms which Spotter.
+=======
+## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
+
+**Branch:** `sprint/12-unattended`
+**Files touched:** `bringup/shieldtest/` (runner, cli, stages 3-5), tests, README; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** asked by the hands-off bench thread, for Nick's "You will be able to cut power to the device by controlling
+the spotter bus on and off via a raspberry pi over ssh". `--fitted`: loads on J7 / J5 and the J8 plug stay on; stages
+3-5 record "fitted" in place of asking; stage 3 records AIN1-open and plug-removed as "not tested" and the stage note
+lists them; refuses `--detailed` / `--overload`. `record --source` keeps where a value came from (Q12 from the Spotter
+console); the `ref` limit check names it. Nothing talks to a Spotter.
+**QE round 1 (PR #43):** CHANGES REQUESTED. (1) a `--fitted` run turned an attended stage 3 FAIL into PASS and the board
+went golden: untested keys now stored with the stage, an earlier FAIL of an untested check is kept with its value, the
+summary has a `not_tested` column, and untested stages keep a board out of the golden gate. (2) `ask()` raises
+NeedsInput at once in a `--fitted` run. Nits: `--source` takes stage 0 ids and finite numbers >= 0 only.
+**QE round 2 (PR #43):** an ERROR run between FAIL and a fitted PASS still cleared the FAIL. latest.json now keeps open
+failures per stage (`open_failed`): a key leaves only when a later run checks it and it passes; the stage can't be
+PASS while any are open.
+**QE round 3 (PR #43):** three checks were only ever written failing (S1_status0_read, S1_driver_bound,
+S7x_peer_reachable), so an open FAIL of them could never clear; each now also records its pass. 49 tests OK.
+**Broke/surprised us:** nothing.
+**Next:** QE round 4.
+
+---
+>>>>>>> origin/main
 
 ## 2026-12-22 — Sprint S12 — Both BM ports, Qwiic BME280, port LEDs in the app
 

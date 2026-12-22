@@ -10,9 +10,12 @@ is in the script's header.
 
 ## Rules
 
-- `allow_send` stays `false` until Nick has said this Spotter may be switched and the shield is alone on its bus.
+- The Spotter's ID must be in `ALLOWED` in `spotter_bus.py` (empty until Nick names it), and `allow_send` stays `false` until Nick has said this Spotter may be switched and the shield is alone on its bus.
 - A new board's first power (stage 0) stays on the bench supply at 100 mA. No current limit was found for the Spotter.
-- `on` refuses if the guard is not running, or if the shield's Pi is up (a commit cuts its power).
+  Run `release` before working on a bench supply, so the guard leaves the shield's Pi alone.
+- `on` refuses if the guard is not running, the disk is nearly full, or anything answers at the shield's Pi's address (a
+  commit cuts its power). `dut` must be an IPv4 address reserved for that Pi on the router.
+- Run every command as `pi`, never with sudo.
 - Restart the shield's Pi with `reboot`, not the bus: a hard cut corrupted an SD card before, and every commit also
   causes a cellular sync.
 
@@ -21,7 +24,7 @@ is in the script's header.
 ```bash
 cd ~/nereus_Pi_shield_ADIN2111/bringup/bench
 cp spotter_bus.example.json spotter_bus.json      # fill in; git-ignored
-ssh -o BatchMode=yes pi@shieldhost.local 'sudo -n true' && echo OK    # this Pi must reach the shield's Pi by key
+ssh -o BatchMode=yes pi@<shield Pi IP> 'sudo -n true' && echo OK    # this Pi must reach the shield's Pi by key
 sudo cp shield-bus-guard.service /etc/systemd/system/ && sudo systemctl enable --now shield-bus-guard
 python3 spotter_bus.py status
 ```
@@ -32,6 +35,8 @@ python3 spotter_bus.py status
 python3 spotter_bus.py on --minutes 30
 python3 spotter_bus.py extend --minutes 15     # 15 min from now; 120 min in total at most
 python3 spotter_bus.py off
+python3 spotter_bus.py release                 # before bench-supply work
+python3 spotter_bus.py restore                 # bridge back to the schedule it had before the first `on`
 journalctl -u shield-bus-guard -n 50           # what the guard did
 ```
 
@@ -41,8 +46,11 @@ journalctl -u shield-bus-guard -n 50           # what the guard did
 - [ ] The same with the SSH session killed, and with the shield's Pi hung
 - [ ] Reboot this Pi during a run: the bus is cut when it is back
 - [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted
+- [ ] Turn `allow_send` on after the guard has started, then let a run go long: it is cut
+- [ ] `restore` returns the bridge to its earlier schedule
 - [ ] How long the cut takes (expected about 2 min after the commit)
 
-Not covered: if this Pi or the monitor stays down during a run, the bus stays on until they are back.
+Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
+the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.
 
 Tests: `python3 -m unittest discover bringup/bench/tests`
