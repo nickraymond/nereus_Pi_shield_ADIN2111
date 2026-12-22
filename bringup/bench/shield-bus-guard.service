@@ -1,0 +1,13 @@
+[Unit]
+Description=Cut the Spotter bus when a shield test runs long
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+User=pi
+ExecStart=/usr/bin/python3 /home/pi/nereus_Pi_shield_ADIN2111/bringup/bench/spotter_bus.py guard
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

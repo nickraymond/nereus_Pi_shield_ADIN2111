@@ -817,6 +817,8 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
 - [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
 - [~] Both BM ports in stage 6 (`--setup a` J9, `b` J10), BME280 on Qwiic J3 in stage 2, port LED on + operator check in stage 7 (Nick 2026-12-22, doc comments): PR #42, QE round 1 fixed (LED pin mux + function, per-setup status for stages 6-8), round 2 APPROVED WITH NITS, fixed
+- [~] Spotter bus power for unattended runs, with a cutoff if a test runs long: `bringup/bench/` (Nick 2026-12-22: "You need to control if the test runs long"); 14 tests on a simulated Spotter
+- [ ] Prove the cutoff on the real Spotter (list in `bringup/bench/README.md`) before the first unattended run
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---

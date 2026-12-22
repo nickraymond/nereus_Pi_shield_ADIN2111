@@ -19,6 +19,17 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-22 — Sprint S12 — Spotter bus power and run-too-long cutoff
+
+**Branch:** `sprint/12-bus-guard`
+**Files touched:** new `bringup/bench/` (script, service, example config, tests, README); .gitignore, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick 2026-12-22: power is cut by "controlling the spotter bus on and off via a raspberry pi over ssh", and "You
+need to control if the test runs long". `spotter_bus.py` holds the bus on with a deadline kept on the Pi that has the
+Spotter; its guard service halts the shield's Pi and puts the bus on schedule at the deadline. 14 tests, simulated Spotter.
+**Broke/surprised us:** a cut takes about 2 min (the commit holds the bus on ~120 s), and "off" still wakes every interval.
+**Next:** QE review; then the bench proofs once Nick confirms which Spotter.
+
 ## 2026-12-22 — Sprint S12 — Both BM ports, Qwiic BME280, port LEDs in the app
 
 **Branch:** `sprint/12-bme-ports`
