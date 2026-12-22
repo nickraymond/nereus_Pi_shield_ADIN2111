@@ -5,7 +5,8 @@ runs long. It runs on the Pi that holds that Spotter's USB console, beside `spot
 (bm_cam_legacy `tools/`), and only uses the monitor's `cmd.txt` and console log. How it works, and what "off" means,
 is in the script's header.
 
-**Run on SPOT-33507C (v2.16.8, bridge v0.13.11) on 2026-12-22 with an empty bus**; no shield or Pi has been on the bus yet.
+**Run on SPOT-33507C on 2026-12-22 with an empty bus**, on v2.16.8 and again after its update to v2.16.11-3 (bridge
+v0.13.11); no shield or Pi has been on the bus yet.
 Commands and console lines come from bm_cam_legacy (Sprint23 RESULTS, `spotter-usb-power-cycle`,
 `hil_bus_always_on.sh`); the unit tests use a simulated Spotter.
 
@@ -49,7 +50,8 @@ journalctl -u shield-bus-guard -n 50           # what the guard did
 ## To prove on the bench before the first unattended run
 
 Results of 2026-12-22 are on an empty bus (about 0 A), voltages from the Spotter's console; log lines in
-`docs/design-review/qe/S12_PR44_bus_cutoff_20261222.txt`. Repeat all of it after a Spotter firmware change.
+`docs/design-review/qe/S12_PR44_bus_cutoff_20261222.txt`; same behaviour on v2.16.11-3, log lines in
+`S12_PR44_bus_cutoff_v2.16.11-3_20261222.txt` beside it. Repeat all of it after a Spotter firmware change.
 
 - [ ] `on --minutes 5`, then leave it: the guard halts the Pi and the bus reads 0 V at the shield. *Guard cut by itself at
       the limit, 23.9 V to 1.05 V within 10 s of switching off, 0.63 V after 60 s; Pi halt and 0 V at a shield still open*

@@ -37,8 +37,11 @@ in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 test
 **On the real Spotter (SPOT-33507C, empty bus, guard on nereus000):** a 5 min run left alone was cut by the guard at its
 limit, bus off 131 s after the cut began; a second run, extended and ended with `off`, took 130 s from `off`. The off schedule survived a `reset` and a scheduled wake
 ended by itself after 120 s. Found and fixed: `status` said NOT RUNNING right after an `off`. 40 tests.
-**Next:** the proofs that need a Pi on the bus (`bringup/bench/README.md`), and all of them again after the Spotter's
-firmware update.
+**Spotter update (Nick: "Go forward, we did this on another unit and it works fone"):** v2.16.8 → v2.16.11-3 with dfu-util
+from nereus000, read back identical, settings unchanged, bootloader now development (signature support 0); full backup on
+Nick's Mac. The cutoff runs were repeated on it with the same result. USB hub resets during the flash took nereus000's LTE
+data link down.
+**Next:** the proofs that need a Pi on the bus (`bringup/bench/README.md`).
 
 ## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
 
