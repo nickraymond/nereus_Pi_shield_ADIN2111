@@ -154,6 +154,14 @@ class TestRunBoard(base.TestBus):
         self.assertEqual(self.calls(), "")
         self.assertEqual(self.bus.state()["mode"], "off")
 
+    # Seen on nereus000, 2026-12-23: the Spotter's console went silent after a reboot of the Pi
+    def test_silent_console_stops_the_run(self):
+        self.start_guard()
+        threading.Timer(1.5, lambda: setattr(self, "feeding", False)).start()
+        with mock.patch.dict(os.environ, STUB_S="20"), self.assertRaisesRegex(rb.RunError, "console may be dead"):
+            self.runner(silent_s=0.5).go(3)
+        self.assertEqual(self.bus.state()["mode"], "off")
+
     def test_another_live_run_is_left_alone(self):
         self.start_guard()
         self.arm(600)

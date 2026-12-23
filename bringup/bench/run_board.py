@@ -33,6 +33,7 @@ DEFAULTS = {
     "boot_s": 240,         # power on to SSH
     "idle_s": 45,          # length of the Q12 reading, once the Pi has booted
     "fetch_s": 120,        # kept free before the deadline for fetching results and halting the Pi
+    "silent_s": 60,        # longest gap in the Spotter's readings: without its console nothing can cut the bus
     "max_bus_ma": 400,     # bringup/README.md: supply limit from stage 0c on
 }
 TICK_S = 1.0
@@ -69,7 +70,9 @@ class Run:
         self.bus = bus or sb.Bus(cfg, say)
         self.mark = None          # console position at power on
         self.over = None          # the reading that went over max_bus_ma
+        self.silent = False       # the Spotter stopped printing readings
         self.look_at = 0
+        self.seen, self.seen_at = 0, 0    # readings since power on, and when the last one came
 
     # --- the shield's Pi -------------------------------------------------------------------
     def ssh_args(self, command):
@@ -124,7 +127,14 @@ class Run:
     def check_current(self):
         if self.over is None and time.monotonic() >= self.look_at:
             self.look_at = time.monotonic() + TICK_S  # reading the log is work on a Zero 2 W
-            high = [x for x in readings_ma(self.lines(), self.cfg["bridge"]) if x > self.run["max_bus_ma"]]
+            got = readings_ma(self.lines(), self.cfg["bridge"])
+            if self.mark and len(got) == self.seen and time.monotonic() - self.seen_at > self.run["silent_s"]:
+                self.silent = True
+                raise RunError("no reading from the Spotter for %g s: its console may be dead, and then nothing can cut "
+                               "the bus" % self.run["silent_s"])
+            if len(got) != self.seen:
+                self.seen, self.seen_at = len(got), time.monotonic()
+            high = [x for x in got if x > self.run["max_bus_ma"]]
             self.over = high[0] if high else None
         if self.over is not None:
             raise RunError("bus current %.0f mA is above max_bus_ma %g" % (self.over, self.run["max_bus_ma"]))
@@ -200,6 +210,7 @@ class Run:
         self.mark = self.bus.console().mark()
         try:
             self.bus.on(minutes)
+            self.seen_at = time.monotonic()
             self.wait_up()
             q12 = self.idle_current()
             self.say("bus current, Pi idle: %.0f mA" % q12)
@@ -215,7 +226,7 @@ class Run:
                 code = self.test(int(left))
             except RunError as e:
                 error = e
-            if self.over is None:  # over the limit: cut first, the results stay on the shield's Pi
+            if self.over is None and not self.silent:  # else cut first: the results stay on the shield's Pi
                 try:
                     folder = self.fetch()
                     self.save_bus_log(folder)
