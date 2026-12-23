@@ -25,8 +25,8 @@ what broke, what's next.*
 **Files touched:** new `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`; TRACKER, checklist, this log
 **ERC:** n/a  ·  **Net diff:** n/a
 **Done:** log lines copied from nereus000 for both cuts, the restore and the silent console (asked for in the QE review of PR #47).
-**Broke/surprised us:** the Pi's USB hub gave errors after the `reset` and recovered only with the hub reset, so the silence may be
-the hub or USB driver, not the Spotter. Not proven.
+**Broke/surprised us:** the Pi's USB hub failed after the `reset` and recovered only with the hub reset. What caused the silence
+before that is not shown.
 **Next:** if the console goes silent again, try the hub reset alone first, without `reset`.
 
 ## 2026-12-23 — Sprint S12 — Empty-bus proofs finished; Spotter console went silent once
@@ -36,7 +36,7 @@ the hub or USB driver, not the Spotter. Not proven.
 **ERC:** n/a  ·  **Net diff:** n/a
 **Done:** Nick: "Just reboot nereus000 and try to fix things". The reboot brought LTE back. On the empty bus the guard cut a run
 whose SSH connection was dropped, and one during which nereus000 rebooted; `restore` put the first schedule back.
-**Broke/surprised us:** after the first reboot SPOT-33507C took commands but printed nothing. `reset` plus a USB hub reset
+**Broke/surprised us:** after the first reboot SPOT-33507C printed nothing, though it took a `reset`. That plus a USB hub reset
 brought it back; the hub reset broke LTE again until another reboot. Two later reboots were fine. Cause unknown.
 **Next:** `run_board.py --sim` on nereus004 once key login works there.
 

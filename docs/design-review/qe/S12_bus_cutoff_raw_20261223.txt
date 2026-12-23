@@ -1,6 +1,6 @@
 Raw log lines behind S12_bus_cutoff_1dfe1c5_20261223.txt. SPOT-33507C (v2.16.11-3), empty bus, guard on nereus000, UTC.
 Copied from nereus000 read-only on 2026-12-23. "[...]" and "[Mac]" mark a cut; the monitor's own leading time stamp is left out
-of the "Bridge bus power" and handle_power_states lines.
+of the "Bridge bus power", handle_power_states and "Value:" lines.
 
 RUN 1: the SSH connection that started it was dropped. Time limit reached 06:19:20.
 
@@ -45,14 +45,44 @@ console:
 2026-12-23T06:26:28.777Z [BRIDGE] [INFO] handle_power_states, power off for: 3820000
 2026-12-23T06:26:38Z 1798007198.718 c3c564b91856226c, power | tick: 130274, rtc: 2026-12-23T06:26:38.707, addr: 65, voltage: 1.051200, current: -0.000250
 
-RESTORE, after a test change to 3600000 / 600000 / 0 (always on) committed at 06:27:36.
+RESTORE: `spotter_bus.py restore --always-on` (06:27:32-06:27:38), three reads by hand, then `spotter_bus.py off` from 06:27:52.
+Which command sent what comes from the saved script and its output; the journal has only the SSH login.
 
-console:
+restore, monitor (events.log):
+2026-12-23T06:27:32Z [SPOT-33507C] >>> SENT: bridge cfg set c3c564b91856226c s u sampleIntervalMs 3600000
+2026-12-23T06:27:33Z [SPOT-33507C] >>> SENT: bridge cfg get c3c564b91856226c s sampleIntervalMs
+2026-12-23T06:27:33Z [SPOT-33507C] >>> SENT: bridge cfg set c3c564b91856226c s u sampleDurationMs 600000
+2026-12-23T06:27:34Z [SPOT-33507C] >>> SENT: bridge cfg get c3c564b91856226c s sampleDurationMs
+2026-12-23T06:27:35Z [SPOT-33507C] >>> SENT: bridge cfg set c3c564b91856226c s u bridgePowerControllerEnabled 0
+2026-12-23T06:27:36Z [SPOT-33507C] >>> SENT: bridge cfg get c3c564b91856226c s bridgePowerControllerEnabled
+2026-12-23T06:27:36Z [SPOT-33507C] >>> SENT: bridge cfg commit c3c564b91856226c s
+
+restore, console (each value twice: after the set, then the read-back):
+2026-12-23T06:27:32.000Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 3600000
+2026-12-23T06:27:33.210Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 3600000
+2026-12-23T06:27:33.617Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 600000
+2026-12-23T06:27:34.820Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 600000
+2026-12-23T06:27:35.230Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 0
+2026-12-23T06:27:36.437Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 0
 2026-12-23T06:27:38.179Z [BRIDGE_SYS] [INFO] Bridge bus power: 1
 2026-12-23T06:27:38.242Z [BRIDGE] [INFO] handle_power_states, power on for: 4294967295
-(read-backs before the commit at 06:27:58, "[BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: N":
- 06:27:55.144Z 5400000 interval, 06:27:56.757Z 120000 duration, 06:27:58.371Z 1 controller; the bridge's own list after the
- commit, 06:28:00.175-.195Z, shows the same three)
+
+read back after the commit, by hand (controller, interval, duration):
+2026-12-23T06:27:39Z [SPOT-33507C] >>> SENT: bridge cfg get c3c564b91856226c s bridgePowerControllerEnabled
+2026-12-23T06:27:42Z [SPOT-33507C] >>> SENT: bridge cfg get c3c564b91856226c s sampleIntervalMs
+2026-12-23T06:27:45Z [SPOT-33507C] >>> SENT: bridge cfg get c3c564b91856226c s sampleDurationMs
+2026-12-23T06:27:39.269Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 0
+2026-12-23T06:27:42.277Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 3600000
+2026-12-23T06:27:45.300Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 600000
+
+off, monitor and console (its reads of the old schedule at 06:27:52-53 are left out; read-backs only):
+2026-12-23T06:27:54Z [SPOT-33507C] >>> SENT: bridge cfg set c3c564b91856226c s u sampleIntervalMs 5400000
+2026-12-23T06:27:55Z [SPOT-33507C] >>> SENT: bridge cfg set c3c564b91856226c s u sampleDurationMs 120000
+2026-12-23T06:27:57Z [SPOT-33507C] >>> SENT: bridge cfg set c3c564b91856226c s u bridgePowerControllerEnabled 1
+2026-12-23T06:27:58Z [SPOT-33507C] >>> SENT: bridge cfg commit c3c564b91856226c s
+2026-12-23T06:27:55.144Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 5400000
+2026-12-23T06:27:56.757Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 120000
+2026-12-23T06:27:58.371Z [BRIDGE_CFG] [INFO] Node ID: 0000000000000000 Partition: system Value: 1
 2026-12-23T06:28:00.113Z [BRIDGE_SYS] [INFO] Bridge bus power: 1
 2026-12-23T06:28:00.171Z [BRIDGE] [INFO] handle_power_states, power on for: 120000
 2026-12-23T06:30:00.113Z [BRIDGE_SYS] [INFO] Bridge bus power: 0
@@ -85,7 +115,7 @@ kernel:
 console, after the hub reset: the Spotter's start banner (06:08:51), then
 2026-12-23T06:08:53Z 1798006132.941 c3c564b91856226c, power | tick: 110272, rtc: 2026-12-23T06:08:52.929, addr: 65, voltage: 23.892799, current: -0.000250
 
-Reading: tick 110272 ms puts the bridge's restart at about 06:07:02, right after `reset`, so the Spotter took commands
-while its output did not reach the Pi. After `reset` the Pi's hub itself failed (-110 errors) until the hub was reset. That points to
-the USB hub or USB driver on nereus000 rather than the Spotter, but does not prove it: the boot lines of the silent boot and
-of a good one look the same.
+Reading: tick 110272 ms puts the bridge's restart at about 06:07:02, right after `reset`, so the Spotter took that line while
+nothing it printed reached the Pi. Whether it took the other two is not shown. The Pi's hub failed after `reset` (-110 errors)
+and worked again after the hub reset. What caused the silence before the `reset` is not shown: up to then the kernel lines
+look like those of a good boot.

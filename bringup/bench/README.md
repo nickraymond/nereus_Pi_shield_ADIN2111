@@ -94,12 +94,14 @@ in `S12_bus_cutoff_1dfe1c5_20261223.txt`. Repeat all of it after a Spotter firmw
 
 **Silent console (open).** After one of three reboots of nereus000 on 2026-12-23 the Spotter still took commands but printed
 nothing, cause unknown. The guard then can't confirm or finish a cut. So don't reboot nereus000 while a shield is on the
-bus, and before a run check that the console log has fresh lines. What brought it back, with nothing on the bus:
+bus, and before a run check that the console log has fresh lines. `reset` and then
+the USB hub reset brought it back, with nothing on the bus. The hub reset alone is not tried yet, so try it first:
 
 ```bash
-echo reset > ~/spotter_logs/SPOT-33507C/cmd.txt        # restarts the Spotter; wait 90 s
 lsusb                                                  # the hub 1a40:0101 must be bus 001 device 002
 sudo python3 -c "import fcntl,os; fcntl.ioctl(os.open('/dev/bus/usb/001/002',os.O_WRONLY),0x5514,0)"   # USB reset
+# no fresh console lines after 1 min? Restart the Spotter, wait 90 s, then reset the hub again (the two lines above):
+echo reset > ~/spotter_logs/SPOT-33507C/cmd.txt
 sudo systemctl reboot                                  # once the console prints again: the hub reset breaks LTE
 ```
 
