@@ -1,0 +1,52 @@
+Cutoff runs on SPOT-33507C with an empty bus, 2026-12-22 (UTC). spotter_bus.py at 60812d4 on nereus000.
+Copied from nereus000 at 19:36 UTC. SELECTED lines, each unedited: left out are the cfg set/get read-backs, the 18-value
+config dumps and most lines before a cut. The full log stays on nereus000: spotter_logs/SPOT-33507C/console_20261222.log.
+First time = when the Pi logged the line, second = the Spotter's clock.
+Current reads about 0 A throughout, so these runs say nothing about cutting a load.
+
+== Guard journal, 18:50 to 19:35, complete (journalctl -u shield-bus-guard) ==
+2026-12-22T18:51:00.387799+00:00 nereus000 systemd[1]: Started shield-bus-guard.service - Cut the Spotter bus when a shield test runs long.
+2026-12-22T18:57:08.551572+00:00 nereus000 python3[1912]: cutting the bus: the run passed its time limit
+2026-12-22T18:57:13.578561+00:00 nereus000 python3[1912]: the shield's Pi did not take a shutdown: cutting anyway
+2026-12-22T18:59:20.625469+00:00 nereus000 python3[1912]: bus off
+
+== Run 1: on --minutes 5, left alone; the guard cuts ==
+2026-12-22T18:52:10Z bridge cfg commit c3c564b91856226c s
+2026-12-22T18:52:11Z 2026-12-22T18:52:10.589Z [BRIDGE_SYS] [INFO] Bridge bus power: 1
+2026-12-22T18:52:11Z 2026-12-22T18:52:10.644Z [BRIDGE] [INFO] handle_power_states, power on for: 4294967295
+2026-12-22T18:57:18Z bridge cfg commit c3c564b91856226c s
+2026-12-22T18:57:20Z 2026-12-22T18:57:19.332Z [BRIDGE_SYS] [INFO] Bridge bus power: 1
+2026-12-22T18:57:20Z 2026-12-22T18:57:19.414Z [BRIDGE] [INFO] handle_power_states, power on for: 120000
+2026-12-22T18:59:20Z 1797965959.339 c3c564b91856226c, power | tick: 120272, rtc: 2026-12-22T18:59:19.304, addr: 65, voltage: 23.896000, current: -0.000250
+2026-12-22T18:59:20Z 2026-12-22T18:59:19.347Z [BRIDGE_SYS] [INFO] Bridge bus power: 0
+2026-12-22T18:59:20Z 2026-12-22T18:59:19.394Z [BRIDGE] [INFO] handle_power_states, power off for: 1849000
+2026-12-22T18:59:30Z 1797965969.335 c3c564b91856226c, power | tick: 130296, rtc: 2026-12-22T18:59:29.324, addr: 65, voltage: 1.054400, current: -0.000250
+2026-12-22T18:59:40Z 1797965979.335 c3c564b91856226c, power | tick: 140296, rtc: 2026-12-22T18:59:39.324, addr: 65, voltage: 0.960000, current: -0.000250
+2026-12-22T19:00:20Z 1797966019.332 c3c564b91856226c, power | tick: 180291, rtc: 2026-12-22T19:00:19.316, addr: 65, voltage: 0.632000, current: -0.000250
+
+== Run 2: on, extend, then off (sent 19:03:31) ==
+2026-12-22T19:03:10Z 2026-12-22T19:03:09.589Z [BRIDGE] [INFO] handle_power_states, power on for: 4294967295
+2026-12-22T19:03:40Z bridge cfg commit c3c564b91856226c s
+2026-12-22T19:03:42Z 2026-12-22T19:03:41.164Z [BRIDGE] [INFO] handle_power_states, power on for: 120000
+2026-12-22T19:05:41Z 1797966341.089 c3c564b91856226c, power | tick: 120274, rtc: 2026-12-22T19:05:41.078, addr: 65, voltage: 23.896000, current: -0.000250
+2026-12-22T19:05:41Z 2026-12-22T19:05:41.109Z [BRIDGE_SYS] [INFO] Bridge bus power: 0
+2026-12-22T19:05:41Z 2026-12-22T19:05:41.148Z [BRIDGE] [INFO] handle_power_states, power off for: 1467000
+2026-12-22T19:05:51Z 1797966351.089 c3c564b91856226c, power | tick: 130274, rtc: 2026-12-22T19:05:51.078, addr: 65, voltage: 1.043200, current: -0.000250
+2026-12-22T19:06:41Z 1797966401.085 c3c564b91856226c, power | tick: 180274, rtc: 2026-12-22T19:06:41.074, addr: 65, voltage: 0.585600, current: -0.000250
+
+== Spotter reset at 19:07:07: the off schedule survives ==
+2026-12-22T19:07:11Z 2026-12-22T19:07:10.585Z [SYS] [INFO] FW Version: v2.16.8
+2026-12-22T19:07:11Z 2026-12-22T19:07:10.585Z [SYS] [INFO] Reset Reason: Debug reset
+2026-12-22T19:07:11Z   Signature support: 1
+2026-12-22T19:07:13Z 2026-12-22T19:07:11.980Z [BRIDGE_SYS] [INFO] Bridge bus power: 1
+2026-12-22T19:07:13Z 2026-12-22T19:07:12.042Z [BRIDGE] [INFO] handle_power_states, power on for: 120000
+2026-12-22T19:07:22Z VersionStr: bridge@v0.13.11
+2026-12-22T19:09:13Z 2026-12-22T19:09:11.964Z [BRIDGE_SYS] [INFO] Bridge bus power: 0
+2026-12-22T19:09:13Z 2026-12-22T19:09:12.023Z [BRIDGE] [INFO] handle_power_states, power off for: 1256000
+
+== Scheduled wake: on and off by itself ==
+2026-12-22T19:30:02Z 2026-12-22T19:30:01.031Z [BRIDGE_SYS] [INFO] Bridge bus power: 1
+2026-12-22T19:30:09Z 2026-12-22T19:30:07.804Z [BRIDGE] [INFO] handle_power_states, power on for: 113000
+2026-12-22T19:32:02Z 2026-12-22T19:32:01.027Z [BRIDGE_SYS] [INFO] Bridge bus power: 0
+2026-12-22T19:32:03Z 2026-12-22T19:32:01.789Z [BRIDGE] [INFO] handle_power_states, power off for: 5287000
+2026-12-22T19:32:13Z 1797967931.875 c3c564b91856226c, power | tick: 1500274, rtc: 2026-12-22T19:32:11.863, addr: 65, voltage: 1.030400, current: -0.000250

@@ -19,6 +19,30 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-22 — Sprint S12 — Spotter bus power and run-too-long cutoff
+
+**Branch:** `sprint/12-bus-guard`
+**Files touched:** new `bringup/bench/` (script, service, example config, tests, README); .gitignore, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick 2026-12-22: power is cut by "controlling the spotter bus on and off via a raspberry pi over ssh", and "You
+need to control if the test runs long". `spotter_bus.py` holds the bus on with a deadline kept on the Pi that has the
+Spotter; its guard service halts the shield's Pi and puts the bus on schedule at the deadline. 14 tests, simulated Spotter.
+**Broke/surprised us:** a cut takes about 2 min (the commit holds the bus on ~120 s), and "off" still wakes every interval.
+**QE round 1 (PR #44):** CHANGES REQUESTED, all 9 findings fixed: an armed run now carries its own target and permission,
+any invalid or lost state is cut, disk and lock faults no longer stop a cut, a scheduled wake halts only a Pi that booted
+in it, plus `release`, `restore`, strict config and an allowlist. 14 → 27 tests.
+**QE round 2 (PR #44):** CHANGES REQUESTED, all 8 findings fixed: `restore` halts the Pi, confirms the bus off and needs
+`--always-on` for a bus nothing cuts; impossible deadlines are cut; an unreadable state is cut once. 35 tests.
+**QE round 3 (PR #44):** APPROVED WITH NITS; all 4 fixed (a remembered cut no longer covers a later run). 37 tests.
+**On the real Spotter (SPOT-33507C, empty bus, guard on nereus000):** a 5 min run left alone was cut by the guard at its
+limit, bus off 131 s after the cut began; a second run, extended and ended with `off`, took 130 s from `off`. The off schedule survived a `reset` and a scheduled wake
+ended by itself after 120 s. Found and fixed: `status` said NOT RUNNING right after an `off`. 40 tests.
+**Spotter update (Nick: "Go forward, we did this on another unit and it works fone"):** v2.16.8 → v2.16.11-3 with dfu-util
+from nereus000, read back identical, settings unchanged, bootloader now development (signature support 0); full backup on
+Nick's Mac. The cutoff runs were repeated on it with the same result. USB hub resets during the flash took nereus000's LTE
+data link down.
+**Next:** the proofs that need a Pi on the bus (`bringup/bench/README.md`).
+
 ## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
 
 **Branch:** `sprint/12-unattended`
