@@ -53,8 +53,8 @@ Spawn the Quality Engineer review of PR #<N> (<sprint>) as a separate session
 (task chip), never a sub-agent; later rounds go to the same session. Put your
 session id in every request so the QE sends its report back to you. Save each
 report to docs/design-review/qe/<sprint>.md, post it on the PR, fix anything it
-hands back and send the next round until it approves; then tell me the verdict.
-Don't merge.
+hands back and send the next round until it approves; then merge it (TRACKER rule
+3.6) and tell me the verdict.
 ```
 
 ## 6 — Layout question (no edits)

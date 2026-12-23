@@ -19,6 +19,17 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-22 — Sprint S12 — Merge rule: QE approval is enough
+
+**Branch:** `sprint/12-merge-rule`
+**Files touched:** CLAUDE.md, TRACKER (rules 3.4–3.6, stale merge lines), DESIGN D58 / D10, PROMPTS §5, QE agent file, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick: "You don't need to keep asking me about merges, you should have a QC agent, if they are maxed out then make
+then run Opus. If it passes QC merge it". The rules said the opposite ("only after both approvals"), so they are changed.
+Nick's KiCad look now applies only to PRs that change KiCad files.
+**Broke/surprised us:** nothing.
+**Next:** the proofs that need a Pi on the bus (`bringup/bench/README.md`).
+
 ## 2026-12-22 — Sprint S12 — Spotter bus power and run-too-long cutoff
 
 **Branch:** `sprint/12-bus-guard`
