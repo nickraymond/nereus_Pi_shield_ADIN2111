@@ -31,9 +31,12 @@ items below, `experiments/nick_raw_routing/`, `nick_raw_routing.*` and `BM_Mote_
       (session message), so Nick never relays. The design agent saves it to
       `docs/design-review/qe/<sprint>.md` and posts it on the PR. CHANGES REQUESTED →
       fix, push, new QE review until APPROVED. Don't edit files while the QE runs.
-   5. **Nick's KiCad review** — only after QE APPROVED. Give copy-pastable
-      commands and say exactly what to look at.
-   6. **Merge** — only after both approvals.
+      If the QE hits its usage limit, run the review on Opus.
+   5. **Nick's KiCad review** — only for PRs that change KiCad files, after QE
+      APPROVED. Give copy-pastable commands and say exactly what to look at.
+   6. **Merge** — as soon as QE has approved the head commit (and Nick the KiCad
+      change, if there is one). Don't ask Nick. Nick, 2026-12-22: "You don't need to
+      keep asking me about merges [...] If it passes QC merge it".
 4. **Feature branch for all new work** — `sprint/<n>-<slug>`. Never commit to main.
 5. **Every sprint ends with a demo Nick can run** — kicad-cli commands that
    produce the ERC report, net diff and PDF, with the expected result.
@@ -816,8 +819,8 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 31 / 31 after QE round 1; bm_core `ll_remove` fix
 - [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
 - [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
-- [~] Spotter bus power for unattended runs, with a cutoff if a test runs long: `bringup/bench/` (Nick 2026-12-22: "You need to control if the test runs long"); 40 tests on a simulated Spotter; PR #44
-- [~] Prove the cutoff on the real Spotter: empty bus done 2026-12-22 (SPOT-33507C), the proofs with a Pi on the bus are open (list in `bringup/bench/README.md`) before the first unattended run
+- [~] Spotter bus power for unattended runs, with a cutoff if a test runs long: `bringup/bench/` (Nick 2026-12-22: "You need to control if the test runs long"); 40 tests on a simulated Spotter; PR #44 merged 2026-12-22 (`48f70ed`)
+- [~] Prove the cutoff on the real Spotter: empty bus done 2026-12-22 (SPOT-33507C, on v2.16.8 and v2.16.11-3), the proofs with a Pi on the bus are open (list in `bringup/bench/README.md`) before the first unattended run
 - [x] Both BM ports in stage 6 (`--setup a` J9, `b` J10), BME280 on Qwiic J3 in stage 2, port LED on + operator check in stage 7 (Nick 2026-12-22, doc comments): PR #42, QE round 1 fixed (LED pin mux + function, per-setup status for stages 6-8), round 2 APPROVED WITH NITS, fixed; PR #42 merged 2026-12-22 (03bb114) after QE round 3 APPROVED
 - [~] Unattended runs (hands-off bench thread, Nick 2026-12-22): `--fitted` (loads and J8 plug stay on, refuses --detailed / --overload) and Q12 from the Spotter console (`record --source`): PR #43, QE round 1 fixed (untested checks keep earlier FAILs and stay out of golden; asks don't wait), rounds 2-3 fixed (open failures survive ERROR runs and clear on a pass), round 4 pending
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS

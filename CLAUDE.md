@@ -4,7 +4,8 @@
 
 This repo runs on the agent discipline in **docs/TRACKER.md**. Before any other
 work: run **/agent-entry** (or follow the Rules for Agents at the top of
-docs/TRACKER.md). Owner and approval gate: **Nick**.
+docs/TRACKER.md). Owner and approval gate: **Nick**. Merges are the exception: a PR that
+passes QE is merged without asking (TRACKER rule 3.6).
 
 Docs map — read per the ritual, don't skip it:
 
@@ -19,7 +20,7 @@ Docs map — read per the ritual, don't skip it:
 - `docs/design-review/sofar_brief.md` — every change from Sofar's mote and why (ships with the board)
 - `pi-shield-checklist.html` — shared visual view of TRACKER; keep it in sync every PR
 - `.claude/agents/quality-engineer.md` — read-only QE reviewer; reviews every PR
-  before Nick's KiCad review (reports in `docs/design-review/qe/`)
+  before it is merged (reports in `docs/design-review/qe/`)
 
 Layout: `Nereus_Pi_Shield_Adin2111/` is the live KiCad project, the board ordered at JLC (DESIGN D57); `tools/check.sh`
 runs every check; `docs/design-review/` holds check outputs;
