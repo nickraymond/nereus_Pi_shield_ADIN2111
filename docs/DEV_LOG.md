@@ -19,6 +19,16 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-23 — Sprint S12 — Raw logs of the bus proofs saved
+
+**Branch:** `sprint/12-proof-logs`
+**Files touched:** new `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** log lines copied from nereus000 for both cuts, the restore and the silent console (asked for in the QE review of PR #47).
+**Broke/surprised us:** the Pi's USB hub gave errors after the `reset` and recovered only with the hub reset, so the silence may be
+the hub or USB driver, not the Spotter. Not proven.
+**Next:** if the console goes silent again, try the hub reset alone first, without `reset`.
+
 ## 2026-12-23 — Sprint S12 — Empty-bus proofs finished; Spotter console went silent once
 
 **Branch:** `sprint/12-bus-proofs`
