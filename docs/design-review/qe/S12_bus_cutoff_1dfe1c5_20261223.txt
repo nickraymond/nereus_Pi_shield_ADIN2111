@@ -1,0 +1,24 @@
+Empty-bus proofs on SPOT-33507C (v2.16.11-3), 2026-12-23 (UTC). spotter_bus.py at 1dfe1c5 on nereus000.
+SHORTENED lines, not raw. The full ones are on nereus000: journalctl -u shield-bus-guard, and
+spotter_logs/SPOT-33507C/console_20261223.log. Current about 0 A: nothing was attached.
+
+== `on --minutes 3` over SSH, connection dropped once the bus was on ==
+06:19:20 guard: cutting the bus: the run passed its time limit
+06:19:25 guard: the shield's Pi did not take a shutdown: cutting anyway
+06:21:31 Bridge bus power: 0
+06:21:35 guard: bus off
+
+== `on --minutes 15`, then nereus000 rebooted ==
+06:22:31 Bridge bus power: 1 / power on for: 4294967295
+06:23:27 reboot of nereus000 (kernel up 06:23:39)
+06:24:17 guard and monitor started
+06:24:18 guard: cutting the bus: this Pi restarted during the run
+06:26:29 Bridge bus power: 0 / power off for: 3820000
+06:26:31 guard: bus off
+06:26:38 voltage: 1.051200, current: -0.000250
+
+== `restore --always-on` (read back 0, 3600000, 600000), then `off` ==
+06:27:38 Bridge bus power: 1 / power on for: 4294967295 (restore)
+06:28:00 power on for: 120000 (off)
+06:30:00 Bridge bus power: 0 / power off for: 3608000
+06:30:20 voltage: 0.936000, current: -0.000250

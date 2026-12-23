@@ -825,10 +825,12 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
 - [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
 - [~] Spotter bus power for unattended runs, with a cutoff if a test runs long: `bringup/bench/` (Nick 2026-12-22: "You need to control if the test runs long"); 40 tests on a simulated Spotter; PR #44 merged 2026-12-22 (`48f70ed`)
-- [~] Prove the cutoff on the real Spotter: empty bus done 2026-12-22 (SPOT-33507C, on v2.16.8 and v2.16.11-3), the proofs with a Pi on the bus are open (list in `bringup/bench/README.md`) before the first unattended run
+- [~] Prove the cutoff on the real Spotter: empty bus done 2026-12-22 / 23 (SPOT-33507C, incl. dropped SSH and a reboot during a run), the proofs with a Pi on the bus are open (list in `bringup/bench/README.md`) before the first unattended run
 - [x] Both BM ports in stage 6 (`--setup a` J9, `b` J10), BME280 on Qwiic J3 in stage 2, port LED on + operator check in stage 7 (Nick 2026-12-22, doc comments): PR #42, QE round 1 fixed (LED pin mux + function, per-setup status for stages 6-8), round 2 APPROVED WITH NITS, fixed; PR #42 merged 2026-12-22 (03bb114) after QE round 3 APPROVED
 - [x] Unattended runs (hands-off bench thread, Nick 2026-12-22): `--fitted` (loads and J8 plug stay on, refuses --detailed / --overload) and Q12 from the Spotter console (`record --source`): PR #43, QE round 1 fixed (untested checks keep earlier FAILs and stay out of golden; asks don't wait), rounds 2-3 fixed (open failures survive ERROR runs and clear on a pass), round 4 APPROVED; merged 2026-12-22 (`11506ef`)
-- [~] One command for a whole unattended run (Nick 2026-12-23: "I'd rather you try than wait for me and not work on code"): `bringup/bench/run_board.py`, bus on → stages 1–5 → results → bus off; refuses a board without a bench first power; 24 tests with stand-ins for the Spotter and SSH, not run on nereus000 or with a Pi yet
+- [~] One command for a whole unattended run (Nick 2026-12-23: "I'd rather you try than wait for me and not work on code"): `bringup/bench/run_board.py`, bus on → stages 1–5 → results → bus off; refuses a board without a bench first power; 24 tests with stand-ins for the Spotter and SSH; PR #46 merged 2026-12-23 (`1dfe1c5`); not run on nereus000 or with a Pi yet
+- [ ] SPOT-33507C's console can go silent after a reboot of nereus000 (seen once in three on 2026-12-23, firmware v2.16.11-3); cause unknown, recovery in `bringup/bench/README.md`
+- [ ] Before a shield goes on that bus: the guard sends its cut even when the console prints nothing (today it stops at the missing read-back); raw log lines of the 2026-12-23 proofs saved (QE PR #47)
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---
