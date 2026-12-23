@@ -19,6 +19,18 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-23 — Sprint S12 — The guard cuts even when the console is silent
+
+**Branch:** `sprint/12-blind-cut`
+**Files touched:** `bringup/bench/` (spotter_bus.py, tests, README); TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** from the QE review of PR #47. When the Spotter prints nothing, the guard now sends the cut without a read-back
+and says NOT CONFIRMED until the console answers. It sends it again after 30 min (`blind_s`), or as soon as the console is back
+and doesn't show the bus off. Every commit holds the bus on for about 2 min, so it is not repeated faster.
+**Broke/surprised us:** the monitor empties `cmd.txt` before it writes to the port, so the cut counts as sent only once its
+`events.log` says so for every line (QE round 1).
+**Next:** `run_board.py --sim` on nereus004 once key login works there.
+
 ## 2026-12-23 — Sprint S12 — Empty-bus proofs finished; Spotter console went silent once
 
 **Branch:** `sprint/12-bus-proofs`
