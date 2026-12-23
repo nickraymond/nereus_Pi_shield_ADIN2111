@@ -79,8 +79,8 @@ in `S12_bus_cutoff_1dfe1c5_20261223.txt`. Repeat all of it after a Spotter firmw
 
 - [ ] `on --minutes 5`, then leave it: the guard halts the Pi and the bus reads 0 V at the shield. *Guard cut by itself at
       the limit, 23.9 V to 1.05 V within 10 s of switching off, 0.63 V after 60 s; Pi halt and 0 V at a shield still open*
-- [x] The same with the SSH session killed (2026-12-23, empty bus)
-- [ ] The same with the shield's Pi hung
+- [x] The guard still cuts with the SSH session killed (2026-12-23, empty bus)
+- [ ] The guard still cuts with the shield's Pi hung
 - [x] Reboot this Pi during a run: the bus is cut when it is back (2026-12-23, empty bus: cut started 39 s after boot, bus
       off 3 min after the reboot command)
 - [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted. *Accepted; the
@@ -102,6 +102,11 @@ lsusb                                                  # the hub 1a40:0101 must 
 sudo python3 -c "import fcntl,os; fcntl.ioctl(os.open('/dev/bus/usb/001/002',os.O_WRONLY),0x5514,0)"   # USB reset
 sudo systemctl reboot                                  # once the console prints again: the hub reset breaks LTE
 ```
+
+Then check for fresh console lines again: that last reboot is the step that silenced it before. None: start over.
+
+With a shield on the bus, don't start with `reset`: it power-cycles the bus. First shut the shield's Pi down over SSH
+(`ssh pi@<shield Pi IP> sudo -n systemctl poweroff`), then do the steps above. The bus stays on until the console is back.
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.
