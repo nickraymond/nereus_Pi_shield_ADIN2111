@@ -26,6 +26,7 @@ what broke, what's next.*
 **ERC:** n/a  ·  **Net diff:** n/a
 **Done:** Nick: "I'd rather you try than wait for me and not work on code", read as the go for this bite. `run_board.py` ties the
 Spotter bus to the test app: bus on, Q12 from the Spotter, stages 1-5 `--fitted`, results copied, bus off on every way out.
+`spotter_bus.py` changed too: `off(only=...)` cuts one named run, and the "cutting" state keeps the run's start and boot id.
 **Broke/surprised us:** nothing.
 **Next:** its dry run (`--sim`) on nereus004 once key login works there.
 
