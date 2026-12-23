@@ -20,8 +20,10 @@ import statistics
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import time
+import traceback
 
 import spotter_bus as sb
 
@@ -37,6 +39,7 @@ DEFAULTS = {
     "max_bus_ma": 400,     # bringup/README.md: supply limit from stage 0c on
 }
 TICK_S = 1.0
+BOARD = r"NS-(0[1-9]|1\d|20)"
 READING = re.compile(r"power \| tick: .*?voltage: (-?[\d.]+), current: (-?[\d.]+)")
 
 
@@ -50,7 +53,7 @@ def load(path):
     for k, default in DEFAULTS.items():
         v = run[k]
         if isinstance(default, list):
-            ok = isinstance(v, list) and all(isinstance(x, str) and re.fullmatch(r"NS-\d\d", x) for x in v)
+            ok = isinstance(v, list) and all(isinstance(x, str) and re.fullmatch(BOARD, x) for x in v)
         elif isinstance(default, str):
             ok = isinstance(v, str) and re.fullmatch(r"[\w./-]+", v)  # goes into a remote shell command
         else:
@@ -70,7 +73,6 @@ class Run:
         self.bus = bus or sb.Bus(cfg, say)
         self.mark = None          # console position at power on
         self.over = None          # the reading that went over max_bus_ma
-        self.silent = False       # the Spotter stopped printing readings
         self.look_at = 0
         self.seen, self.seen_at = 0, 0    # readings since power on, and when the last one came
 
@@ -129,7 +131,6 @@ class Run:
             self.look_at = time.monotonic() + TICK_S  # reading the log is work on a Zero 2 W
             got = readings_ma(self.lines(), self.cfg["bridge"])
             if self.mark and len(got) == self.seen and time.monotonic() - self.seen_at > self.run["silent_s"]:
-                self.silent = True
                 raise RunError("no reading from the Spotter for %g s: its console may be dead, and then nothing can cut "
                                "the bus" % self.run["silent_s"])
             if len(got) != self.seen:
@@ -155,108 +156,112 @@ class Run:
         return "cd %s/bringup && %spython3 -m shieldtest %s" % (self.run["dut_repo"], prefix, args)
 
     def test(self, seconds):
+        """Run the stages; returns the name of the run's folder."""
         args = "run --board %s --from %s --to %s --fitted --no-tty" % ((self.board,) + tuple(self.stages))
         if self.sim:
             args += " --sim --auto-answer"
-        return self.remote(self.shieldtest(args, "sudo -n timeout -k 30 %d " % seconds), seconds + 45, echo=True)[0]
+        code, out = self.remote(self.shieldtest(args, "sudo -n timeout -k 30 %d " % seconds), seconds + 45, echo=True)
+        started = re.search(r"^Board %s, stages .*, log \S*/([\w-]+)$" % self.board, out, re.M)
+        if code not in (0, 1) or not started:  # 255 = ssh lost, 124 / 137 = out of time
+            raise RunError("the test did not run to its end (exit %d); what there is, is on %s" % (code, self.cfg["dut"]))
+        return started.group(1)
 
-    def fetch(self):
-        """Copy the board's folder here (tar over SSH, so nothing extra is needed on either Pi)."""
+    def fetch(self, run_dir):
+        """Copy the board's folder here (tar over SSH, so nothing extra is needed on either Pi). Returns this run's."""
         data = self.run["dut_data"] + ("/sim" if self.sim else "")
         dest = os.path.join(self.run["results_dir"], "sim") if self.sim else self.run["results_dir"]
         os.makedirs(dest, exist_ok=True)
-        p = subprocess.Popen(self.ssh_args("tar -C %s -cf - %s" % (data, self.board)), stdin=subprocess.DEVNULL,
-                             stdout=subprocess.PIPE)
-        timer = threading.Timer(self.run["fetch_s"] / 2, p.kill)
-        timer.start()
-        try:
-            with tarfile.open(fileobj=p.stdout, mode="r|") as t:
+        with tempfile.TemporaryFile(dir=dest) as f:
+            p = subprocess.Popen(self.ssh_args("tar -C %s -cf - %s" % (data, self.board)), stdin=subprocess.DEVNULL, stdout=f)
+            end = time.monotonic() + self.run["fetch_s"] / 2
+            try:
+                while p.poll() is None:
+                    self.check_current()
+                    if time.monotonic() > end:
+                        raise RunError("copying the results took more than %g s; they are still on %s"
+                                       % (self.run["fetch_s"] / 2, self.cfg["dut"]))
+                    time.sleep(min(TICK_S, 0.2))
+            finally:
+                if p.poll() is None:
+                    p.kill()
+                p.wait()
+            if p.returncode:
+                raise RunError("results not fetched, tar ended with %d; they are still on %s"
+                               % (p.returncode, self.cfg["dut"]))
+            f.seek(0)
+            with tarfile.open(fileobj=f) as t:
                 t.extractall(dest, filter="data")
-        except tarfile.TarError as e:
-            raise RunError("results not fetched, they are still on %s: %s" % (self.cfg["dut"], e))
-        finally:
-            timer.cancel()
-            p.stdout.close()
-            p.wait()
-        if p.returncode:
-            raise RunError("results not complete, tar ended with %d; they are still on %s" % (p.returncode, self.cfg["dut"]))
-        return os.path.join(dest, self.board)
+        return os.path.join(dest, self.board, run_dir)
 
     def summary(self, folder):
-        with open(os.path.join(folder, "latest.json")) as f:
-            stages = json.load(f)["stages"]
-        for k in sorted(stages, key=lambda x: (int(re.match(r"\d+", x).group()), x)):
-            s = stages[k]
-            self.say("stage %s: %s  %s%s" % (k, s["status"], s["at"], "  failed: " + ", ".join(s["failed"]) if s["failed"] else ""))
+        """Print this run's stages; True if it passed."""
+        with open(os.path.join(folder, "results.json")) as f:
+            res = json.load(f)
+        for k, s in res["stages"].items():
+            self.say("stage %s: %s%s" % (k, s["status"], "  failed: " + ", ".join(s["failed"]) if s["failed"] else ""))
+        return res["status"] == "PASS"
 
     def seconds_left(self):
         st = self.bus.state()
-        if st["mode"] != "armed":
-            raise RunError("the run is no longer armed (%s): the guard may have cut it" % st["mode"])
+        if st["mode"] != "armed" or not self.bus.same_run(st, self.bus.armed):
+            raise RunError("this run is no longer armed: it was cut or ended with off")
         return st["deadline"] - sb.boottime() - self.run["fetch_s"]
 
     def go(self, minutes):
+        """True if the board passed. Every way out cuts the bus, but only this run's."""
         if self.sim:
             self.wait_up()
-            code = self.test(600)
-            self.summary(self.fetch())
-            return code
+            return self.summary(self.fetch(self.test(600)))
         if self.board not in self.run["boards_ok"]:
             raise RunError("%s is not in boards_ok: its first power (stage 0) goes on the bench supply, not the Spotter"
                            % self.board)
         if minutes * 60 <= self.run["boot_s"] + self.run["idle_s"] + self.run["fetch_s"] + 60:
             raise RunError("--minutes %g leaves no time for the test" % minutes)
-        t0 = sb.boottime()
         self.mark = self.bus.console().mark()
+        passed = error = None
         try:
-            self.bus.on(minutes)
-            self.seen_at = time.monotonic()
-            self.wait_up()
-            q12 = self.idle_current()
-            self.say("bus current, Pi idle: %.0f mA" % q12)
-            code, out = self.remote(self.shieldtest('record --board %s --key Q12 --value %.1f --source "spotter console"'
-                                                    % (self.board, q12)), 60)
-            if code:
-                raise RunError("could not record Q12: %s" % out.strip())
-            left = self.seconds_left()
-            if left < 60:
-                raise RunError("only %.0f s left for the test" % left)
-            code, error = 1, None
+            passed = self.powered(minutes)
+        except BaseException as e:  # Stopped included: kept for after the cut
+            error = e
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+            signal.signal(s, signal.SIG_IGN)  # a second Ctrl-C must not stop the cut
+        if self.bus.armed:
             try:
-                code = self.test(int(left))
-            except RunError as e:
-                error = e
-            if self.over is None and not self.silent:  # else cut first: the results stay on the shield's Pi
-                try:
-                    folder = self.fetch()
-                    self.save_bus_log(folder)
-                    self.summary(folder)
-                except (RunError, OSError, ValueError, KeyError) as e:
-                    error = RunError("%s; %s" % (error, e)) if error else e
-            if error:
-                raise error
-            return code
-        finally:
-            self.off(t0)
+                self.bus.off(only=self.bus.armed)
+            except Exception as e:
+                raise RunError("%sTHE CUT FAILED, the guard keeps trying: %s" % ("%s; " % error if error else "", e)) from error
+        if error:
+            raise error
+        self.look_at = 0
+        self.check_current()  # readings that came in after the test
+        return passed
 
-    def save_bus_log(self, folder):
+    def powered(self, minutes):
+        self.bus.on(minutes)
+        self.seen_at = time.monotonic()
+        self.wait_up()
+        q12 = self.idle_current()
+        self.say("bus current, Pi idle: %.0f mA" % q12)
+        code, out = self.remote(self.shieldtest('record --board %s --key Q12 --value %.1f --source "spotter console"'
+                                                % (self.board, q12)), 60)
+        if code:
+            raise RunError("could not record Q12: %s" % out.strip())
+        left = self.seconds_left()
+        if left < 60:
+            raise RunError("only %.0f s left for the test" % left)
+        folder = self.fetch(self.test(int(left)))
         name = "bus_%s.log" % time.strftime("%Y-%m-%dT%H-%M-%S", time.gmtime())
         with open(os.path.join(folder, name), "w") as f:
             f.write("".join(x + "\n" for x in self.lines() if self.cfg["bridge"] in x or "Bridge bus power" in x))
+        return self.summary(folder)
 
-    def off(self, t0):
-        """Cut, but only a run that this script armed: `on` also fails when somebody else's run is live."""
-        st = self.bus.state()
-        if st["mode"] == "armed" and st["start"] < t0:
-            return
-        if st["mode"] in ("armed", "cutting"):
-            for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-                signal.signal(s, signal.SIG_IGN)  # a second Ctrl-C must not stop the cut
-            self.bus.off()
+
+class Stopped(BaseException):
+    """A signal. Not an Exception, so that no retry loop takes it for a Pi that is not up yet."""
 
 
 def interrupted(signum, frame):
-    raise RunError("stopped by signal %d" % signum)
+    raise Stopped("stopped by signal %d" % signum)
 
 
 def main(argv=None):
@@ -270,17 +275,20 @@ def main(argv=None):
     a = ap.parse_args(argv)
     say = lambda s: print(s, flush=True)
     for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
-        signal.signal(s, interrupted)
+        if signal.getsignal(s) != signal.SIG_IGN:  # nohup ignores SIGHUP: leave it so
+            signal.signal(s, interrupted)
     try:
-        if not re.fullmatch(r"NS-\d\d", a.board):
+        if not re.fullmatch(BOARD, a.board):
             raise RunError("board id %r: use NS-01 .. NS-20" % a.board)
         cfg, run = load(a.config)
-        code = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say).go(a.minutes)
-        say("RUN %s: %s" % (a.board, "PASS" if code == 0 else "NOT PASSED (shieldtest exit %d)" % code))
-        return 0 if code == 0 else 1
-    except (RunError, sb.BusError, OSError, ValueError) as e:
+        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say).go(a.minutes)
+        say("RUN %s: %s" % (a.board, "PASS" if passed else "NOT PASSED"))
+        return 0 if passed else 1
+    except (Stopped, RunError, sb.BusError) as e:
         print("run_board: %s" % e, file=sys.stderr, flush=True)
-        return 2
+    except Exception:  # anything unexpected is a failed run (2), never "a stage did not pass" (1)
+        traceback.print_exc()
+    return 2
 
 
 if __name__ == "__main__":

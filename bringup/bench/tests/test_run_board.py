@@ -20,6 +20,7 @@ SSH = """#!/bin/sh
 [ -e "$FAKE_HOME/up" ] || exit 255
 for last; do :; done
 export HOME="$FAKE_HOME" SHIELDTEST_DATA="$FAKE_HOME/data"
+case "$last" in tar*) sleep "${TAR_S:-0}";; esac
 cd "$FAKE_HOME" && exec sh -c "$last"
 """
 SUDO = """#!/bin/sh
@@ -32,13 +33,15 @@ home = os.environ["HOME"]
 with open(home + "/calls", "a") as f:
     f.write(" ".join(sys.argv[1:]) + "\\n")
 if sys.argv[1] == "run":
-    print("Board running", flush=True)
+    print("Board NS-01, stages 1,2, log %s/data/NS-01/new_s1-5" % home, flush=True)
     time.sleep(float(os.environ.get("STUB_S", "0.1")))
-    os.makedirs(home + "/data/NS-01", exist_ok=True)
+    if "STUB_EXIT" in os.environ:
+        sys.exit(int(os.environ["STUB_EXIT"]))
+    os.makedirs(home + "/data/NS-01/new_s1-5", exist_ok=True)
     fail = os.environ.get("STUB_FAIL")
-    s = {"status": "FAIL" if fail else "PASS", "at": "now", "failed": ["S1_x"] if fail else []}
-    with open(home + "/data/NS-01/latest.json", "w") as f:
-        json.dump({"stages": {"1": s}}, f)
+    status = "FAIL" if fail else "PASS"
+    with open(home + "/data/NS-01/new_s1-5/results.json", "w") as f:
+        json.dump({"status": status, "stages": {"1": {"status": status, "failed": ["S1_x"] if fail else []}}}, f)
     sys.exit(1 if fail else 0)
 """
 
@@ -100,12 +103,12 @@ class TestRunBoard(base.TestBus):
 
     def test_whole_run(self):
         self.start_guard()
-        self.assertEqual(self.runner().go(3), 0)
+        self.assertTrue(self.runner().go(3))
         self.assertIn("record --board NS-01 --key Q12 --value 88.0 --source spotter console", self.calls())
         self.assertIn("run --board NS-01 --from 1 --to 5 --fitted --no-tty", self.calls())
-        self.assertIn("stage 1: PASS  now", self.said)
-        files = os.listdir(os.path.join(self.run_cfg["results_dir"], "NS-01"))
-        self.assertIn("latest.json", files)
+        self.assertIn("stage 1: PASS", self.said)
+        files = os.listdir(os.path.join(self.run_cfg["results_dir"], "NS-01/new_s1-5"))
+        self.assertIn("results.json", files)
         self.assertTrue([x for x in files if x.startswith("bus_")])
         self.assertEqual(self.bus.state()["mode"], "off")
         self.assertEqual(self.spot.keys[sb.CONTROL], 1)
@@ -119,8 +122,8 @@ class TestRunBoard(base.TestBus):
     def test_failed_board_still_ends_with_results_and_the_bus_off(self):
         self.start_guard()
         with mock.patch.dict(os.environ, STUB_FAIL="1"):
-            self.assertEqual(self.runner().go(3), 1)
-        self.assertIn("stage 1: FAIL  now  failed: S1_x", self.said)
+            self.assertFalse(self.runner().go(3))
+        self.assertIn("stage 1: FAIL  failed: S1_x", self.said)
         self.assertEqual(self.bus.state()["mode"], "off")
 
     def test_pi_that_never_boots(self):
@@ -174,7 +177,7 @@ class TestRunBoard(base.TestBus):
         self.start_guard()
         r = self.runner()
         r.test = lambda s: (self.bus._save(self.bus.path, dict(self.bus.state(), deadline=sb.boottime())),
-                            self.until_off(), 1)[-1]
+                            self.until_off(), "new_s1-5")[-1]
         with self.assertRaisesRegex(rb.RunError, "still on"):
             r.go(3)
         self.assertEqual(self.commits(), 2)  # one on, one cut: no second cut by the script
@@ -191,16 +194,104 @@ class TestRunBoard(base.TestBus):
             self.runner().go(1)
         self.assertEqual(self.spot.sent, [])
 
-    def test_signal_ends_with_the_bus_off(self):
+    def start_script(self, **env):
         cfg = os.path.join(self.tmp.name, "c.json")
         with open(cfg, "w") as f:
             json.dump(dict(self.cfg, **dict(self.run_cfg, settle_s=0.01)), f)
         self.start_guard()
-        code = ("import sys; sys.path.insert(0, %r); import spotter_bus as sb, run_board as rb; sb.ALLOWED.add('SPOT-TEST');"
+        dut = env.pop("prefix", "")
+        code = (dut + "import sys; sys.path.insert(0, %r); import spotter_bus as sb, run_board as rb; sb.ALLOWED.add('SPOT-TEST');"
                 "sb.Bus.dut_answers = lambda s: False; rb.TICK_S = 0.02;"
                 "sys.exit(rb.main(['--config', %r, '--board', 'NS-01', '--minutes', '3']))" % (os.path.dirname(rb.__file__), cfg))
-        p = subprocess.Popen([sys.executable, "-c", code], env=dict(os.environ, STUB_S="20"), stderr=subprocess.PIPE,
+        p = subprocess.Popen([sys.executable, "-c", code], env=dict(os.environ, **env), stderr=subprocess.PIPE,
                              stdout=subprocess.DEVNULL, text=True)
+        return p
+
+    # QE round 1: a run armed by somebody else, before or after this one, is never cut
+    def test_only_its_own_run_is_cut(self):
+        self.start_guard()
+        r = self.runner()
+
+        def replaced(seconds):
+            self.bus.off()
+            other = self.make()
+            other.on(9)
+            self.theirs = other.armed
+            return "new_s1-5"
+        r.test = replaced
+        with self.assertRaises(rb.RunError):
+            r.go(3)
+        self.assertTrue(self.bus.same_run(self.bus.state(), self.theirs))
+        self.assertEqual(self.spot.keys[sb.CONTROL], 0)
+
+    def test_run_armed_while_this_one_starts_is_left_alone(self):
+        self.start_guard()
+        r = self.runner()
+        with mock.patch.object(self.bus, "need_guard", lambda: self.arm(600)), self.assertRaisesRegex(sb.BusError, "already armed"):
+            r.go(3)
+        self.assertEqual(self.bus.state()["mode"], "armed")
+        self.assertEqual(self.commits(), 0)
+
+    def test_signal_while_the_pi_boots(self):
+        self.dead = True
+        p = self.start_script()
+        self.until(lambda: self.commits() == 1, 10)
+        time.sleep(0.3)
+        p.send_signal(signal.SIGTERM)
+        self.assertIn("stopped by signal 15", p.communicate(timeout=15)[1])
+        self.assertEqual(self.bus.state()["mode"], "off")
+
+    def test_nohup_run_survives_a_hangup(self):
+        p = self.start_script(prefix="import signal; signal.signal(signal.SIGHUP, signal.SIG_IGN);", STUB_S="1")
+        self.until(lambda: "run --board" in self.calls(), 10)
+        p.send_signal(signal.SIGHUP)
+        self.assertEqual(p.communicate(timeout=20)[1], "")
+        self.assertEqual(p.returncode, 0)
+
+    def test_high_current_while_results_are_copied(self):
+        self.start_guard()
+        r = self.runner()
+        test = r.test
+        r.test = lambda s: (test(s), setattr(self, "ma", 900.0))[0]
+        t0 = time.monotonic()
+        with mock.patch.dict(os.environ, TAR_S="20"), self.assertRaisesRegex(rb.RunError, "900 mA is above"):
+            r.go(3)
+        self.assertLess(time.monotonic() - t0, 10)
+        self.assertEqual(self.bus.state()["mode"], "off")
+
+    def test_high_current_after_the_copy_is_not_a_pass(self):
+        self.start_guard()
+        r = self.runner()
+        summary = r.summary
+        r.summary = lambda f: (summary(f), setattr(self, "ma", 900.0), time.sleep(0.2))[0]
+        with self.assertRaisesRegex(rb.RunError, "900 mA is above"):
+            r.go(3)
+
+    def test_lost_ssh_is_not_a_failed_board(self):
+        self.start_guard()
+        for code in ("255", "124"):
+            with mock.patch.dict(os.environ, STUB_EXIT=code), self.assertRaisesRegex(rb.RunError, "exit " + code):
+                self.runner().go(3)
+            self.assertEqual(self.bus.state()["mode"], "off")
+
+    def test_failed_cut_keeps_the_first_reason(self):
+        self.start_guard()
+        r = self.runner()
+        r.test = lambda s: (setattr(self.spot, "deaf", True), self.boom())
+        with self.assertRaisesRegex(rb.RunError, "first reason; THE CUT FAILED"):
+            r.go(3)
+
+    def boom(self):
+        raise rb.RunError("first reason")
+
+    def test_unexpected_error_is_exit_2(self):
+        with mock.patch.object(rb, "load", side_effect=KeyError("x")), mock.patch("traceback.print_exc"):
+            self.assertEqual(rb.main(["--board", "NS-01"]), 2)
+        with mock.patch("sys.stderr"):
+            self.assertEqual(rb.main(["--board", "NS-21"]), 2)
+
+    def test_signal_ends_with_the_bus_off(self):
+        p = self.start_script(STUB_S="20")
         self.until(lambda: "run --board" in self.calls(), 10)
         p.send_signal(signal.SIGTERM)
         self.assertIn("stopped by signal 15", p.communicate(timeout=15)[1])
@@ -213,14 +304,14 @@ class TestRunBoard(base.TestBus):
         open(os.path.join(self.home, "up"), "w").close()
         r = self.runner()
         r.sim = True
-        self.assertEqual(r.go(30), 0)
+        self.assertTrue(r.go(30))
         self.assertIn("stage 5: PASS", " ".join(self.said))
         self.assertTrue(os.path.exists(os.path.join(self.run_cfg["results_dir"], "sim/NS-01/latest.json")))
         self.assertEqual(self.spot.sent, [])
 
     def test_config_values_are_checked(self):
         p = os.path.join(self.tmp.name, "c.json")
-        for bad in ({"boards_ok": "NS-01"}, {"boards_ok": ["all"]}, {"dut_repo": "x; reboot"}, {"max_bus_ma": 0}):
+        for bad in ({"boards_ok": "NS-01"}, {"boards_ok": ["all"]}, {"boards_ok": ["NS-21"]}, {"dut_repo": "x; reboot"}, {"max_bus_ma": 0}):
             with open(p, "w") as f:
                 json.dump(dict(self.cfg, settle_s=1, **bad), f)
             with self.assertRaisesRegex(rb.RunError, "bad value"):

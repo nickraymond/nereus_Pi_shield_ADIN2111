@@ -47,14 +47,16 @@ nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
 ```
 
 - A board runs only if its id is in `boards_ok` in `spotter_bus.json`. Add it once its first power (stage 0) has passed on
-  the bench supply, and its readings are imported on the shield's Pi.
+  the bench supply, and its readings are imported on the shield's Pi. The script can't see which board is plugged in: check
+  the label when swapping boards.
 - It watches the Spotter's current reading (every 10 s) and cuts the bus above `max_bus_ma` (400, the supply limit from
   stage 0c on). That is slow, and the bridge holds the bus on for about 2 min after a cut starts: it does not replace a
   current limit.
 - It also stops when the Spotter prints no reading for 60 s: a silent console can't switch the bus, so the cut may fail and
   then stays with the guard, which retries until the console is back.
 - Results go to `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/<board>/` on this Pi, with the Spotter's readings of the run
-  as `bus_<time>.log`. Exit code: 0 passed, 1 a stage did not pass, 2 the run itself failed.
+  as `bus_<time>.log`. Exit code: 0 passed, 1 a stage did not pass, 2 the run itself failed
+  (whatever results there are stay on the shield's Pi).
 - The bus is cut on every way out, also on a signal. If the script is killed outright, the guard cuts at the deadline.
 
 ## By hand
