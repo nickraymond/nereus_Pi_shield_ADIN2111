@@ -148,6 +148,23 @@ class Console:
             time.sleep(POLL_S)
         return mark
 
+    def send_proven(self, line):
+        """send(), then see the monitor report it. It empties cmd.txt before it writes to the port, so a line can still be
+        lost there; it logs SENT only once the port took it."""
+        events = os.path.join(self.cfg["log_root"], "events.log")
+        want = "[%s] >>> SENT: %s" % (self.cfg["spotter"], line)
+        pos = os.path.getsize(events)
+        mark = self.send(line)
+        end = time.monotonic() + self.cfg["reply_s"]
+        while True:
+            with open(events, "rb") as f:
+                f.seek(pos)
+                if any(x.endswith(want) for x in f.read().decode("utf-8", "replace").splitlines()):
+                    return mark
+            if time.monotonic() > end:
+                raise BusError("the monitor did not report %r as sent" % line)
+            time.sleep(POLL_S)
+
     def wait(self, mark, test, timeout):
         end = time.monotonic() + timeout
         while True:
@@ -211,6 +228,7 @@ class Bus:
         self.beat = os.path.join(d, "guard.json")
         self.live = None   # target of the last armed or unfinished run seen, in case the state file is lost
         self.done = None   # raw state file whose run was cut although the new state could not be saved
+        self.blind = None  # a cut sent to a silent console, in case the state cannot be saved
         self.armed = None  # the state this object's `on` armed: names that run for off(only=...)
         self.lock_s = None  # tests set it; otherwise lock_time()
 
@@ -218,7 +236,7 @@ class Bus:
         """Above the longest healthy action: every console step at its full timeout, both waits, three ssh calls."""
         c = self.cfg
         return self.lock_s or 1.5 * (c["cut_s"] + c["on_s"] + c["settle_s"] + 3 * c["ssh_s"]
-                                     + 10 * (c["consume_s"] + c["reply_s"]) + 4 * c["set_s"])
+                                     + 14 * (c["consume_s"] + c["reply_s"]) + 4 * c["set_s"])
 
     # --- state -----------------------------------------------------------------------------
     @contextlib.contextmanager
@@ -470,12 +488,13 @@ class Bus:
                 raise BusError("no usable config and no saved run: cannot tell which Spotter to cut")
             cutting = {"mode": "cutting", "reason": reason, "target": {k: cfg[k] for k in TARGET},
                        "boot": st.get("boot"), "start": st.get("start")}
-            if self._blind_cut_worked(con, st):
+            run = [st.get("boot"), st.get("start")]
+            if self._blind_cut_worked(con, st, run):
                 self._cut_done(reason)
                 return
             self.say("cutting the bus: %s" % reason)
             self._try_save(cutting)
-            before, blind = con.mark(), False
+            before, mark = con.mark(), None
             if self.halt_dut(cfg["dut"]):
                 time.sleep(cfg["settle_s"])
             else:
@@ -495,18 +514,21 @@ class Bus:
             except BusError:
                 if printed(con.since(before)):
                     raise
-                # Seen on SPOT-33507C, 2026-12-23: it took commands but printed nothing. Without the commit nothing would
-                # be cut, so send it unread. Once: every commit holds the bus on for another ~120 s
+                # Seen on SPOT-33507C, 2026-12-23: it printed nothing but took a `reset`. Without the commit nothing would
+                # be cut, so send it unread. Every commit holds the bus on for another ~120 s, so not again at once.
+                # Any line the port did not take raises here: no commit, or no record, and the guard tries again
                 self.say("the Spotter prints nothing: sending the cut without a read-back")
-                blind = True
-            mark = con.commit()
-            if blind:  # only now: had the monitor not taken the line, the next try must send it
-                self._try_save(dict(cutting, blind={"boot": boot_id(), "t": boottime(), "mark": before}))
-            self._wait_off(con, mark)
+                for key, value in ((INTERVAL, cfg["off_interval_ms"]), (DURATION, cfg["off_duration_ms"]), (CONTROL, 1)):
+                    con.send_proven("bridge cfg set %s s u %s %d" % (cfg["bridge"], key, value))
+                    time.sleep(cfg["set_s"])
+                mark = con.send_proven("bridge cfg commit %s s" % cfg["bridge"])
+                self.blind = {"boot": boot_id(), "t": boottime(), "mark": mark, "run": run}
+                self._try_save(dict(cutting, blind=self.blind))
+            self._wait_off(con, mark or con.commit())
             self._cut_done(reason)
 
     def _cut_done(self, reason):
-        self.live = None
+        self.live = self.blind = None
         if not self._try_save({"mode": "off", "reason": reason}):
             try:
                 self.done = self._raw()
@@ -514,17 +536,20 @@ class Bus:
                 self.done = UNREADABLE
         self.say("bus off")
 
-    def _blind_cut_worked(self, con, st):
+    def _blind_cut_worked(self, con, st, run):
         """After a cut sent to a silent console: True once it prints that the bus is off, False when the cut must be sent
         (again). In between it raises: the cut may have worked, and sending it again would power the bus for ~2 min."""
+        b = st.get("blind") or (self.blind if self.blind and self.blind["run"] == run else None)
+        if not b:
+            return False
         try:
-            b = st["blind"]
             lines, age = con.since(b["mark"]), boottime() - b["t"] if b["boot"] == boot_id() else math.inf
         except (KeyError, TypeError, ValueError, OSError):
             return False
         if printed(lines):
-            return bus_state(lines) == "0"
+            return is_off(lines)
         if age < self.cfg["blind_s"]:
+            self.halt_dut(con.cfg["dut"])  # a scheduled wake may have booted it
             raise BusError("BUS NOT CONFIRMED OFF: the cut was sent %.0f min ago, the Spotter's console prints nothing"
                            % (age / 60))
         return False
@@ -581,7 +606,7 @@ class Bus:
             self.live = st["target"]
             self.done = None  # that memory was for an earlier run
         elif st["mode"] in ("off", "released"):
-            self.live = None
+            self.live = self.blind = None
         reason = self.due(st)
         if reason:
             if time.monotonic() >= self.retry_at:

@@ -27,7 +27,9 @@ class FakeSpotter(threading.Thread):
         self.staged, self.sent = {}, []
         self.off_at, self.stop, self.deaf, self.refuse, self.stuck_on = None, False, False, None, False
         self.lose_commit = self.silent = False
+        self.lose = lambda line: False  # lines the monitor takes from cmd.txt but the port does not
         open(self.cmd, "w").close()
+        open(os.path.join(os.path.dirname(d), "events.log"), "a").close()
         self.log("boot")
 
     def log(self, s):
@@ -47,7 +49,10 @@ class FakeSpotter(threading.Thread):
                     line = f.read().strip()
                     if line:
                         f.truncate(0)
-                        self.handle(line)
+                        if not self.lose(line):
+                            self.handle(line)
+                            with open(os.path.join(os.path.dirname(self.d), "events.log"), "a") as e:
+                                e.write("2026-01-01T00:00:00Z [%s] >>> SENT: %s\n" % (os.path.basename(self.d), line))
             time.sleep(0.003)
 
     def handle(self, line):
@@ -411,7 +416,7 @@ class TestBus(unittest.TestCase):
         time.sleep(0.1)
         self.assertTrue(self.alive())
 
-    # Seen on the real Spotter, 2026-12-23: it takes commands but prints nothing
+    # Seen on the real Spotter, 2026-12-23: it printed nothing, but took a `reset`
     def test_silent_console_still_gets_the_cut_once(self):
         self.cfg["cut_s"] = 0.5
         self.dut_up = True
@@ -421,17 +426,70 @@ class TestBus(unittest.TestCase):
         self.arm(0)
         self.until(lambda: self.spot.keys[sb.CONTROL] == 1)
         self.until(lambda: any("sent 0 min ago" in x for x in self.said))
-        time.sleep(0.6)
-        self.assertEqual(len([x for x in self.spot.sent if "commit" in x]), 1)
-        self.assertGreaterEqual(len(self.halts), 2)  # before the cut, and again when the commit booted the Pi
+        n = len(self.halts)
+        self.assertGreaterEqual(n, 2)  # before the cut, and again when the commit booted the Pi
+        self.until(lambda: len(self.halts) > n + 1)  # and while waiting: a wake may have booted it
+        self.assertEqual(self.commits(), 1)
         self.bus.status()
         self.assertIn("NOT CONFIRMED", self.said[-2])
         with self.assertRaisesRegex(sb.BusError, "NOT CONFIRMED"):
             self.bus.off()
         self.spot.silent = False
-        self.spot.log("[BRIDGE_SYS] Bridge bus power: 0")
+        with open(os.path.join(self.spot.d, "console_20260101.log"), "a") as f:
+            f.write("Bridge bus power: 0\nhandle_power_states, power off for: 3152000\n")
         self.until(lambda: self.bus.state()["mode"] == "off")
-        self.assertEqual(len([x for x in self.spot.sent if "commit" in x]), 1)
+        self.assertEqual(self.commits(), 1)
+
+    def commits(self):
+        return len([x for x in self.spot.sent if "commit" in x])
+
+    def silent_run(self, **cfg):
+        self.cfg.update(cut_s=0.5, **cfg)
+        self.spot.keys[sb.CONTROL] = 0
+        self.spot.silent = True
+
+    # QE PR 48 round 1, finding 1: the monitor empties cmd.txt before it writes to the port
+    def test_blind_cut_lost_on_the_way_is_tried_again_soon(self):
+        for lose in (lambda x: True, lambda x: x.endswith("%s 1" % sb.CONTROL), lambda x: "commit" in x):
+            self.silent_run()
+            self.spot.sent.clear()
+            self.said.clear()
+            self.spot.lose = lose
+            self.arm(0)
+            if not self.thread:
+                self.start_guard()
+            self.until(lambda: any("did not report" in x for x in self.said))
+            self.assertEqual(self.commits(), 0)
+            self.assertNotIn("blind", self.bus.state())
+            self.spot.lose = lambda x: False
+            self.until(lambda: self.commits() == 1 and self.spot.keys[sb.CONTROL] == 1)
+            self.spot.silent = False
+            self.spot.log("power | tick")
+            self.until_off()
+
+    # finding 2
+    def test_lone_power_0_does_not_end_a_blind_cut(self):
+        self.silent_run()
+        self.start_guard()
+        self.arm(0)
+        self.until(lambda: self.bus.state().get("blind"))
+        self.spot.keys[sb.CONTROL], self.spot.off_at = 0, None  # as if the bridge never took it
+        self.spot.silent = False
+        self.spot.log("[BRIDGE_SYS] Bridge bus power: 0")
+        self.until(lambda: self.commits() == 2)
+        self.until_off()
+
+    # finding 4
+    def test_blind_cut_is_not_repeated_when_the_state_cannot_be_saved(self):
+        self.silent_run()
+        self.arm(0)
+        g = self.make()
+
+        def full(path, obj):
+            raise OSError(28, "No space left on device")
+        self.start_guard_unchecked(g, full)
+        self.until(lambda: len([x for x in self.said if "sent 0 min ago" in x]) >= 3)
+        self.assertEqual(self.commits(), 1)
 
     def test_blind_cut_that_failed_is_sent_again_when_the_console_is_back(self):
         self.cfg["cut_s"] = 0.5
@@ -449,7 +507,7 @@ class TestBus(unittest.TestCase):
         self.start_guard()
         self.spot.silent = True
         self.arm(0)
-        self.until(lambda: len([x for x in self.spot.sent if "commit" in x]) == 2, 8)
+        self.until(lambda: self.commits() == 2, 8)
 
     def test_status_without_a_guard(self):
         self.bus.status()
