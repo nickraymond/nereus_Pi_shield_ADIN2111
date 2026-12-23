@@ -26,11 +26,13 @@ class FakeSpotter(threading.Thread):
         self.keys = {"bridgePowerControllerEnabled": 1, "sampleIntervalMs": 3600000, "sampleDurationMs": 600000}
         self.staged, self.sent = {}, []
         self.off_at, self.stop, self.deaf, self.refuse, self.stuck_on = None, False, False, None, False
-        self.lose_commit = False
+        self.lose_commit = self.silent = False
         open(self.cmd, "w").close()
         self.log("boot")
 
     def log(self, s):
+        if self.silent:
+            return
         with open(os.path.join(self.d, "console_20260101.log"), "a") as f:
             f.write("2026-01-01T00:00:00Z %s\n" % s)
 
@@ -408,6 +410,46 @@ class TestBus(unittest.TestCase):
         off.join(5)
         time.sleep(0.1)
         self.assertTrue(self.alive())
+
+    # Seen on the real Spotter, 2026-12-23: it takes commands but prints nothing
+    def test_silent_console_still_gets_the_cut_once(self):
+        self.cfg["cut_s"] = 0.5
+        self.dut_up = True
+        self.start_guard()
+        self.spot.keys[sb.CONTROL] = 0
+        self.spot.silent = True
+        self.arm(0)
+        self.until(lambda: self.spot.keys[sb.CONTROL] == 1)
+        self.until(lambda: any("sent 0 min ago" in x for x in self.said))
+        time.sleep(0.6)
+        self.assertEqual(len([x for x in self.spot.sent if "commit" in x]), 1)
+        self.assertGreaterEqual(len(self.halts), 2)  # before the cut, and again when the commit booted the Pi
+        self.bus.status()
+        self.assertIn("NOT CONFIRMED", self.said[-2])
+        with self.assertRaisesRegex(sb.BusError, "NOT CONFIRMED"):
+            self.bus.off()
+        self.spot.silent = False
+        self.spot.log("[BRIDGE_SYS] Bridge bus power: 0")
+        self.until(lambda: self.bus.state()["mode"] == "off")
+        self.assertEqual(len([x for x in self.spot.sent if "commit" in x]), 1)
+
+    def test_blind_cut_that_failed_is_sent_again_when_the_console_is_back(self):
+        self.cfg["cut_s"] = 0.5
+        self.start_guard()
+        self.spot.keys[sb.CONTROL] = 0
+        self.spot.silent = self.spot.lose_commit = True
+        self.arm(0)
+        self.until(lambda: any("sent 0 min ago" in x for x in self.said))
+        self.spot.silent = self.spot.lose_commit = False
+        self.spot.log("power | tick")
+        self.until_off()
+
+    def test_blind_cut_is_repeated_after_blind_s(self):
+        self.cfg.update(cut_s=0.5, blind_s=1)
+        self.start_guard()
+        self.spot.silent = True
+        self.arm(0)
+        self.until(lambda: len([x for x in self.spot.sent if "commit" in x]) == 2, 8)
 
     def test_status_without_a_guard(self):
         self.bus.status()

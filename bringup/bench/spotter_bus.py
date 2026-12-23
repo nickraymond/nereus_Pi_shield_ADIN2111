@@ -49,6 +49,7 @@ DEFAULTS = {
     "min_free_mb": 200,         # the monitor stops when it cannot write its log, and then nothing can be sent
     "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 5, "ssh_s": 15,
     "guard_tick_s": 5, "guard_stale_s": 20, "retry_s": 60,
+    "blind_s": 1800,            # silent console: how long before an unconfirmed cut is sent again
 }
 POLL_S = 0.05  # how often files are looked at while waiting
 TARGET = ("spotter", "bridge", "dut", "log_root")
@@ -177,6 +178,11 @@ class Console:
 
     def commit(self):
         return self.send("bridge cfg commit %s s" % self.cfg["bridge"])
+
+
+def printed(lines):
+    """Anything from the Spotter itself, not counting an echo of what was sent."""
+    return [x for x in lines if x.strip() and "bridge cfg " not in x]
 
 
 def held_on(lines):
@@ -462,9 +468,14 @@ class Bus:
             cfg = con.cfg
             if not all(cfg.get(k) for k in TARGET):
                 raise BusError("no usable config and no saved run: cannot tell which Spotter to cut")
+            cutting = {"mode": "cutting", "reason": reason, "target": {k: cfg[k] for k in TARGET},
+                       "boot": st.get("boot"), "start": st.get("start")}
+            if self._blind_cut_worked(con, st):
+                self._cut_done(reason)
+                return
             self.say("cutting the bus: %s" % reason)
-            self._try_save({"mode": "cutting", "reason": reason, "target": {k: cfg[k] for k in TARGET},
-                            "boot": st.get("boot"), "start": st.get("start")})
+            self._try_save(cutting)
+            before, blind = con.mark(), False
             if self.halt_dut(cfg["dut"]):
                 time.sleep(cfg["settle_s"])
             else:
@@ -479,15 +490,44 @@ class Bus:
                     con.set_key(key, value)
                 except BusError as e:
                     self.say("%s; cutting with the old value" % e)
-            con.set_key(CONTROL, 1)
-            self._wait_off(con, con.commit())
-            self.live = None
-            if not self._try_save({"mode": "off", "reason": reason}):
-                try:
-                    self.done = self._raw()
-                except OSError:
-                    self.done = UNREADABLE
+            try:
+                con.set_key(CONTROL, 1)
+            except BusError:
+                if printed(con.since(before)):
+                    raise
+                # Seen on SPOT-33507C, 2026-12-23: it took commands but printed nothing. Without the commit nothing would
+                # be cut, so send it unread. Once: every commit holds the bus on for another ~120 s
+                self.say("the Spotter prints nothing: sending the cut without a read-back")
+                blind = True
+            mark = con.commit()
+            if blind:  # only now: had the monitor not taken the line, the next try must send it
+                self._try_save(dict(cutting, blind={"boot": boot_id(), "t": boottime(), "mark": before}))
+            self._wait_off(con, mark)
+            self._cut_done(reason)
+
+    def _cut_done(self, reason):
+        self.live = None
+        if not self._try_save({"mode": "off", "reason": reason}):
+            try:
+                self.done = self._raw()
+            except OSError:
+                self.done = UNREADABLE
         self.say("bus off")
+
+    def _blind_cut_worked(self, con, st):
+        """After a cut sent to a silent console: True once it prints that the bus is off, False when the cut must be sent
+        (again). In between it raises: the cut may have worked, and sending it again would power the bus for ~2 min."""
+        try:
+            b = st["blind"]
+            lines, age = con.since(b["mark"]), boottime() - b["t"] if b["boot"] == boot_id() else math.inf
+        except (KeyError, TypeError, ValueError, OSError):
+            return False
+        if printed(lines):
+            return bus_state(lines) == "0"
+        if age < self.cfg["blind_s"]:
+            raise BusError("BUS NOT CONFIRMED OFF: the cut was sent %.0f min ago, the Spotter's console prints nothing"
+                           % (age / 60))
+        return False
 
     def _wait_off(self, con, mark):
         """After a commit to a schedule: the bus comes on for ~120 s and boots the Pi, so halt it, then see the bus off."""
@@ -583,6 +623,8 @@ class Bus:
         line = "run: %s" % st["mode"]
         if st["mode"] == "armed":
             line += ", " + (self.due(st) or "%.1f min left" % ((st["deadline"] - boottime()) / 60))
+        if st.get("blind"):
+            line += ", sent to a silent console, NOT CONFIRMED"
         self.say(line)
         self.say("bus (last console line): %s" % {"1": "on", "0": "off"}.get(self._last_bus(), "unknown"))
 

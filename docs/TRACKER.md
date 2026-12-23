@@ -830,7 +830,8 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Unattended runs (hands-off bench thread, Nick 2026-12-22): `--fitted` (loads and J8 plug stay on, refuses --detailed / --overload) and Q12 from the Spotter console (`record --source`): PR #43, QE round 1 fixed (untested checks keep earlier FAILs and stay out of golden; asks don't wait), rounds 2-3 fixed (open failures survive ERROR runs and clear on a pass), round 4 APPROVED; merged 2026-12-22 (`11506ef`)
 - [~] One command for a whole unattended run (Nick 2026-12-23: "I'd rather you try than wait for me and not work on code"): `bringup/bench/run_board.py`, bus on → stages 1–5 → results → bus off; refuses a board without a bench first power; 24 tests with stand-ins for the Spotter and SSH; PR #46 merged 2026-12-23 (`1dfe1c5`); not run on nereus000 or with a Pi yet
 - [ ] SPOT-33507C's console can go silent after a reboot of nereus000 (seen once in three on 2026-12-23, firmware v2.16.11-3); cause unknown, recovery in `bringup/bench/README.md`
-- [ ] Before a shield goes on that bus: the guard sends its cut even when the console prints nothing (today it stops at the missing read-back); raw log lines of the 2026-12-23 proofs saved (QE PR #47)
+- [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only
+- [ ] Before a shield goes on that bus: raw log lines of the 2026-12-23 proofs saved (QE PR #47)
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---

@@ -52,8 +52,8 @@ nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
 - It watches the Spotter's current reading (every 10 s) and cuts the bus above `max_bus_ma` (400, the supply limit from
   stage 0c on). That is slow, and the bridge holds the bus on for about 2 min after a cut starts: it does not replace a
   current limit.
-- It also stops when the Spotter prints no reading for 60 s: a silent console can't switch the bus, so the cut may fail and
-  then stays with the guard, which retries until the console is back.
+- It also stops when the Spotter prints no reading for 60 s: the cut is then sent without a read-back and stays
+  with the guard until the console confirms it.
 - Results go to `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/<board>/` on this Pi, with the Spotter's readings of the run
   as `bus_<time>.log`. Exit code: 0 passed, 1 a stage did not pass, 2 the run itself failed
   (whatever results there are stay on the shield's Pi).
@@ -93,7 +93,7 @@ in `S12_bus_cutoff_1dfe1c5_20261223.txt`. Repeat all of it after a Spotter firmw
       7 s after the deadline) and 130 s from `off` (2026-12-22). Halting a Pi will add to it
 
 **Silent console (open).** After one of three reboots of nereus000 on 2026-12-23 the Spotter still took commands but printed
-nothing, cause unknown. The guard then can't confirm or finish a cut. So don't reboot nereus000 while a shield is on the
+nothing, cause unknown. The guard then can't confirm a cut. So don't reboot nereus000 while a shield is on the
 bus, and before a run check that the console log has fresh lines. What brought it back, with nothing on the bus:
 
 ```bash
@@ -105,8 +105,11 @@ sudo systemctl reboot                                  # once the console prints
 
 Then check for fresh console lines again: that last reboot is the step that silenced it before. None: start over.
 
+The guard still sends its cut to a silent console, once, without a read-back, and again after 30 min; `status` then says NOT
+CONFIRMED. Tested on the simulated Spotter only.
+
 With a shield on the bus, don't start with `reset`: it power-cycles the bus. First shut the shield's Pi down over SSH
-(`ssh pi@<shield Pi IP> sudo -n systemctl poweroff`), then do the steps above. The bus stays on until the console is back.
+(`ssh pi@<shield Pi IP> sudo -n systemctl poweroff`), then do the steps above. Take the bus as on until the console is back.
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.
