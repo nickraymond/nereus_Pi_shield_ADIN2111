@@ -19,6 +19,17 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-23 — Sprint S12 — Empty-bus proofs finished; Spotter console went silent once
+
+**Branch:** `sprint/12-bus-proofs`
+**Files touched:** `bringup/bench/README.md`, evidence file in `docs/design-review/qe/`, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick: "Just reboot nereus000 and try to fix things". The reboot brought LTE back. On the empty bus the guard cut a run
+whose SSH connection was dropped, and one during which nereus000 rebooted; `restore` put the first schedule back.
+**Broke/surprised us:** after the first reboot SPOT-33507C took commands but printed nothing. `reset` plus a USB hub reset
+brought it back; the hub reset broke LTE again until another reboot. Two later reboots were fine. Cause unknown.
+**Next:** `run_board.py --sim` on nereus004 once key login works there.
+
 ## 2026-12-23 — Sprint S12 — One command for an unattended board run
 
 **Branch:** `sprint/12-run-board`

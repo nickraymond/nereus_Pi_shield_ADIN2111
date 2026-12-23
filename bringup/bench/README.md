@@ -74,19 +74,34 @@ journalctl -u shield-bus-guard -n 50           # what the guard did
 
 Results of 2026-12-22 are on an empty bus (about 0 A), voltages from the Spotter's console; log lines in
 `docs/design-review/qe/S12_PR44_bus_cutoff_20261222.txt`; same behaviour on v2.16.11-3, log lines in
-`S12_PR44_bus_cutoff_v2.16.11-3_20261222.txt` beside it. Repeat all of it after a Spotter firmware change.
+`S12_PR44_bus_cutoff_v2.16.11-3_20261222.txt` beside it. The 2026-12-23 lines are
+in `S12_bus_cutoff_1dfe1c5_20261223.txt`. Repeat all of it after a Spotter firmware change.
 
 - [ ] `on --minutes 5`, then leave it: the guard halts the Pi and the bus reads 0 V at the shield. *Guard cut by itself at
       the limit, 23.9 V to 1.05 V within 10 s of switching off, 0.63 V after 60 s; Pi halt and 0 V at a shield still open*
-- [ ] The same with the SSH session killed, and with the shield's Pi hung
-- [ ] Reboot this Pi during a run: the bus is cut when it is back
+- [x] The same with the SSH session killed (2026-12-23, empty bus)
+- [ ] The same with the shield's Pi hung
+- [x] Reboot this Pi during a run: the bus is cut when it is back (2026-12-23, empty bus: cut started 39 s after boot, bus
+      off 3 min after the reboot command)
 - [ ] The bridge accepts and holds `sampleIntervalMs 5400000`, and a scheduled wake ends with the Pi halted. *Accepted; the
       schedule survived a Spotter `reset` (checked on v2.16.8 only); the 19:30 UTC wake lasted 120 s
       and ended by itself; Pi halt still open*
 - [x] Turn `allow_send` on after the guard has started, then let a run go long: it is cut (2026-12-22)
-- [ ] `restore` returns the bridge to its earlier schedule, and the Pi was shut down cleanly
+- [ ] `restore` returns the bridge to its earlier schedule, and the Pi was shut down cleanly. *Schedule read back right
+      (2026-12-23, `--always-on`); Pi shutdown still open*
 - [x] How long the cut takes: 131 s from the guard's "cutting the bus" line (which comes up to about
       7 s after the deadline) and 130 s from `off` (2026-12-22). Halting a Pi will add to it
+
+**Silent console (open).** After one of three reboots of nereus000 on 2026-12-23 the Spotter still took commands but printed
+nothing, cause unknown. The guard then can't confirm or finish a cut. So don't reboot nereus000 while a shield is on the
+bus, and before a run check that the console log has fresh lines. What brought it back, with nothing on the bus:
+
+```bash
+echo reset > ~/spotter_logs/SPOT-33507C/cmd.txt        # restarts the Spotter; wait 90 s
+lsusb                                                  # the hub 1a40:0101 must be bus 001 device 002
+sudo python3 -c "import fcntl,os; fcntl.ioctl(os.open('/dev/bus/usb/001/002',os.O_WRONLY),0x5514,0)"   # USB reset
+sudo systemctl reboot                                  # once the console prints again: the hub reset breaks LTE
+```
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.
