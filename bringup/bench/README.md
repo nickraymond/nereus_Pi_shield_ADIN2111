@@ -92,23 +92,23 @@ in `S12_bus_cutoff_1dfe1c5_20261223.txt`. Repeat all of it after a Spotter firmw
 - [x] How long the cut takes: 131 s from the guard's "cutting the bus" line (which comes up to about
       7 s after the deadline) and 130 s from `off` (2026-12-22). Halting a Pi will add to it
 
-**Silent console (open).** After one of three reboots of nereus000 on 2026-12-23 the Spotter still took commands but printed
-nothing, cause unknown. The guard then can't confirm or finish a cut. So don't reboot nereus000 while a shield is on the
+**Silent console (open).** After one of three reboots of nereus000 on 2026-12-23 the Spotter printed nothing
+(it still took a `reset`), cause unknown. The guard then can't confirm or finish a cut. So don't reboot nereus000 while a shield is on the
 bus, and before a run check that the console log has fresh lines. `reset` and then
 the USB hub reset brought it back, with nothing on the bus. The hub reset alone is not tried yet, so try it first:
 
 ```bash
 lsusb                                                  # the hub 1a40:0101 must be bus 001 device 002
 sudo python3 -c "import fcntl,os; fcntl.ioctl(os.open('/dev/bus/usb/001/002',os.O_WRONLY),0x5514,0)"   # USB reset
-# no fresh console lines after 1 min? Restart the Spotter, wait 90 s, then reset the hub again (the two lines above):
-echo reset > ~/spotter_logs/SPOT-33507C/cmd.txt
-sudo systemctl reboot                                  # once the console prints again: the hub reset breaks LTE
 ```
+
+No fresh console lines after 1 min: `echo reset > ~/spotter_logs/SPOT-33507C/cmd.txt` restarts the Spotter; wait 90 s, then
+reset the hub again. Once the console prints, `sudo systemctl reboot`: the hub reset breaks LTE.
 
 Then check for fresh console lines again: that last reboot is the step that silenced it before. None: start over.
 
-With a shield on the bus, don't start with `reset`: it power-cycles the bus. First shut the shield's Pi down over SSH
-(`ssh pi@<shield Pi IP> sudo -n systemctl poweroff`), then do the steps above. The bus stays on until the console is back.
+With a shield on the bus, first shut the shield's Pi down over SSH
+(`ssh pi@<shield Pi IP> sudo -n systemctl poweroff`), because `reset` power-cycles the bus. Then do the steps above. The bus stays on until the console is back.
 
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.

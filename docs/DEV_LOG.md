@@ -22,7 +22,7 @@ what broke, what's next.*
 ## 2026-12-23 — Sprint S12 — Raw logs of the bus proofs saved
 
 **Branch:** `sprint/12-proof-logs`
-**Files touched:** new `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`; TRACKER, checklist, this log
+**Files touched:** new `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`; `bringup/bench/README.md`, TRACKER, checklist, this log
 **ERC:** n/a  ·  **Net diff:** n/a
 **Done:** log lines copied from nereus000 for both cuts, the restore and the silent console (asked for in the QE review of PR #47).
 **Broke/surprised us:** the Pi's USB hub failed after the `reset` and recovered only with the hub reset. What caused the silence
