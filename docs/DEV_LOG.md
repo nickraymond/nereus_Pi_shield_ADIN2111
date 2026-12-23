@@ -19,6 +19,16 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-23 — Sprint S12 — One command for an unattended board run
+
+**Branch:** `sprint/12-run-board`
+**Files touched:** `bringup/bench/` (run_board.py, tests, README, example config); TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick: "I'd rather you try than wait for me and not work on code", read as the go for this bite. `run_board.py` ties the
+Spotter bus to the test app: bus on, Q12 from the Spotter, stages 1-5 `--fitted`, results copied, bus off on every way out.
+**Broke/surprised us:** nothing.
+**Next:** its dry run (`--sim`) on nereus004 once key login works there.
+
 ## 2026-12-22 — Sprint S12 — Merge rule: QE approval is enough
 
 **Branch:** `sprint/12-merge-rule`
