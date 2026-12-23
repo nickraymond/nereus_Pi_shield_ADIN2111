@@ -205,6 +205,7 @@ class Bus:
         self.beat = os.path.join(d, "guard.json")
         self.live = None   # target of the last armed or unfinished run seen, in case the state file is lost
         self.done = None   # raw state file whose run was cut although the new state could not be saved
+        self.armed = None  # the state this object's `on` armed: names that run for off(only=...)
         self.lock_s = None  # tests set it; otherwise lock_time()
 
     def lock_time(self):
@@ -402,6 +403,7 @@ class Bus:
             st = {"mode": "armed", "boot": boot_id(), "start": now, "deadline": now + minutes * 60,
                   "target": {k: self.cfg[k] for k in TARGET}}
             # Armed before anything changes: if a later step fails, the guard still cuts the bus
+            self.armed = st
             self._save(self.path, st)
             con.set_key(CONTROL, 0)
             if self.state() != st or self.due(st):
@@ -434,16 +436,22 @@ class Bus:
             self._save(self.path, {"mode": "released"})
         self.say("released: the guard leaves the shield's Pi alone until the next run")
 
-    def off(self):
+    def off(self, only=None):
+        """only: a run's state as armed; nothing is cut when that run is over or another one is live."""
         st = self.state()
-        if st["mode"] not in ("armed", "cutting"):
+        if st["mode"] not in ("armed", "cutting") and not only:
             self.need_send()
-        self.cut("asked for")
+        self.cut("asked for", only=only)
 
-    def cut(self, reason, guard=False):
+    def same_run(self, st, run):
+        return st["mode"] in ("armed", "cutting") and [st.get("boot"), st.get("start")] == [run["boot"], run["start"]]
+
+    def cut(self, reason, guard=False, only=None):
         with self.lock(force=guard):
             st = self.state()  # again under the lock: an extend or a finished cut may have come first
             if guard and not self.due(st):
+                return
+            if only and not self.same_run(st, only):
                 return
             if st["mode"] == "off" and self._last_bus() == "0":
                 self.say("already off")
@@ -455,7 +463,8 @@ class Bus:
             if not all(cfg.get(k) for k in TARGET):
                 raise BusError("no usable config and no saved run: cannot tell which Spotter to cut")
             self.say("cutting the bus: %s" % reason)
-            self._try_save({"mode": "cutting", "reason": reason, "target": {k: cfg[k] for k in TARGET}})
+            self._try_save({"mode": "cutting", "reason": reason, "target": {k: cfg[k] for k in TARGET},
+                            "boot": st.get("boot"), "start": st.get("start")})
             if self.halt_dut(cfg["dut"]):
                 time.sleep(cfg["settle_s"])
             else:
