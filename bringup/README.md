@@ -124,7 +124,7 @@ Nick's scope (2026-12-20): a detailed bring-up on unit 1, then the same app with
 3; once 3 boards pass with no issues, the limits freeze and units 4-20 get the repeat run.
 
 1. Look over the J1 joints for bridges (a J1 bridge draws no current until the Pi is on). Then the two checks at the top of
-   probe.html: ohms between TP22 and TP23, and the cable's polarity. Stage 0b by hand (first power, no Pi); stack the Pi; 0c. Import the probe file.
+   probe.html: ohms between TP22 and TP23 and between TP7 and TP13, and the cable's polarity. Stage 0b by hand (first power, no Pi); stack the Pi; 0c. Import the probe file.
 2. Plug the BME280 breakout into J3, then `run --from 0 --to 5` (`--detailed --overload` on the first boards;
    `--detailed` asks for a room thermometer reading).
 3. Stage 6 (when a Spotter is on the bench), both ports: power off, Spotter to J9, power on,
