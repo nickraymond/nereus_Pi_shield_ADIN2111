@@ -19,6 +19,19 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-26 — Sprint S12 — Checks before first power
+
+**Branch:** `sprint/12-short-check`
+**Files touched:** `probe.html` (through `shieldtest/probepage.py`), GETTING_STARTED.md, bringup README, two notes on stage 0; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** before first power the page and the guide now ask for ohms between TP22 and TP23 and between TP7 and TP13, and for the cable's polarity, with the
+pin view of J9. No new reading to type, so Nick's five-point limit stands.
+**Broke/surprised us:** board 1 pulled the supply to its 100 mA limit at first power (Nick). In the design a reversed cable
+conducts through D2; the 0.4 V in the guide is calculated from that, not measured. Cause on board 1 still open.
+**Next:** the cause on board 1.
+
+---
+
 ## 2026-12-26 — Sprint S12 — PR #51 merged; round 2 text nits
 
 **Branch:** `sprint/12-pr51-nits`

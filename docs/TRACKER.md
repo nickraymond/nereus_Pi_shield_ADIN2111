@@ -834,6 +834,8 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only
 - [x] Raw log lines of the 2026-12-23 proofs saved: `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`
 - [x] Bench tests also run on a Mac (Nick 2026-12-26: "work in local folder for faster tests"), all 119 bench and app tests in 17 s with `bringup/bench/tests/run_all.sh`; guard code unchanged; on Linux (4 cores) 119 of 119, none skipped, 14-15 s, 4 runs in a row at `412b368`; PR #50
+- [ ] First power of board 1 (Nick, 2026-12-26): the supply went to its 100 mA limit and the voltage dropped; + to - beeped on both BM connectors, TP22 to TP23 did not. Cause not found yet; J9 / J10 polarity checked in the netlist, layout and silkscreen: right
+- [x] Ohm check and cable polarity check before first power, in probe.html and GETTING_STARTED.md
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---

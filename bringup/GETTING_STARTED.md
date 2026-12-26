@@ -56,8 +56,15 @@ Checks: the power rails come up at first power, and nothing draws too much curre
 
 Setup:
 1. Look over the J1 header joints for solder bridges.
-2. With no Pi, feed 24 V into J9 with the supply limit at 100 mA.
-3. Open `probe.html` in a browser and type each reading:
+2. Supply off, nothing plugged in, meter in ohms (not beep), red lead on TP22 and black on TP23 (both on the
+   underside): the reading must climb past 10 kohm. The same with red on TP7 and black on TP13 (J9 + and -).
+   If either stays low, stop and don't power the board. Low with the leads swapped is normal (diode D2).
+3. Check the cable with no board on it: supply at 24 V, limit 100 mA, find + and - at its loose end
+   (don't let the probes touch), supply off. Seen with the parts side up and
+   the opening of J9 toward you, - is on the left (pins 1-2) and + on the right (pins 3-4), as marked on the board.
+4. With no Pi, feed 24 V into J9 with the supply limit at 100 mA. If the supply stays at its limit, switch it off:
+   about 0.4 V points to a reversed cable, near 0 V to a short.
+5. Open `probe.html` in a browser and type each reading:
 
 | Reading | Where | Good |
 | --- | --- | --- |
