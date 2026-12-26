@@ -517,8 +517,16 @@ class TestStagesSim(unittest.TestCase):
         report.write(data, data)
         with open(os.path.join(data, "link_budget.csv")) as f:
             rows = list(__import__("csv").DictReader(f))
-        got = [(r["port"], float(r["cable_m"]), float(r["udp_max_mbps"])) for r in rows]
+        got = [(r["port"], float(r["cable_m"]), float(r["udp_tx_max_mbps"])) for r in rows]
         self.assertEqual(got, [("BM1 (J10)", 0.5, 8.5), ("BM2 (J9)", 30.0, 4.0)])
+        # a slow link holds the sender back with no loss: the rate saved is the one received (QE S12 PR51 #1)
+        hw.sh.iperf_mbps, hw.sh.udp_backpressure = 5.0, True
+        _, res = runner.run_board("NS-01", [stages.BY_ID["11"]], hw, dict(OPTS, cable_m=10.0), data_root=data,
+                                  answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(res["stages"]["11a"]["status"], runner.PASS)
+        self.assertEqual(res["metrics"]["S11a_udp_tx_max_mbps"], 5.0)
+        self.assertEqual(res["metrics"]["S11a_udp_tx_offered_mbps"], 5.0)
+        hw.sh.udp_backpressure = False
         # no rate low enough: the check fails, the row is still kept
         hw.sh.iperf_mbps = 1.0
         _, res = runner.run_board("NS-01", [stages.BY_ID["11"]], hw, dict(OPTS, cable_m=100.0), data_root=data,
@@ -528,6 +536,34 @@ class TestStagesSim(unittest.TestCase):
                                   answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
         self.assertEqual(res["stages"]["11a"]["status"], runner.ERROR)
         self.assertIn("--cable-m", res["stages"]["11a"]["note"])
+
+    def test_link_budget_needs_ping_and_tcp(self):  # QE S12 PR51 #7: an empty row is not a result
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        real = hw.sh.run
+
+        def broken(cmd, timeout=120, check=False):
+            if cmd.startswith("ping"):
+                return 1, "1000 packets transmitted, 0 received, 100% packet loss, time 10s\n"
+            if "iperf3" in cmd and "-c" in cmd and "-u" not in cmd:
+                return 1, "iperf3: error - unable to connect to server"
+            return real(cmd, timeout, check)
+        hw.sh.run = broken
+        _, res = runner.run_board("NS-01", [stages.BY_ID["11"]], hw, dict(OPTS, cable_m=1.0), data_root=tempfile.mkdtemp(),
+                                  answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(res["stages"]["11a"]["status"], runner.FAIL)
+        self.assertIn("S11a_results_complete", res["stages"]["11a"]["failed"])
+
+    def test_every_hardware_stage_has_a_current_ceiling(self):  # QE S12 PR51 #2
+        lim = runner.load_json("limits.json")
+        stubs = ("0", "9", "10")  # 0 is typed readings; 9 and 10 are not written yet
+        missing = [st.ID for st in stages.ALL if st.ID not in stubs and st.ID not in lim["ceilings_a"]]
+        self.assertEqual(missing, [])
+
+    def test_link_budget_overcurrent_aborts(self):
+        for sid in (7, 11):
+            status, _, _, _, _ = run([sid], opts={"cable_m": 1.0}, fault=["overcurrent_2a"])
+            self.assertEqual(status, runner.ABORT, sid)
 
     def test_leds(self):
         _, res, _, _, _ = run([1], answers={"S1_d8_lit": "no"})

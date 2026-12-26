@@ -3,7 +3,9 @@
 This page shows how to rerun the board's bring-up tests yourself, on your own bench. Each test has the
 same layout: what it checks, how to set up the bench, the one command to run, and what a good board shows.
 The test app is `shieldtest`, in this folder (`bringup/`). Every test ends with a line such as
-`-- Stage 3: PASS`; anything else (`FAIL`, `ERROR`, `NEEDS_INPUT`) names the check that failed.
+`-- Stage 3: PASS`; anything else (`FAIL`, `ERROR`, `NEEDS_INPUT`) names the check that failed. `ABORT` means the board drew
+more current than that test allows: the app has already switched the outputs off. Switch the supply off and
+look over the board before you run anything else.
 
 The full reference (all options, logs, the results table) is in [README.md](README.md).
 
@@ -16,13 +18,14 @@ The full reference (all options, logs, the results table) is in [README.md](READ
 | Multimeter | test 0 |
 | Bristlemouth cable for J9, pin-checked (pins 3-4 +, 1-2 -) | power and data |
 | 22 ohm, 2 W resistor for J7 (motor port) | test 4 |
-| 1 kohm resistor for J5 (payload output) | test 5 |
+| 1 kohm, 1 W resistor for J5 (payload output; 24 V across it is 0.58 W, too hot for a 1/4 W part) | test 5 |
 | J8 plug with pins 1-2 shorted | test 3 |
 | Adafruit BME280 breakout and a Qwiic cable, on J3 | test 2 |
 | Optional: a second shield + Pi ("reference board", hostname `nsref`), a short cable and a 30 m cable | tests 7, 8, 11 |
 | Optional: a Sofar Spotter | test 6 |
 
-**Safety rules.** Power goes in at J9 only. Never plug USB power into the Pi while the shield powers it. Check
+**Safety rules.** The bench supply goes into J9 only (the one exception is test 6 `b`, where the Spotter
+feeds J10). Never plug USB power into the Pi while the shield powers it. Check
 every Bristlemouth cable pin for pin before first use: a reversed cable shorts the bus. Keep the supply
 limit low: 100 mA for the first power without a Pi, 400 mA with the Pi, 600 mA with two boards.
 
@@ -33,7 +36,10 @@ limit low: 100 mA for the first power without a Pi, 400 mA with the Pi, 600 mA w
 2. `sudo bringup/pi/setup_host.sh`. This installs packages, builds the device-tree overlay, and adds the
    lines in `pi/config.txt.snippet` to `config.txt` after asking. Then reboot.
 3. If step 2 reports a missing ADIN module: `sudo bringup/pi/build_adin_modules.sh`, then reboot.
-4. Check the install without a shield: `cd bringup && python3 -m shieldtest run --board NS-01 --sim --auto-answer --from 0 --to 5`.
+4. Only for tests 7, 8 and 11: set up the reference board's Pi the same way (steps 1-3) with the hostname
+   `nsref`, then from the host Pi run `ssh-copy-id pi@nsref` once. `ssh pi@nsref true` must return with no
+   password prompt.
+5. Check the install without a shield: `cd bringup && python3 -m shieldtest run --board NS-01 --sim --auto-answer --from 0 --to 5`.
    Every stage should show `PASS`. `--sim` uses a simulated board and saves its results apart from real ones.
 
 Pick a board id from `NS-01` to `NS-20` for your board and use it in every command. Run the tests on the
@@ -91,8 +97,9 @@ Expected: it asks whether D8 is lit (answer `yes`). `S1_phy_id_*` read `0x0283BC
 ### Test 2: power monitor and Qwiic port
 
 Checks:
-- The INA232 reads the bus voltage within 1 % of your Q3 reading, and the current within 10 % of Q12.
-- The chip draws its normal current.
+- The INA232 reads the bus voltage within 1 % + 0.05 V of your Q3 reading, and the current within
+  10 % + 10 mA of Q12.
+- It records how much current the ADIN2111 adds when it runs (no limit; kept for comparing boards).
 - The Qwiic port works: a BME280 on J3 reports a sensible temperature (10-40 °C), pressure (850-1100 hPa)
   and humidity (5-95 %).
 
@@ -129,7 +136,7 @@ Expected: `S4_visen_fwd_v` and `S4_visen_rev_v` 0.074-0.110 V, `-- Stage 4: PASS
 Checks: the payload output (J5) switches on and off from GPIO26 and draws the current expected into the
 load, with no fault in 20 toggles.
 
-Setup: the 1 kohm resistor on J5 (pad 1 VBUS_OUT, pad 2 GND).
+Setup: the 1 kohm, 1 W resistor on J5 (pad 1 VBUS_OUT, pad 2 GND).
 
 Command: `sudo python3 -m shieldtest run --board NS-01 --from 5 --to 5`
 
@@ -152,7 +159,7 @@ Expected: `-- Stage 6a: PASS`, then `-- Stage 6b: PASS`.
 ### Tests 7 and 8: Ethernet to a reference board, short cable and 30 m
 
 Checks: 1000 pings with no loss, TCP at least 6 Mbit/s each way, UDP loss of 0.1 % or less, no link errors.
-It also checks that the port's link LED works:
+Test 7 (short cable) also checks that the port's link LED works:
 - The app switches the LED on.
 - It asks whether that port's LED blinked while the other port's LED stayed dark: D9 (BM1, east) in setup
   `a`, D10 (BM2, west) in setup `b`.
@@ -178,7 +185,8 @@ Expected: `-- Stage 7a: PASS` and `-- Stage 7b: PASS`, plus 8a and 8b.
 Checks: how fast each port really is on each cable you have. It measures:
 - ping round trip;
 - TCP each way;
-- the highest UDP rate that loses 0.1 % or less;
+- the highest UDP rate, from your board to the reference board only, that loses 0.1 % or less and arrives
+  at 95 % or more of the rate sent (the rate saved is the one received);
 - retransmits, SQI (signal quality, 0-7) and link errors.
 
 There is no pass limit: the numbers go into a table. 10BASE-T1L runs at 10 Mbit/s on the wire; frame, IPv6 and
@@ -192,7 +200,8 @@ sudo python3 -m shieldtest run --board NS-01 --from 11 --to 11 --setup a --cable
 sudo python3 -m shieldtest run --board NS-01 --from 11 --to 11 --setup a --cable-m 30 --peer pi@nsref
 ```
 
-Expected: `-- Stage 11a: PASS` (it fails only if no UDP rate down to 2 Mbit/s gets through). Each run adds a
+Expected: `-- Stage 11a: PASS`. It fails if no UDP rate down to 2 Mbit/s gets through, or if the ping or
+either TCP run gave no result. Each run adds a
 row to `link_budget.csv`, and the report gathers every row into one table.
 
 **Why a reference board and not a loop cable from BM1 to BM2 on the same board.** A loop doesn't give a

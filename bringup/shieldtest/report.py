@@ -126,7 +126,7 @@ def _lb_html(rows):
     head = "".join("<th>%s</th>" % html.escape(c) for c in LB_COLS)
     body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(str(r.get(c, ""))) for c in LB_COLS)
                    for r in rows)
-    return ("<h2>Link budget (stage 11): speed against cable length; 10BASE-T1L line rate 10 Mbit/s</h2>"
+    return ("<h2>Link budget (stage 11): speed against cable length; 10BASE-T1L line rate 10 Mbit/s; UDP from the board to NS-REF only</h2>"
             "<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>" % (head, body))
 
 
