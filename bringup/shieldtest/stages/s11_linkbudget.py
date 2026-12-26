@@ -9,8 +9,7 @@ limit (the limits come from unit 1's table, DoD row 13):
   retransmits, SQI and link errors.
 The UDP rate saved is the one NS-REF received (end.sum_received), never the one asked for: a slow link can hold
 iperf3 back without losing a packet (QE S12 PR51 #1). The stage fails if no UDP step is accepted, or if a ping or
-TCP value is missing, since an empty row is not a result.
-and appends one row to <board>/link_budget.csv; `shieldtest report` gathers every board's rows into one table.
+TCP value is missing, since an empty row is not a result. Each run appends one row to <board>/link_budget.csv; `shieldtest report` gathers every board's rows into one table.
 10BASE-T1L signals at 10 Mbit/s, so 10 is the ceiling; Ethernet, IPv6 and TCP headers take several percent of it.
 
 Why NS-REF and not a loop from BM1 to BM2 on the same board: see bringup/GETTING_STARTED.md, "Link budget".

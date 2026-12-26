@@ -45,7 +45,7 @@ A `--sim` dry run keeps its data under `<data root>/sim/` unless `--data` is giv
 tagged simulated, so a real run never accepts them.
 
 Stop any running Bristlemouth process (`bm/`) before a shieldtest run: stages 1 and 2 hand the chip to
-spidev and back, and stages 7–8 turn kernel IPv6 back on for their link-local tests (rerun
+spidev and back, and stages 7, 8 and 11 turn kernel IPv6 back on for their link-local tests (rerun
 `bm/adin_ifaces.sh` afterwards).
 
 ## Power and wiring rules
