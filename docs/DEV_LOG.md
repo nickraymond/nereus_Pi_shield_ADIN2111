@@ -19,6 +19,19 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-26 — Sprint S12 — Bench tests run on the Mac, in parallel
+
+**Branch:** `claude/project-thread-7f1v4j` (local: `sprint/12-mac-tests`)
+**Files touched:** `bringup/bench/tests/` (new `mac_standin.py`, `run_all.sh`; both test files), `bringup/bench/README.md`, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** stand-ins on macOS for the boot clock, the boot ID and `timeout`, in the test setup only. `run_all.sh` runs the 119
+bench and app tests in 17 s (43 s with each file on its own process); five runs in a row passed. A planted failure and a test
+process that quits early with exit 0 both make it fail. On Linux (4 cores) 119 of 119, none skipped, 14-15 s, 4 runs in a
+row (at `412b368`). QE round 1 on PR #50 fixed: `docs/design-review/qe/S12_PR50.md`.
+**Broke/surprised us:** `python3 test_run_board.py` ran no tests and still exited 0; it runs its 24 now. `run_all.sh`
+started from another checkout's tests folder tested that checkout (found by QE).
+**Next:** nereus004 once key login works there.
+
 ## 2026-12-23 — Sprint S12 — Raw logs of the bus proofs saved
 
 **Branch:** `sprint/12-proof-logs`

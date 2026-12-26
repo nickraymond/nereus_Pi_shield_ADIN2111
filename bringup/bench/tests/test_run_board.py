@@ -12,6 +12,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_spotter_bus as base  # noqa: E402
+import mac_standin  # noqa: E402
 import run_board as rb  # noqa: E402
 import spotter_bus as sb  # noqa: E402
 
@@ -53,7 +54,7 @@ class TestRunBoard(base.TestBus):
         self.home, tools = os.path.join(t, "home"), os.path.join(t, "tools")
         os.makedirs(tools)
         os.makedirs(os.path.join(self.home, "repo/bringup"))
-        for name, text in (("ssh", SSH), ("sudo", SUDO)):
+        for name, text in (("ssh", SSH), ("sudo", SUDO)) + mac_standin.TOOLS:
             with open(os.path.join(tools, name), "w") as f:
                 f.write(text)
             os.chmod(os.path.join(tools, name), 0o755)
@@ -200,9 +201,11 @@ class TestRunBoard(base.TestBus):
             json.dump(dict(self.cfg, **dict(self.run_cfg, settle_s=0.01)), f)
         self.start_guard()
         dut = env.pop("prefix", "")
-        code = (dut + "import sys; sys.path.insert(0, %r); import spotter_bus as sb, run_board as rb; sb.ALLOWED.add('SPOT-TEST');"
+        code = (dut + "import sys; sys.path[:0] = [%r, %r]; import spotter_bus as sb, run_board as rb, mac_standin;"
+                "sb.ALLOWED.add('SPOT-TEST');"
                 "sb.Bus.dut_answers = lambda s: False; rb.TICK_S = 0.02;"
-                "sys.exit(rb.main(['--config', %r, '--board', 'NS-01', '--minutes', '3']))" % (os.path.dirname(rb.__file__), cfg))
+                "sys.exit(rb.main(['--config', %r, '--board', 'NS-01', '--minutes', '3']))"
+                % (os.path.dirname(rb.__file__), os.path.dirname(mac_standin.__file__), cfg))
         p = subprocess.Popen([sys.executable, "-c", code], env=dict(os.environ, **env), stderr=subprocess.PIPE,
                              stdout=subprocess.DEVNULL, text=True)
         return p
@@ -322,3 +325,7 @@ class TestRunBoard(base.TestBus):
 for _n in dir(base.TestBus):
     if _n.startswith("test_"):
         setattr(TestRunBoard, _n, None)
+
+
+if __name__ == "__main__":
+    unittest.main()

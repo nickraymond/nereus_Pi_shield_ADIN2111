@@ -118,4 +118,7 @@ Take the bus as on until the console is back.
 Not covered: the bus stays on while this Pi, the monitor or the guard service is down, or while the disk is so full that
 the monitor cannot log. If the guard restarts and the state file is gone too, it no longer knows about the run.
 
-Tests: `python3 -m unittest discover bringup/bench/tests`
+Tests, on a Mac or on Linux: `bringup/bench/tests/run_all.sh` runs the bench and app tests in 8 parallel groups (17 s on
+the Mac); it must end with `OK: ran 119 of 119 tests`. One test is skipped where Node.js is not installed.
+One after another: `python3 -m unittest discover bringup/bench/tests`. On a Mac, `tests/mac_standin.py` stands in for the
+boot clock, the boot ID and the `timeout` command, in the tests only: the guard itself still needs Linux.
