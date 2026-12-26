@@ -10,6 +10,8 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import spotter_bus as sb  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mac_standin  # noqa: E402,F401
 
 sb.POLL_S = 0.005
 NODE = "0123456789abcdef"
