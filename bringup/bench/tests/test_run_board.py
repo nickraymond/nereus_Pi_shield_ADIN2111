@@ -325,3 +325,7 @@ class TestRunBoard(base.TestBus):
 for _n in dir(base.TestBus):
     if _n.startswith("test_"):
         setattr(TestRunBoard, _n, None)
+
+
+if __name__ == "__main__":
+    unittest.main()

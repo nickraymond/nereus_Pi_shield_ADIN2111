@@ -832,6 +832,7 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [ ] SPOT-33507C's console can go silent after a reboot of nereus000 (seen once in three on 2026-12-23, firmware v2.16.11-3); cause unknown: the USB hub on nereus000 failed too, but only after the `reset` (`docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`); next time try the hub reset alone first, without `reset`. Recovery in `bringup/bench/README.md`
 - [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only
 - [x] Raw log lines of the 2026-12-23 proofs saved: `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`
+- [x] Bench tests also run on a Mac (Nick 2026-12-26: "work in local folder for faster tests"), all 119 bench and app tests in 17 s with `bringup/bench/tests/run_all.sh`; guard code unchanged; changed tests not run on Linux yet
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 
 ---
