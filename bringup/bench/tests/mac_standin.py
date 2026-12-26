@@ -13,7 +13,8 @@ if sys.platform == "darwin":
     sb.boottime = lambda: time.clock_gettime(time.CLOCK_MONOTONIC)
     sb.boot_id = lambda: "mac-test-boot"
 
-# `timeout -k <kill after> <seconds> <command>` as run_board.py calls it: 124 when time is up, signals passed on
+# `timeout -k <kill after> <seconds> <command>` as run_board.py calls it: 124 when time is up, 137 if it had to be killed, signals
+# passed on
 TIMEOUT = """#!%s
 import signal, subprocess, sys
 assert sys.argv[1] == "-k", sys.argv
@@ -29,6 +30,7 @@ try:
     p.wait(float(sys.argv[2]))
 except subprocess.TimeoutExpired:
     p.kill()
+    sys.exit(137)
 sys.exit(124)
 """ % sys.executable
 TOOLS = (("timeout", TIMEOUT),) if sys.platform == "darwin" else ()
