@@ -5,6 +5,8 @@ payload loads, and the sysfs/commands the stages read. Faults can be injected th
 to prove that the stages catch them (tests/test_stages.py).
 """
 
+import re
+
 from . import adin as adin_mod
 from . import ina232 as ina_mod
 from . import ads1115 as ads_mod
@@ -78,6 +80,8 @@ class SimBoard:
         i += self.payload_current()
         if "overcurrent" in self.fault:
             i += 0.5
+        if "overcurrent_2a" in self.fault:  # two-board stages (7, 8, 11) run under a 0.6 A ceiling
+            i += 2.0
         return i if self.feed == "J9" else 0.0  # fed at J10: the shunt on J9 sees nothing
 
     def ain(self, ch):
@@ -306,6 +310,7 @@ class SimShell:
         self.carrier = {"eth0": "1", "eth1": "1"}
         self.phy_driver = "ADIN1100"
         self.iperf_mbps = 8.9
+        self.udp_backpressure = False  # True: a slow link holds the UDP sender back, nothing is lost (QE S12 PR51 #1)
         self.commands = []
 
     def start(self, cmd):
@@ -352,9 +357,13 @@ class SimShell:
                        "      1000 10 0 0 0 0\n")
         if "iperf3" in cmd and "-c" in cmd:
             bps = self.iperf_mbps * 1e6
-            if "-u" in cmd:
-                return 0, ('{"end":{"sum":{"bits_per_second":%f,"lost_percent":0.0,'
-                           '"jitter_ms":0.5}}}' % 8e6)
+            if "-u" in cmd:  # offered rate from -b; anything above the link's rate is lost
+                m = re.search(r"-b ([0-9.]+)M", cmd)
+                offered = float(m.group(1)) if m else 1.0
+                got = min(offered, self.iperf_mbps)
+                lost = 0.0 if self.udp_backpressure else max(0.0, (offered - self.iperf_mbps) / offered * 100)
+                return 0, ('{"end":{"sum":{"bits_per_second":%f,"lost_percent":%f,"jitter_ms":0.5},'
+                           '"sum_received":{"bits_per_second":%f}}}' % (got * 1e6, lost, got * 1e6))
             return 0, ('{"end":{"sum_sent":{"bits_per_second":%f,"retransmits":0},'
                        '"sum_received":{"bits_per_second":%f}}}' % (bps, bps * 0.99))
         if cmd.startswith("ip -6 -o addr"):

@@ -75,7 +75,7 @@ def cmd_run(a):
         hw.sim.j8_plug = True
     opts = {"sim": a.sim, "detailed": a.detailed, "continue": a.cont, "peer": a.peer, "setup": a.setup,
             "motor_load": a.motor_load, "payload_ohms": a.payload_ohms, "overload": a.overload,
-            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "fitted": a.fitted, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
+            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "cable_m": a.cable_m, "fitted": a.fitted, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
             "host": socket.gethostname()}
     try:
         skip = [x for x in (a.skip or "").split(",") if x]
@@ -128,7 +128,7 @@ def cmd_import_probe(a):
 def cmd_report(a):
     data = a.data or default_data_root()
     csv_p, html_p = report.write(data, a.out or data)
-    print("wrote %s\nwrote %s" % (csv_p, html_p))
+    print("wrote %s\nwrote %s\nwrote %s" % (csv_p, html_p, os.path.join(a.out or data, "link_budget.csv")))
 
 
 def cmd_probe_page(a):
@@ -157,6 +157,7 @@ def main(argv=None):
     r.add_argument("--fitted", action="store_true",
                    help="unattended: 22 ohm on J7, 1 kohm on J5 and the J8 plug stay on; nobody is asked to fit them "
                         "(not with --detailed or --overload, which need a person)")
+    r.add_argument("--cable-m", type=float, help="stage 11: length of the DUT-NS-REF cable, metres")
     r.add_argument("--no-led", action="store_true", help="stage 7: don't ask whether the port LED blinked")
     r.add_argument("--no-qwiic", action="store_true", help="stage 2: no BME280 on Qwiic J3, skip that check")
     r.add_argument("--motor-load", choices=["resistor", "motor"], default="resistor")

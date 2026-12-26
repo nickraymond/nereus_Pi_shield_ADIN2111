@@ -7,6 +7,7 @@ production netlist (`Nereus_Pi_Shield_Adin2111/production/netlist.ipc`); `shield
 
 ```
 bringup/
+  GETTING_STARTED.md      customer guide: each test's setup, command and expected result
   probe.html              stage 0 tracker: open in a browser, type readings, Export JSON
   pi/config.txt.snippet   lines for the Pi's config.txt (overlays, pin states at boot)
   pi/adin2111-shield-overlay.dts   device tree for the kernel's adin1110 driver
@@ -16,7 +17,7 @@ bringup/
     data/probe_points.json   stage 0 rows (one source for probe.html and stage 0)
     data/limits.json         every pass limit with its source
     hw/                   ADIN raw SPI + CRC8, INA232, ADS1115, GPIO/PWM/shell, simulated board
-    stages/               s0_probe ... s10_spotter
+    stages/               s0_probe ... s11_linkbudget
   tests/                  unit tests on the simulated board
 ```
 
@@ -25,15 +26,16 @@ bringup/
 | Stage | What | Bench |
 | --- | --- | --- |
 | 0 | Manual checks (probe.html): look over the J1 joints, then 5 voltages at first power without the Pi (VBUS, 3V3, 1V8, 5V_PI, J1 pin 1 ~0 V), the supply's current, then the Pi on the shield | meter, supply |
-| 1 | SPI and ADIN2111: reset, PHY_ID at 1/10/25 MHz with CRC, 1000-read soak, kernel MAC + PHY drivers | |
+| 1 | SPI and ADIN2111: reset, PHY_ID at 1/10/25 MHz with CRC, 1000-read soak, kernel MAC + PHY drivers; D8 (ADIN PWR) lit (a look) | |
 | 2 | INA232 on I2C0, VBUS and current vs the stage 0 readings, ADIN power signature, I2C3 pull-ups, BME280 on Qwiic J3 (`--no-qwiic` without one) | BME280 breakout on J3 |
 | 3 | ADS1115: AIN1 open and with the J8 plug, ALERT/RDY on GPIO4, AIN0 idle | J8 plug |
 | 4 | MP6550: forward / reverse / brake / coast / PWM, VISEN and input current | 22 ohm on J7 |
 | 5 | TPS26621: on/off step, 20 toggles, optional overload (`--overload`) | 1 kohm on J5 |
 | 6 | BM link to a Spotter: carrier, Bristlemouth frames, errors; `--setup a` on J9, `b` on J10 | Spotter |
-| 7 | Ethernet against NS-REF, short cable: ping, iperf3 TCP/UDP, errors, SQI; the port LED is switched on and the operator says if it blinked (`--no-led` to skip) | NS-REF, cable |
+| 7 | Ethernet against NS-REF, short cable: ping, iperf3 TCP/UDP, errors, SQI; the port LED is switched on and the operator says if it blinked while the other port's stayed dark (`--no-led` to skip) | NS-REF, cable |
 | 8 | Same on the 30 m spool, plus the cable's voltage drop | spool |
 | 9, 10 | Camera node, Spotter in the loop: system tests, not written yet (skip) | |
+| 11 | Link budget: per port (`--setup`) and cable (`--cable-m`), ping, TCP each way, highest UDP rate at <= 0.1 % loss and >= 95 % arrived, SQI; recorded, no limits; UDP one way, DUT to NS-REF, received rate saved; rows to `link_budget.csv` | NS-REF, cables |
 
 The runner stops at the first stage that does not pass. `--continue` goes on past a FAIL or a missing
 reading, never past an ABORT (over-current or Ctrl-C / SIGTERM). The bench supply's current limit is the
@@ -52,7 +54,7 @@ spidev and back, and stages 7–8 turn kernel IPv6 back on for their link-local 
   Check every GH lead and BM cable pin for pin before first use; stock GH cables are often reversed.
 - Never plug USB power into the Pi while the shield feeds it. J15 pin 1 is the Pi's 5 V: a USB-UART
   connects GND / TX / RX only.
-- Supply limit: 100 mA for stage 0b, 400 mA from 0c on, 600 mA for stages 7a/8a (two Pis), 1.5 A only
+- Supply limit: 100 mA for stage 0b, 400 mA from 0c on, 600 mA for stages 7a/8a/11a (two Pis), 1.5 A only
   for the stage 5 overload step.
 - The ADIN stays powered from boot (config.txt `gpio=23=op,dh`). Nothing here switches it off.
 
@@ -105,7 +107,7 @@ puts the board in its safe state (payload off, motor asleep, PWM off) at start, 
 For runs with nobody at the bench (power switched through the Spotter bus from a Pi; Nick 2026-12-22): the
 22 ohm load on J7, the 1 kohm load on J5 and the J8 plug stay on the board, and `--fitted` stops stages 3-5
 asking for them. Stage 3 can't read AIN1 open or see the plug come off, so those two are recorded
-"not tested" and the stage's note lists them; they never count as passed. In latest.json a
+"not tested", as is stage 1's look at D8 (`S1_d8_lit`), and the stage's note lists them; they never count as passed. In latest.json a
 failed check stays open (`open_failed`, stage FAIL) until a later run checks it and it passes, so neither a
 `--fitted` run that leaves it out nor an ERROR run that never reaches it clears it; a "not tested" never
 replaces a measured value, the summary's `not_tested` column lists

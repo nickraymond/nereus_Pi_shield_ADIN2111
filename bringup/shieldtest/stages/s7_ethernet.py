@@ -34,9 +34,9 @@ PEER_BOOT_S = 150
 LEDS = {net.PORT1: "BM1 (D9, east)", net.PORT2: "BM2 (D10, west)"}  # DESIGN D40
 
 
-def run(ctx, cable=CABLE, prefix=PREFIX):
-    prepare(ctx)
-    sh = ctx.hw.sh
+def connect(ctx, cable, prefix):
+    """Wiring prompt, NS-REF reachable, link up, NS-REF's link-local address.
+    -> (key prefix, port, local ifname, iperf target) or None after a failed check."""
     name = ctx.opts.get("setup", "a")
     if name not in SETUPS:
         raise ValueError("--setup must be a or b, got %r" % name)
@@ -68,7 +68,16 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
     ctx.check(p + "peer_addr", addr is not None, "NS-REF %s link-local %s" % (pif, addr))
     if addr is None:
         return
-    target = "%s%%%s" % (addr, ifn)
+    return p, port, ifn, "%s%%%s" % (addr, ifn)
+
+
+def run(ctx, cable=CABLE, prefix=PREFIX):
+    prepare(ctx)
+    sh = ctx.hw.sh
+    got = connect(ctx, cable, prefix)
+    if got is None:
+        return
+    p, port, ifn, target = got
     led = prefix == "S7" and ctx.hw.mii is not None and not ctx.opts.get("no_led")
     if led:
         try:  # a failure here fails the LED check only; ping and iperf still run (QE PR #42 #3)
@@ -81,8 +90,10 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
                 ctx.record(p + name.lower(), "0x%04X -> 0x%04X" % (b, a), note="PHY MMD 0x1E, %s" % ifn)
             led = ctx.check(p + "led1_setup", mii.led1_ready(regs),
                             "LED_1 routed (DIGIO_PINMUX 3:1 = 0), LED1_EN, function link + activity")
-    if led:
-        ctx.ask(p + "led_watch", "Watch the DUT's %s LED for the next ~3 minutes of traffic" % LEDS[port], "action")
+    other = LEDS[net.PORT2 if port == net.PORT1 else net.PORT1]
+    if led and not ctx.opts.get("fitted"):
+        ctx.ask(p + "led_watch", "Watch the DUT's %s and %s LEDs for the next ~3 minutes of traffic"
+                % (LEDS[port], other), "action")
 
     _, out = ctx.run_watched("ping -6 -c 1000 -i 0.01 -q %s" % target, timeout=60)
     loss, rtt = net.parse_ping(out)
@@ -95,9 +106,9 @@ def run(ctx, cable=CABLE, prefix=PREFIX):
     _, rx = ctx.run_watched("iperf3 -J -R -t %d -c %s" % (IPERF_S, target), timeout=IPERF_S + 30)
     _, udp = ctx.run_watched("iperf3 -J -u -b 8M -t 20 -c %s" % target, timeout=60)
     net.peer_run(ctx, "pkill -x iperf3")
-    if led:
-        ctx.check(p + "led_blinked", ctx.ask(p + "led_seen", "Did the DUT's %s LED blink during the traffic?"
-                                             % LEDS[port], "yesno"), LEDS[port])
+    if led:  # own port's LED blinks, the other port's stays dark (no traffic there)
+        ctx.look(p + "led_blinked", "Did the DUT's %s LED blink during the traffic while %s stayed dark?"
+                 % (LEDS[port], other))
     ctx.log.artifact("%s_iperf_tx.json" % p.rstrip("_"), tx)
     ctx.log.artifact("%s_iperf_rx.json" % p.rstrip("_"), rx)
     ctx.log.artifact("%s_iperf_udp.json" % p.rstrip("_"), udp)
