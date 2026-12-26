@@ -123,7 +123,7 @@ ADIN off), S1_d8_lit (lit, every attended run), stage 7's look now asks for the 
 dark; `--fitted` records looks as not tested. Stage 11: link budget per port and cable length (`--cable-m`), UDP rate
 stepped down from 9.5 Mbit/s to the first with <= 0.1 % loss, rows in `<board>/link_budget.csv`, gathered by the
 report. Loop-cable idea answered in GETTING_STARTED.md: PoDL power on the data pairs (a crossed loop shorts VBUS),
-no power input left, shared SPI and Pi, Linux local routing. DoD doc rows 11, 13, 17 added. 53 + 70 bench tests OK.
+no power input left, shared SPI and Pi, Linux local routing. DoD doc rows 11, 13, 17 added. run_all.sh: 121 / 121 (shieldtest 51, bench 70).
 **Broke/surprised us:** nothing.
 **Next:** QE review.
 
