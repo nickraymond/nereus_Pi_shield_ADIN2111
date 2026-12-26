@@ -371,6 +371,13 @@ class Ctx:
             return
         self.ask(key, "Fit %s" % what, "action")
 
+    def look(self, key, prompt):
+        """A yes/no that only a person can answer (an LED). In a --fitted run it is recorded not tested."""
+        if self.opts.get("fitted"):
+            self.record(key, NOT_TESTED, note="--fitted: nobody to look (%s)" % prompt)
+            return None
+        return self.check(key, self.ask(key, prompt, "yesno"), prompt)
+
     def ask(self, key, prompt, kind="value", timeout=None):
         """Get a fresh answer from the bench. kind: value | action (any answer = done) | yesno."""
         if self.opts.get("fitted"):  # unattended: nobody to answer, so don't wait an hour (QE PR #43 #2)

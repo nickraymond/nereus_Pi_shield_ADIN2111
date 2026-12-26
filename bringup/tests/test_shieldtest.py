@@ -299,7 +299,7 @@ class TestStagesSim(unittest.TestCase):
         self.assertEqual(res["stages"]["7a"]["status"], runner.PASS)
         self.assertEqual(res["metrics"]["S7a_digio_pinmux"], "0x00FE -> 0x00F0")
         self.assertEqual(res["metrics"]["S7a_led_cntrl"], "0x8E80 -> 0x8080")
-        _, res, _, _, _ = run([7], answers={"S7a_led_seen": "no"})
+        _, res, _, _, _ = run([7], answers={"S7a_led_blinked": "no"})
         self.assertIn("S7a_led_blinked", res["stages"]["7a"]["failed"])
         _, res, _, _, _ = run([7], fault=["led_stuck"])  # writes ignored: read-back never matches
         self.assertEqual(res["stages"]["7a"]["failed"], ["S7a_led1_setup"])
@@ -504,6 +504,41 @@ class TestStagesSim(unittest.TestCase):
         with open(os.path.join(d, "NS-01", rd, "measurements.csv")) as f:
             row = [r for r in f if "S2_current_ma" in r][0]
         self.assertIn("ref Q12 = 88 (spotter console)", row)
+
+    def test_link_budget(self):
+        data = tempfile.mkdtemp()
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        for setup, cable, mbps in (("a", 0.5, 8.9), ("b", 30.0, 4.0)):
+            hw.sh.iperf_mbps = mbps
+            status, res = runner.run_board("NS-01", [stages.BY_ID["11"]], hw, dict(OPTS, setup=setup, cable_m=cable),
+                                           data_root=data, answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+            self.assertEqual(res["stages"]["11" + setup]["status"], runner.PASS)
+        report.write(data, data)
+        with open(os.path.join(data, "link_budget.csv")) as f:
+            rows = list(__import__("csv").DictReader(f))
+        got = [(r["port"], float(r["cable_m"]), float(r["udp_max_mbps"])) for r in rows]
+        self.assertEqual(got, [("BM1 (J10)", 0.5, 8.5), ("BM2 (J9)", 30.0, 4.0)])
+        # no rate low enough: the check fails, the row is still kept
+        hw.sh.iperf_mbps = 1.0
+        _, res = runner.run_board("NS-01", [stages.BY_ID["11"]], hw, dict(OPTS, cable_m=100.0), data_root=data,
+                                  answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertIn("S11a_udp_rate_found", res["stages"]["11a"]["failed"])
+        _, res = runner.run_board("NS-01", [stages.BY_ID["11"]], hw, dict(OPTS), data_root=data,
+                                  answer_fn=cli.sim_answer_fn(hw), out=lambda *_: None)
+        self.assertEqual(res["stages"]["11a"]["status"], runner.ERROR)
+        self.assertIn("--cable-m", res["stages"]["11a"]["note"])
+
+    def test_leds(self):
+        _, res, _, _, _ = run([1], answers={"S1_d8_lit": "no"})
+        self.assertIn("S1_d8_lit", res["stages"]["1"]["failed"])
+        _, res, _, _, _ = run([1], opts={"fitted": True})
+        self.assertEqual(res["metrics"]["S1_d8_lit"], runner.NOT_TESTED)
+        self.assertEqual(res["stages"]["1"]["status"], runner.PASS)
+        _, res, _, _, lines = run([7])  # one look covers both LEDs: own port blinks, the other stays dark
+        self.assertTrue(any("BM1 (D9, east) LED blink" in l and "BM2 (D10, west) stayed dark" in l for l in lines))
+        _, res, _, _, _ = run([0], prep=lambda st, b: st.put("Q15", "lit"))
+        self.assertIn("Q15", res["stages"]["0"]["failed"])
 
     def test_bme280_busy_times_out(self):
         class Busy:

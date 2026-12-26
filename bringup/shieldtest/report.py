@@ -14,8 +14,9 @@ import os
 import statistics
 
 from .runner import limit_base, load_json
+from .stages.s11_linkbudget import CSV_COLS as LB_COLS
 
-STAGES = ["0", "1", "2", "3", "4", "5", "6a", "6b", "7a", "7b", "8a", "8b", "9", "10"]  # 6-8 per setup
+STAGES = ["0", "1", "2", "3", "4", "5", "6a", "6b", "7a", "7b", "8a", "8b", "9", "10", "11a", "11b"]  # 6-8 per setup
 GOLDEN_STAGES = ["0", "1", "2", "3", "4", "5"]
 EXTRA = ["Q2", "Q4", "Q5", "Q6", "Q12"]
 
@@ -97,10 +98,36 @@ def write(data_root, out_dir):
         w.writeheader()
         for r in rows:
             w.writerow(r)
+    lb_rows = link_budget_rows(data_root)
+    lb_p = os.path.join(out_dir, "link_budget.csv")
+    with open(lb_p, "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=LB_COLS)
+        w.writeheader()
+        for r in lb_rows:
+            w.writerow({k: r.get(k, "") for k in LB_COLS})
     html_p = os.path.join(out_dir, "summary.html")
     with open(html_p, "w") as f:
-        f.write(_html(rows, cols, keys, gold, gold_boards))
+        f.write(_html(rows, cols, keys, gold, gold_boards).replace("</body>", _lb_html(lb_rows) + "</body>"))
     return csv_p, html_p
+
+
+def link_budget_rows(data_root):
+    """Every board's stage 11 runs (<board>/link_budget.csv), sorted by board, port, cable length."""
+    rows = []
+    for p in sorted(glob.glob(os.path.join(data_root, "*", "link_budget.csv"))):
+        with open(p, newline="") as f:
+            rows.extend(csv.DictReader(f))
+    return sorted(rows, key=lambda r: (r["board"], r["port"], _num(r["cable_m"]) or 0, r["at"]))
+
+
+def _lb_html(rows):
+    if not rows:
+        return ""
+    head = "".join("<th>%s</th>" % html.escape(c) for c in LB_COLS)
+    body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % html.escape(str(r.get(c, ""))) for c in LB_COLS)
+                   for r in rows)
+    return ("<h2>Link budget (stage 11): speed against cable length; 10BASE-T1L line rate 10 Mbit/s</h2>"
+            "<table><thead><tr>%s</tr></thead><tbody>%s</tbody></table>" % (head, body))
 
 
 def _cell(v):

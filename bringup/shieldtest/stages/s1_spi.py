@@ -47,8 +47,9 @@ def run(ctx):
     ctx.record("S1_cfg1_level", level, note="GPIO16 reads the CFG1 strap node; 1 expected (JP3 -> VDDIO)")
 
     hw.gpio.output(pins.ADIN_PWR, 1)  # already high from config.txt; claiming keeps it high
+    # D8 = the centre LED, "ADIN PWR": lit whenever ADIN_VDDIO is on (DESIGN D25, D41); dark before the Pi (Q15)
+    ctx.look("S1_d8_lit", "Is the red centre LED D8 (ADIN PWR) lit?")
     if ctx.opts.get("detailed"):
-        ctx.check("S1_d8_lit", ctx.ask("S1_d8_lit", "Is the red LED D8 (ADIN powered) lit?", "yesno"))
         v = ctx.ask("S1_tp1_v", "Meter: TP1 ADIN_AVDD to GND, volts", "value")
         ctx.measure("S1_tp1_v", parse_number(v), "V", expect=(1.75, 1.85))
         v = ctx.ask("S1_tp2_v", "Meter: TP2 ADIN_VDDIO to GND, volts", "value")

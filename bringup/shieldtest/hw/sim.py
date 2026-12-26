@@ -5,6 +5,8 @@ payload loads, and the sysfs/commands the stages read. Faults can be injected th
 to prove that the stages catch them (tests/test_stages.py).
 """
 
+import re
+
 from . import adin as adin_mod
 from . import ina232 as ina_mod
 from . import ads1115 as ads_mod
@@ -352,9 +354,12 @@ class SimShell:
                        "      1000 10 0 0 0 0\n")
         if "iperf3" in cmd and "-c" in cmd:
             bps = self.iperf_mbps * 1e6
-            if "-u" in cmd:
-                return 0, ('{"end":{"sum":{"bits_per_second":%f,"lost_percent":0.0,'
-                           '"jitter_ms":0.5}}}' % 8e6)
+            if "-u" in cmd:  # offered rate from -b; anything above the link's rate is lost
+                m = re.search(r"-b ([0-9.]+)M", cmd)
+                offered = float(m.group(1)) if m else 1.0
+                lost = max(0.0, (offered - self.iperf_mbps) / offered * 100)
+                return 0, ('{"end":{"sum":{"bits_per_second":%f,"lost_percent":%f,'
+                           '"jitter_ms":0.5}}}' % (min(offered, self.iperf_mbps) * 1e6, lost))
             return 0, ('{"end":{"sum_sent":{"bits_per_second":%f,"retransmits":0},'
                        '"sum_received":{"bits_per_second":%f}}}' % (bps, bps * 0.99))
         if cmd.startswith("ip -6 -o addr"):

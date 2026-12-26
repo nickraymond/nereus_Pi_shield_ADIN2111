@@ -111,6 +111,24 @@ Nick's Mac. The cutoff runs were repeated on it with the same result. USB hub re
 data link down.
 **Next:** the proofs that need a Pi on the bus (`bringup/bench/README.md`).
 
+## 2026-12-26 — Sprint S12 — LEDs, both ports, link budget stage, customer guide
+
+**Branch:** `sprint/12-leds-linkbudget`
+**Files touched:** `bringup/shieldtest/` (runner `look()`, stages 1, 7, new 11, probe point Q15, report, cli, sim), `probe.html`, tests, README, new `bringup/GETTING_STARTED.md`; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick 2026-12-26: "visual LEDs, we have three LEDs and they should function properly", "check both ports on the
+shield, bm1 and bm2 work", "quantify the speed test ... for the different cable lengths to see what the true link
+budget is", and a read-me so customers can rerun the tests. LEDs: Q15 (D8 dark at first power, no Pi: R43 holds the
+ADIN off), S1_d8_lit (lit, every attended run), stage 7's look now asks for the own port's LED blinking with the other
+dark; `--fitted` records looks as not tested. Stage 11: link budget per port and cable length (`--cable-m`), UDP rate
+stepped down from 9.5 Mbit/s to the first with <= 0.1 % loss, rows in `<board>/link_budget.csv`, gathered by the
+report. Loop-cable idea answered in GETTING_STARTED.md: PoDL power on the data pairs (a crossed loop shorts VBUS),
+no power input left, shared SPI and Pi, Linux local routing. DoD doc rows 11, 13, 17 added. 53 + 70 bench tests OK.
+**Broke/surprised us:** nothing.
+**Next:** QE review.
+
+---
+
 ## 2026-12-22 — Sprint S12 — Unattended runs: `--fitted`, Q12 from the Spotter
 
 **Branch:** `sprint/12-unattended`
