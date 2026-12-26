@@ -42,7 +42,15 @@ tr.bad td.id{color:var(--bad)}td.catch{color:var(--mute);font-size:12px}
  <span class="summary" id="sum"></span>
 </header>
 <main>
-<p class="note">Before first power, look over the J1 joints (Pi header) for bridges. Type each reading as a
+<p class="note"><b>Before first power</b>, supply off and nothing plugged in:<br>
+1. Look over the J1 joints (Pi header) for bridges.<br>
+2. Meter in ohms (not beep), red on TP22, black on TP23: the reading must climb past 10 kΩ. If it stays low, stop: do not
+power the board. (Low with the leads swapped is normal: that is diode D2.)<br>
+3. Check the cable with no board on it: supply on, find + and − at its loose end, supply off. Seen with the parts side up
+and the opening of J9 toward you, − is on the left (pins 1-2) and + on the right (pins 3-4), as marked on the board.<br>
+If the supply sits at its current limit when the board is on, switch it off: about 0.4 V means a reversed cable, near 0 V a
+short.</p>
+<p class="note">Type each reading as a
 plain number in the unit its row shows (volts, mA, seconds). Readings save in this browser per board. Export
 gives <code>NS-xx_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND).</p>
 <div id="sections"></div>
