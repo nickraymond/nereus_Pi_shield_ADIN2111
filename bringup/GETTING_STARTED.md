@@ -4,7 +4,8 @@ This page shows how to rerun the board's bring-up tests yourself, on your own be
 same layout: what it checks, how to set up the bench, the one command to run, and what a good board shows.
 The test app is `shieldtest`, in this folder (`bringup/`). Every test ends with a line such as
 `-- Stage 3: PASS`; anything else (`FAIL`, `ERROR`, `NEEDS_INPUT`) names the check that failed. `ABORT` means the board drew
-more current than that test allows: the app has already switched the outputs off. Switch the supply off and
+more current than that test allows, or you stopped the run with Ctrl-C: either way the app has already
+switched the outputs off. After an over-current `ABORT`, switch the supply off and
 look over the board before you run anything else.
 
 The full reference (all options, logs, the results table) is in [README.md](README.md).

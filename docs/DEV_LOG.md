@@ -19,6 +19,18 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-26 — Sprint S12 — PR #51 merged; round 2 text nits
+
+**Branch:** `sprint/12-pr51-nits`
+**Files touched:** `s11_linkbudget.py` docstring, bringup README, GETTING_STARTED.md, TRACKER, checklist, QE report copy
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** PR #51 merged at the approved b72be65 (661400f). QE round 2 text nits: docstring sentence, stage 11 also
+turns IPv6 on, ABORT also after Ctrl-C. Round 2 report in docs/design-review/qe/S12_PR51_round2.md.
+**Broke/surprised us:** nothing.
+**Next:** stage 11 and the LED looks on unit 1 (nothing has run on a Pi or a shield yet).
+
+---
+
 ## 2026-12-26 — Sprint S12 — LEDs, both ports, link budget stage, customer guide
 
 **Branch:** `sprint/12-leds-linkbudget`
