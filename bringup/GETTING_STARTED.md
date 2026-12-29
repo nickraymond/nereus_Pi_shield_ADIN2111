@@ -242,7 +242,7 @@ Expected: `S12_p0_oneway_mbps` and `S12_p1_oneway_mbps` at 6 or more, `S12_*_cor
 ## Port LEDs
 
 The tests switch the port LEDs on by themselves: D9 (BM1) and D10 (BM2) are lit while their port has a link and blink
-with its traffic. They are off after a restart. To switch them on without a test: `sudo python3 -m shieldtest leds`.
+with its traffic. They go off at a restart, a chip reset and the end of test 12, until the next test sets them. To switch them on without a test: `sudo python3 -m shieldtest leds`.
 
 ## Results
 
