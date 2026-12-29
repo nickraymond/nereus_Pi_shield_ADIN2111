@@ -12,11 +12,12 @@
 ///   SD_FILE (local file to send) or SD_BYTES (size of a test pattern),
 ///   SD_KBPS (kB/s of file data, default 20), SD_CHUNK (default 1300, max 1350).
 ///   SD_CONSOLE=1: print to the Spotter's USB console instead (spotter/printf, SD_NAME not used), as text lines
-///   "@V<piece, 6 hex><base64>*<CRC-32, 8 hex>@" that bm/console_file.py puts back together from the console log.
-///   SD_FROM / SD_LIST ("3,17,...") send again from a piece on, or only those pieces.
+///   "@V<whole file's CRC-32, 8 hex><piece, 6 hex><base64>*<piece's CRC-32, 8 hex>@" that bm/console_file.py puts back
+///   together from the console log; "SD start" prints the id (pieces:bytes:CRC-32) it needs.
+///   SD_FROM / SD_LIST ("3,17,...") send again from a piece on, or only those pieces, with the same SD_CHUNK.
 /// Pattern: each chunk starts with "#%010u " (its number), then bytes 0..255
 /// repeating, so a lost chunk can be named afterwards.
-/// Lines to read: "SD start", "SD progress", "SD done", "SD FAILED".
+/// Lines to read: "SD start", "SD progress", then either "SD done" or "SD FAILED".
 
 #include <algorithm>
 #include <chrono>
@@ -76,8 +77,8 @@ static bool next_chunk(FILE *f, uint64_t total, uint64_t done, uint32_t seq,
   return true;
 }
 
-static uint32_t crc32(const uint8_t *p, size_t n) { // as zlib.crc32
-  uint32_t c = ~0u;
+static uint32_t crc32(const uint8_t *p, size_t n, uint32_t before = 0) { // as zlib.crc32
+  uint32_t c = ~before;
   while (n--) {
     c ^= *p++;
     for (int k = 0; k < 8; k++) {
@@ -88,11 +89,11 @@ static uint32_t crc32(const uint8_t *p, size_t n) { // as zlib.crc32
 }
 
 /// One console line for a piece of the file.
-static std::vector<uint8_t> console_line(uint32_t seq, const std::vector<uint8_t> &d) {
+static std::vector<uint8_t> console_line(uint32_t file_crc, uint32_t seq, const std::vector<uint8_t> &d) {
   static const char k[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  char t[16];
-  snprintf(t, sizeof(t), "@V%06x", seq & 0xFFFFFF);
-  std::vector<uint8_t> o(t, t + 8);
+  char t[24];
+  snprintf(t, sizeof(t), "@V%08x%06x", file_crc, seq & 0xFFFFFF);
+  std::vector<uint8_t> o(t, t + 16);
   for (size_t i = 0; i < d.size(); i += 3) {
     const size_t left = d.size() - i;
     const uint32_t v = d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
@@ -132,9 +133,18 @@ static void stream() {
   const size_t nlen = strlen(name);
   std::vector<uint8_t> data, msg;
   uint64_t sent = 0, pos = 0; // bytes sent now; place in the file
-  uint32_t seq = 0, errors = 0;
-  bm_log_info("SD start name=%s chunk=%zu rate_kBps=%.1f source=%s", name, chunk,
-              kbps, path ? path : "pattern");
+  uint32_t seq = 0, errors = 0, pieces = 0, file_crc = 0;
+  for (; next_chunk(f, total, pos, pieces, chunk, data); pieces++) { // once through, for the file's id
+    pos += data.size();
+    file_crc = crc32(data.data(), data.size(), file_crc);
+  }
+  bm_log_info("SD start name=%s id=%u:%" PRIu64 ":%08x chunk=%zu rate_kBps=%.1f source=%s", name, pieces, pos,
+              file_crc, chunk, kbps, path ? path : "pattern");
+  pos = 0;
+  if (f) {
+    rewind(f);
+  }
+  bool failed = false;
   const auto t0 = Clock::now();
   auto next_log = t0 + std::chrono::seconds(10);
   auto secs = [&] { return std::chrono::duration<double>(Clock::now() - t0).count(); };
@@ -146,12 +156,13 @@ static void stream() {
     }
     const size_t plain = data.size();
     if (console) {
-      data = console_line(seq, data);
+      data = console_line(file_crc, seq, data);
     }
     {
       std::lock_guard<std::mutex> l(s_mu);
       if (!s_up) {
         bm_log_error("SD FAILED: neighbour lost after %" PRIu64 " bytes", sent);
+        failed = true;
         break;
       }
     }
@@ -179,6 +190,9 @@ static void stream() {
   }
   if (f) {
     fclose(f);
+  }
+  if (failed) {
+    return;
   }
   bm_log_info("SD done name=%s bytes=%" PRIu64 " chunks=%u send_errors=%u secs=%.2f kBps=%.1f",
               name, sent, seq, errors, secs(), sent / 1e3 / secs());

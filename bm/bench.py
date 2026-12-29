@@ -114,10 +114,9 @@ def run(a):
          "cable_m": a.cable_m, "board": a.board, "port": a.port,
          "commit": subprocess.run(["git", "-c", "safe.directory=*", "-C", HERE, "rev-parse", "--short", "HEAD"],
                                   capture_output=True, text=True).stdout.strip()}
-    adin = subprocess.run([os.path.join(HERE, "adin_ifaces.sh")], check=True, stdout=subprocess.PIPE,
-                          text=True).stdout.split()[1]
+    subprocess.run([os.path.join(HERE, "adin_ifaces.sh")], check=True, stdout=subprocess.DEVNULL)
     node = subprocess.run([os.path.join(HERE, "node_id.py")], check=True, stdout=subprocess.PIPE, text=True).stdout.strip()
-    ifn = kdriver.netdevs(linux.Shell())[a.port]
+    ifn = adin = kdriver.netdevs(linux.Shell())[a.port]  # only this port goes to the apps, so nothing else is measured
     r["link_up_s"] = [link_up_s(ifn) for _ in range(3)]
     print("link up in %s s" % r["link_up_s"])
     if r["link_up_s"][-1] is None:

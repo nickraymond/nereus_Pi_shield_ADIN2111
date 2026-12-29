@@ -69,7 +69,7 @@ static void on_neighbor(bool up, BcmpNeighbor *n) {
 
 static BmErr on_reply(BcmpProcessData d) {
   auto *r = (BcmpEchoReply *)d.payload;
-  if (!r || r->id != k_id) {
+  if (!r || d.size < sizeof(*r) + sizeof(uint32_t) || d.size < sizeof(*r) + r->payload_len || r->id != k_id) {
     return BmOK;
   }
   std::lock_guard<std::mutex> l(s_mu);

@@ -30,9 +30,11 @@ Data in one direction; the same amount flows back at the same time (the Spotter'
 | Files identical | 6 of 6 | 6 of 6 |
 | Pieces resent, 3 files | 13 / 16 | 10 / 24 |
 
-No difference between the cables beyond run-to-run scatter (1 %, once 4 %). SQI was at its maximum on both, so this does
+No difference between the cables beyond run-to-run scatter (up to 2 %, once 4 %). SQI was at its maximum on both, so this does
 not show how long a cable can be. The line caps 1400-byte messages at about 9.3 Mbit/s.
-Ten minutes at 8 in flight: 8.55 Mbit/s, 204 of 458,128 unanswered (0.045 %), none damaged; where they get lost is not known.
+Ten minutes at 8 in flight: 8.55 Mbit/s, 204 of 458,128 unanswered (0.045 %), lost or damaged on the way (a damaged
+message is dropped before the app sees it); the port counted 0 errors. Where they get lost is not known.
+`file_echo` used 16-18 % of one core on the Pi, `echo_speed` at most 48 %.
 Packets are limited to 1500 bytes, so larger data is always split.
 
 ## A 12 MB video (H.264, 1080p, 11,987,687 bytes), three routes
