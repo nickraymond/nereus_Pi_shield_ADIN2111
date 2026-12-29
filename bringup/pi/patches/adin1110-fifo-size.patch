@@ -1,0 +1,47 @@
+--- a/adin1110.c
++++ b/adin1110.c
+@@ -63,6 +63,8 @@
+ #define   ADIN1110_MDIO_DEVAD			GENMASK(20, 16)
+ #define   ADIN1110_MDIO_DATA			GENMASK(15, 0)
+ 
++#define ADIN1110_FIFO_SIZE			0x3E
++
+ #define ADIN1110_TX_FSIZE			0x30
+ #define ADIN1110_TX				0x31
+ #define ADIN1110_TX_SPACE			0x32
+@@ -105,6 +107,14 @@
+ #define ADIN1110_PHY_ID_VAL			0x0283BC91
+ #define ADIN2111_PHY_ID_VAL			0x0283BCA1
+ 
++/* Split of the chip's 28 kB of frame memory: seven 4-bit fields in units of 2 kB, from bit 0: host TX, port 1 RX low
++ * priority, port 1 RX high, port 2 RX low, port 2 RX high, port 1 TX (from port 2), port 2 TX (from port 1).
++ * This driver never reads the two high priority queues. Reset value 0x2222222.
++ */
++static uint fifo_size;
++module_param(fifo_size, uint, 0444);
++MODULE_PARM_DESC(fifo_size, "ADIN2111 FIFO_SIZE register, 0 = leave the reset value; 0x2204042 = 8 kB RX per port");
++
+ #define ADIN_MAC_MAX_PORTS			2
+ #define ADIN_MAC_MAX_ADDR_SLOTS			16
+ 
+@@ -1684,6 +1694,20 @@
+ 		return ret;
+ 	}
+ 
++	/* Only takes effect before CONFIG1.SYNC, which the first ndo_open sets */
++	if (fifo_size && priv->cfg->id == ADIN2111_MAC) {
++		u32 val;
++
++		mutex_lock(&priv->lock);
++		ret = adin1110_write_reg(priv, ADIN1110_FIFO_SIZE, fifo_size);
++		if (!ret)
++			ret = adin1110_read_reg(priv, ADIN1110_FIFO_SIZE, &val);
++		mutex_unlock(&priv->lock);
++		if (ret < 0)
++			return ret;
++		dev_info(dev, "FIFO_SIZE 0x%07x, wanted 0x%07x\n", val, fifo_size);
++	}
++
+ 	return adin1110_probe_netdevs(priv);
+ }
+ 
