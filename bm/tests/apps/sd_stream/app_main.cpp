@@ -1,6 +1,6 @@
 /// @file app_main.cpp
-/// @brief Stream a file, or a numbered test pattern, onto a Spotter's SD card
-///        with standard spotter/fprintf publications (append to a file).
+/// @brief Stream a file, or a numbered test pattern, through a Spotter: onto its
+///        SD card (spotter/fprintf, append) or out of its USB console (spotter/printf).
 ///
 /// Path: Pi, BM bus, the Spotter's bridge, its UART (1 Mbaud in Sofar's
 /// bm_protocol ncp_uart.cpp, 16 messages of queue, no back-pressure), Spotter
@@ -11,10 +11,14 @@
 /// Environment: SD_NAME (needed, file name on the card, < 64 chars),
 ///   SD_FILE (local file to send) or SD_BYTES (size of a test pattern),
 ///   SD_KBPS (kB/s of file data, default 20), SD_CHUNK (default 1300, max 1350).
+///   SD_CONSOLE=1: print to the Spotter's USB console instead (spotter/printf, SD_NAME not used), as text lines
+///   "@V<piece, 6 hex><base64>*<CRC-32, 8 hex>@" that bm/console_file.py puts back together from the console log.
+///   SD_FROM / SD_LIST ("3,17,...") send again from a piece on, or only those pieces.
 /// Pattern: each chunk starts with "#%010u " (its number), then bytes 0..255
 /// repeating, so a lost chunk can be named afterwards.
 /// Lines to read: "SD start", "SD progress", "SD done", "SD FAILED".
 
+#include <algorithm>
 #include <chrono>
 #include <cinttypes>
 #include <condition_variable>
@@ -72,14 +76,52 @@ static bool next_chunk(FILE *f, uint64_t total, uint64_t done, uint32_t seq,
   return true;
 }
 
+static uint32_t crc32(const uint8_t *p, size_t n) { // as zlib.crc32
+  uint32_t c = ~0u;
+  while (n--) {
+    c ^= *p++;
+    for (int k = 0; k < 8; k++) {
+      c = c & 1 ? (c >> 1) ^ 0xEDB88320u : c >> 1;
+    }
+  }
+  return ~c;
+}
+
+/// One console line for a piece of the file.
+static std::vector<uint8_t> console_line(uint32_t seq, const std::vector<uint8_t> &d) {
+  static const char k[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  char t[16];
+  snprintf(t, sizeof(t), "@V%06x", seq & 0xFFFFFF);
+  std::vector<uint8_t> o(t, t + 8);
+  for (size_t i = 0; i < d.size(); i += 3) {
+    const size_t left = d.size() - i;
+    const uint32_t v = d[i] << 16 | (left > 1 ? d[i + 1] << 8 : 0) | (left > 2 ? d[i + 2] : 0);
+    o.push_back(k[v >> 18]);
+    o.push_back(k[v >> 12 & 63]);
+    o.push_back(left > 1 ? k[v >> 6 & 63] : '=');
+    o.push_back(left > 2 ? k[v & 63] : '=');
+  }
+  snprintf(t, sizeof(t), "*%08x@", crc32(d.data(), d.size()));
+  o.insert(o.end(), t, t + 10);
+  return o;
+}
+
 static void stream() {
-  const char *name = getenv("SD_NAME"), *path = getenv("SD_FILE");
+  const bool console = env_num("SD_CONSOLE", 0) != 0;
+  const char *name = console ? "" : getenv("SD_NAME"), *path = getenv("SD_FILE");
+  std::vector<uint32_t> only; // pieces to send again
+  for (const char *p = getenv("SD_LIST"); p && *p;) {
+    char *e;
+    only.push_back((uint32_t)strtoul(p, &e, 10));
+    p = *e == ',' ? e + 1 : e + strlen(e);
+  }
+  const uint32_t from = (uint32_t)env_num("SD_FROM", 0);
   const double kbps = env_num("SD_KBPS", 20);
   const size_t chunk = (size_t)env_num("SD_CHUNK", 1300);
   const uint64_t total = (uint64_t)env_num("SD_BYTES", 0);
-  if (!name || !*name || strlen(name) >= 64 || chunk < 16 || chunk > 1350 ||
+  if (!name || (!console && !*name) || strlen(name) >= 64 || chunk < 16 || chunk > (console ? 990 : 1350) ||
       kbps <= 0 || (!path && !total)) {
-    bm_log_error("SD FAILED: need SD_NAME, SD_FILE or SD_BYTES, SD_CHUNK 16..1350, SD_KBPS > 0");
+    bm_log_error("SD FAILED: need SD_NAME, SD_FILE or SD_BYTES, SD_CHUNK 16..1350 (console 990), SD_KBPS > 0");
     return;
   }
   FILE *f = path ? fopen(path, "rb") : nullptr;
@@ -89,14 +131,23 @@ static void stream() {
   }
   const size_t nlen = strlen(name);
   std::vector<uint8_t> data, msg;
-  uint64_t sent = 0;
+  uint64_t sent = 0, pos = 0; // bytes sent now; place in the file
   uint32_t seq = 0, errors = 0;
   bm_log_info("SD start name=%s chunk=%zu rate_kBps=%.1f source=%s", name, chunk,
               kbps, path ? path : "pattern");
   const auto t0 = Clock::now();
   auto next_log = t0 + std::chrono::seconds(10);
   auto secs = [&] { return std::chrono::duration<double>(Clock::now() - t0).count(); };
-  while (next_chunk(f, total, sent, seq, chunk, data)) {
+  while (next_chunk(f, total, pos, seq, chunk, data)) {
+    pos += data.size();
+    if (seq < from || (!only.empty() && std::find(only.begin(), only.end(), seq) == only.end())) {
+      seq++;
+      continue;
+    }
+    const size_t plain = data.size();
+    if (console) {
+      data = console_line(seq, data);
+    }
     {
       std::lock_guard<std::mutex> l(s_mu);
       if (!s_up) {
@@ -112,11 +163,11 @@ static void stream() {
     p->print_time = 0;
     memcpy(p->fnameAndData, name, nlen);
     memcpy(p->fnameAndData + nlen, data.data(), data.size());
-    if (bm_pub(k_topic, msg.data(), (uint16_t)msg.size(), 1,
+    if (bm_pub(console ? "spotter/printf" : k_topic, msg.data(), (uint16_t)msg.size(), 1,
                BM_COMMON_PUB_SUB_VERSION) != BmOK) {
       errors++;
     }
-    sent += data.size();
+    sent += plain;
     seq++;
     if (Clock::now() >= next_log) {
       bm_log_info("SD progress bytes=%" PRIu64 " kBps=%.1f", sent, sent / 1e3 / secs());
