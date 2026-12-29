@@ -47,8 +47,9 @@ DEFAULTS = {
     "off_interval_ms": 5400000,  # 90 min: the longest interval used on these bridges so far
     "off_duration_ms": 120000,
     "min_free_mb": 200,         # the monitor stops when it cannot write its log, and then nothing can be sent
-    "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 5, "ssh_s": 15,
+    "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 15, "ssh_s": 15,
     "guard_tick_s": 5, "guard_stale_s": 20, "retry_s": 60,
+    # settle_s: halt command to commit, which drops the bus for a moment. 2026-12-29: an idle nereus004 was off after 5-9 s
     "blind_s": 1800,            # silent console: how long before an unconfirmed cut is sent again
 }
 POLL_S = 0.05  # how often files are looked at while waiting
