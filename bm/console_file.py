@@ -42,7 +42,7 @@ def rebuild(data, pieces, size, file_crc):
         return None, "%s\nmissing: %s" % (text, ",".join(map(str, missing)))
     out = b"".join(got[i] for i in range(pieces))
     if len(out) != size or zlib.crc32(out) != file_crc:
-        return None, "%s\nNOT the file that was sent: %d bytes, CRC-32 %08x; want %d, %08x (resent with another SD_CHUNK?)" % (
+        return None, "%s\nNOT the file that was sent: %d bytes, CRC-32 %08x; want %d, %08x (sent with two SD_CHUNK sizes? give only the wanted transfer's part of the log)" % (
             text, len(out), zlib.crc32(out), size, file_crc)
     return out, "%s, size and CRC-32 match" % text
 

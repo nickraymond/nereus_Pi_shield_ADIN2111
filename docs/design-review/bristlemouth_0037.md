@@ -54,6 +54,11 @@ not prove a rate. The Spotter's SD write-error count went from 0 to 9 over these
 later reached 12 with nothing of ours being written.
 USB console, 500 kB files: all 521 pieces at 20 kB/s, 457 of 521 at 40 kB/s (losses start at piece 203, like a queue filling up).
 
+Recheck after the review's changes to the tools (d3b89d4, 20 m cable, before 12:28 PM Pacific): 9.04 Mbit/s at 1400 bytes,
+9.12 Mbit/s and 0.080 % unanswered over a minute, 12 MB file and back 10.59 s (3 of 3 identical), 0 port errors: 1-4 % slower than the
+earlier 20 m runs on most speeds, one run, similar to the spread between runs. USB console, 500 kB at 20 kB/s: 521 of 521 pieces, size
+and CRC-32 match; with one piece taken out of the log it was named and no file was written.
+
 shieldtest stage 6b (20 m cable, 12:06 PM Pacific): PASS, SQI 7, 31 Bristlemouth frames, 0 receive errors, 23.82 V.
 
 ## Open
