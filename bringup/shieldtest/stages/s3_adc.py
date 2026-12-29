@@ -1,7 +1,7 @@
 """Stage 3: ADC (ADS1115). AIN1 = POT_WIPER (J8), AIN0 = MOTOR_VISEN, ALERT/RDY -> GPIO4.
 
 With --fitted (unattended) the J8 plug stays on: AIN1 open and the plug-removed check can't run, so they are
-recorded "not tested" (never passed), and AIN1 is read with the plug only.
+recorded "not tested" (never passed), and AIN1 is read with the plug only. With --bare it is the other way round.
 """
 
 from .. import pins
@@ -41,6 +41,9 @@ def run(ctx):
     ctx.check("S3_alert_toggles", during == 1 and after == 0,
               "GPIO4 during conversion %d (want 1), after %d (want 0)" % (during, after))
 
+    if ctx.opts.get("bare"):
+        ctx.not_tested("--bare: no J8 plug", "S3_ain1_plug_v", "S3_j8_plug_removed")
+        return
     ctx.fitted("S3_j8_plug_on", "the J8 test plug (pins 1-2 shorted: wiper to 3V3)")
     ctx.measure("S3_ain1_plug_v", ads.average(1, 4.096))
     if fitted:

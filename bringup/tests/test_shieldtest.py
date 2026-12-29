@@ -708,5 +708,79 @@ class TestProbePage(unittest.TestCase):
         self.assertEqual(js_res, py_res)
 
 
+class TestLoopbackAndBare(unittest.TestCase):
+    def test_loopback_passes_and_restores(self):
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        hw.sh.carrier = {"eth0": "0", "eth1": "0"}
+        orig = hw.mii.write
+
+        def write(ifn, phy, reg, val):  # the PCS loopback bit brings the simulated link up
+            orig(ifn, phy, reg, val)
+            hw.sh.carrier[ifn] = "1" if hw.mii.mmd.get((phy, 3, 0x08E6), 0) & 0x4000 else "0"
+        hw.mii.write = write
+        w = hw.sh.write
+
+        def shwrite(path, value):  # the driver resets the chip when it binds
+            w(path, value)
+            if path.endswith("adin1110/bind"):
+                hw.mii.mmd.clear()
+        hw.sh.write = shwrite
+        status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual(status, runner.PASS, res["stages"])
+        m = res["metrics"]
+        self.assertAlmostEqual(m["S12_p0_oneway_mbps"], 9.84)
+        self.assertEqual(m["S12_p0_echo_offered"], 9.0)
+        self.assertAlmostEqual(m["S12_both_echo_mbps"], 18.0)
+        self.assertEqual(b.driver, "adin1110")
+        self.assertTrue(m["S12_restored"])
+        b.fault.add("loop_corrupt")
+        status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertIn("S12_p0_corrupt", res["stages"]["12"]["failed"])
+
+    def test_loopback_leaves_a_live_link_alone(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        _, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS), data_root=tempfile.mkdtemp(),
+                                  out=lambda s: None)
+        self.assertEqual(res["stages"]["12"]["failed"], ["S12_no_live_link"])
+        self.assertFalse(any("autoneg off" in c for c in hw.sh.commands))
+
+    def test_loopback_frame_round_trip(self):
+        import zlib
+        from shieldtest.hw import ethloop as E
+        fill = bytes(range(200))
+        f = E.build(b"\1" * 6, b"\2" * 6, 7, 42, fill, zlib.crc32(fill))
+        self.assertEqual(E.parse(f, 7, len(f)), (42, True))
+        self.assertIsNone(E.parse(f, 8, len(f)))
+        self.assertEqual(E.parse(f[:-1] + b"\0", 7, len(f)), (42, False))
+
+    def test_bare_run_asks_nothing(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sim.motor_load = None
+        hw.sim.payload_load = None
+        status, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "345"], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual(status, runner.PASS, res["stages"])
+        self.assertIn("S4_visen_fwd_v", res["stages"]["4"]["untested"])
+        self.assertIn("S5_on_delta_ma", res["stages"]["5"]["untested"])
+        self.assertIn("S3_ain1_plug_v", res["stages"]["3"]["untested"])
+
+    def test_bare_catches_a_load_that_should_not_be_there(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())  # 22 ohm on J7, 1 kohm on J5
+        _, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "45"], hw, dict(OPTS, bare=True, **{"continue": True}),
+                                  data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertIn("S4_bare_visen_fwd_v", res["stages"]["4"]["failed"])
+        self.assertIn("S5_bare_on_delta_ma", res["stages"]["5"]["failed"])
+
+    def test_payload_fault_reads_low_when_off(self):
+        # board 0037: ~PAYLOAD_FAULT is low with the payload off, as the TPS26621 datasheet says (FLT in shutdown)
+        status, res, _, _, _ = run([5])
+        self.assertEqual(status, runner.PASS, res["stages"])
+        self.assertTrue(res["metrics"]["S5_fault_low_off"])
+        self.assertEqual(res["metrics"]["S5_toggle_faults"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,7 +16,7 @@ class RealClock:
 
 
 class Hw:
-    def __init__(self, i2c0, gpio, pwm, sh, clock, spi_factory, i2c_factory, sim_board=None, mii=None):
+    def __init__(self, i2c0, gpio, pwm, sh, clock, spi_factory, i2c_factory, sim_board=None, mii=None, ethloop=None):
         self.i2c0 = i2c0
         self.gpio = gpio
         self.pwm = pwm
@@ -28,6 +28,7 @@ class Hw:
         self.ads = Ads1115(i2c0, sleep=clock.sleep)
         self.sim = sim_board
         self.mii = mii  # PHY registers through the netdev (hw/mii.py)
+        self.ethloop = ethloop  # frames through a port's loopback (hw/ethloop.py)
 
     def open_spi(self, hz):
         return self.spi_factory(hz)
@@ -42,15 +43,17 @@ class Hw:
 def make_hw(sim=False, sim_board=None):
     if sim:
         from . import sim as s
+        from .ethloop import SimEthLoop
         board = sim_board or s.SimBoard()
         return Hw(s.SimI2C(board, pins.I2C0_BUS), s.SimGPIO(board), s.SimPWM(board), s.SimShell(board),
                   board.clock, lambda hz: _sim_spi(s, board, hz), lambda bus: s.SimI2C(board, bus),
-                  sim_board=board, mii=s.SimMii(board))
+                  sim_board=board, mii=s.SimMii(board), ethloop=SimEthLoop(board))
     from . import linux
+    from .ethloop import EthLoop
     from .mii import Mii
     sh = linux.Shell()
     return Hw(linux.I2C(pins.I2C0_BUS), linux.GPIO(sh), _LazyPWM(), sh, RealClock(),
-              lambda hz: linux.SPI(pins.SPI_BUS, pins.SPI_CS, hz), linux.I2C, mii=Mii())
+              lambda hz: linux.SPI(pins.SPI_BUS, pins.SPI_CS, hz), linux.I2C, mii=Mii(), ethloop=EthLoop())
 
 
 def _sim_spi(s, board, hz):

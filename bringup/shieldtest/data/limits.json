@@ -10,7 +10,8 @@
   "6": 0.4,
   "7": 0.6,
   "8": 0.6,
-  "11": 0.6
+  "11": 0.6,
+  "12": 0.3
  },
  "S1_adin_ready_ms": {
   "max": 200,
@@ -223,5 +224,82 @@
   "record": true,
   "unit": "/7",
   "source": "ethtool SQI (adin1100 PHY driver)"
+ },
+ "S12_p0_oneway_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial: as S7 TCP; at most 9.84 on a 10 Mbit/s line",
+  "golden_tol": 0.1
+ },
+ "S12_p0_echo_mbps": {
+  "min": 1.0,
+  "unit": "Mbit/s",
+  "source": "initial: any rate that comes back whole; tighten after unit 1",
+  "golden_tol": 0.1
+ },
+ "S12_p0_corrupt": {
+  "max": 0,
+  "unit": "count",
+  "source": "every frame carries a CRC-32 of its contents"
+ },
+ "S12_p1_oneway_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial: as S7 TCP; at most 9.84 on a 10 Mbit/s line",
+  "golden_tol": 0.1
+ },
+ "S12_p1_echo_mbps": {
+  "min": 1.0,
+  "unit": "Mbit/s",
+  "source": "initial: any rate that comes back whole; tighten after unit 1",
+  "golden_tol": 0.1
+ },
+ "S12_p1_corrupt": {
+  "max": 0,
+  "unit": "count",
+  "source": "every frame carries a CRC-32 of its contents"
+ },
+ "S12_both_oneway_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial: at least what one port must do"
+ },
+ "S12_both_echo_mbps": {
+  "min": 1.0,
+  "unit": "Mbit/s",
+  "source": "initial: as one port"
+ },
+ "S12_both_corrupt": {
+  "max": 0,
+  "unit": "count",
+  "source": "as one port"
+ },
+ "S4_bare_visen_fwd_v": {
+  "max": 0.005,
+  "unit": "V",
+  "source": "no load on J7: no current through VISEN (as S3_ain0_idle_v)"
+ },
+ "S4_bare_delta_fwd_ma": {
+  "min": -10,
+  "max": 10,
+  "unit": "mA",
+  "source": "initial: MP6550 awake, no load; the Pi's own current moves a few mA"
+ },
+ "S4_bare_visen_rev_v": {
+  "max": 0.005,
+  "unit": "V",
+  "source": "no load on J7: no current through VISEN (as S3_ain0_idle_v)"
+ },
+ "S4_bare_delta_rev_ma": {
+  "min": -10,
+  "max": 10,
+  "unit": "mA",
+  "source": "initial: MP6550 awake, no load; the Pi's own current moves a few mA"
+ },
+ "S5_bare_on_delta_ma": {
+  "min": -10,
+  "max": 10,
+  "unit": "mA",
+  "source": "initial: switch on, no load; the Pi's own current moves a few mA"
  }
 }

@@ -96,7 +96,7 @@ class SimBoard:
         if pin == pins.ADIN_INT_N:
             return 0 if self.adin_running() else 1
         if pin == pins.PAYLOAD_FAULT_N:
-            return 0 if self.payload_fault() else 1
+            return 0 if self.payload_fault() or self.gpio.get(pins.PAYLOAD_EN, 0) != 1 else 1  # low in shutdown too
         if pin == pins.ADC_ALERT_N:
             if self.ads_comp and self.clock.monotonic() >= self.ads_conv_done_t:
                 return 0
