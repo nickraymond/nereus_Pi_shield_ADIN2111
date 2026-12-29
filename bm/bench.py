@@ -223,7 +223,7 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("run")
     s.add_argument("--label", required=True, help="name of this setup, such as 20m")
-    s.add_argument("--cable-m", type=float, required=True, help="cable length in metres")
+    s.add_argument("--cable-m", type=float, help="cable length in metres; leave out if not known")
     s.add_argument("--board", required=True)
     s.add_argument("--port", default="p0", choices=("p0", "p1"), help="p0 = BM1, p1 = BM2")
     s.set_defaults(fn=run)
