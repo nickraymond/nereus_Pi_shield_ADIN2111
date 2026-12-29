@@ -32,6 +32,11 @@ def main(argv):
     active = [i for i, l in enumerate(lines) if LINE.match(l)]
     if not active:
         return 3
+    for i in active:
+        if re.search(r"[\s#]", lines[i].strip()):
+            print("%s line %d has a space or a # in it: %r. Put the note on its own line, then run this again"
+                  % (path, i + 1, lines[i]))
+            return 1
     change = [i for i in active if with_mac(lines[i], mac) != lines[i].strip()]
     if not change:
         print("already has the shield lines with this MAC address; leaving it alone")

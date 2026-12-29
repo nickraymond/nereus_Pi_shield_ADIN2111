@@ -887,6 +887,9 @@ class TestQePr54(unittest.TestCase):
         text = "#dtoverlay=adin2111-shield\ndtoverlay=adin2111-shield-old\n"
         p, r = self.config_mac(text, "--yes")
         self.assertEqual((r.returncode, read(p)), (3, text))
+        text = "dtoverlay=adin2111-shield # note\n"  # QE round 2: a note would swallow the parameter
+        p, r = self.config_mac(text, "--yes")
+        self.assertEqual((r.returncode, read(p)), (1, text))
 
 
 if __name__ == "__main__":

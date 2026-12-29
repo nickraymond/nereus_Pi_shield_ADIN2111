@@ -29,7 +29,7 @@ what broke, what's next.*
 (33 mA idle, 125 mA busy), stages 3-5 pass with nothing fitted, 9.8 Mbit/s each way per port inside the chip, `bm/` builds and starts.
 135 / 135 tests after QE round 1 (PR #54: two MAJOR fixed, the restore of stage 12 and the config.txt edit).
 **Broke/surprised us:** the overlay had no MAC address (probe -2); adin1100 was not in the initramfs (Generic PHY at boot); ~PAYLOAD_FAULT
-is low when off and for ~140 ms after switch-on (C59 on dVdT, which DESIGN D18 calls open); VISEN has a 9.7 mV offset awake; two
+is low when off and for ~140 ms after switch-on (C59 on dVdT, which DESIGN D18 had as open, now corrected); VISEN has a 9.7 mV offset awake; two
 ports share one ~10 Mbit/s transmit path and one can starve the other.
 **Next:** a link on J10 (needs hands).
 

@@ -8,12 +8,16 @@ J8 or J10, nobody at the bench. Raw logs stay on the Pi in
 | Stage | Result | Key values | Log | Commit |
 |---|---|---|---|---|
 | Rails, no Pi (Nick, by hand, 2026-12-28) | in range | TP22 24 V, TP38 5.1 V, TP20 3.3 V, TP21 1.8 V; J1 pin 1 not read | |  |
-| 1 SPI, ADIN2111 | PASS | PHY_ID 0x0283BCA1 at 1 / 10 / 25 MHz, 0 CRC errors in 1000 reads, ready in 53 ms, ADIN1100 driver bound from boot, D8 lit (Nick) | not noted | 590de6b |
+| 1 SPI, ADIN2111 | PASS | PHY_ID 0x0283BCA1 at 1 / 10 / 25 MHz, 0 CRC errors in 1000 reads, ready in 53 ms, ADIN1100 driver bound from boot, D8 lit (Nick) | `12-31-50_s1-1` | 590de6b |
 | 2 power monitor | PASS (`--no-qwiic`) | 23.96 V, 36.7 mA; references are the supply's setting (24 V) and display (0.03 A idle), not a meter | `12-33-46_s2-2` | 0880442 |
 | 3 ADC | PASS, J8 plug checks not tested | AIN1 open ~0 V, ALERT toggles | `12-33-05_s3-5` | 0880442 |
 | 4 motor driver | PASS, load checks not tested | VISEN 0.016 mV asleep, 9.7 mV awake with outputs off, +0.07 / +2.3 mV driven | `12-42-52_s4-5` | 701de99 |
 | 5 payload switch | PASS, load step not tested | fault pin released 139 ms after switch-on, 0 faults in 20 toggles, VBUS >= 23.95 V | `12-42-52_s4-5` | 701de99 |
 | 12 speed inside the chip | PASS | below | `12-43-16_s12-12` | 701de99 |
+
+Rerun at 1dd756d after the QE fixes (`13-02-16_s4-5`, `13-02-41_s12-12`), all PASS: VISEN awake 9.7 mV, driven +0.07 / +2.3 mV; fault pin
+released in 145 ms, slowest of 20 toggles 146 ms, VBUS >= 23.94 V also during the soft start; p0 9.83 one way / 9.81 echo,
+p1 9.84 / 9.84, both together 4.94 each, nothing lost, chip restored. `setup_host.sh` run again: config.txt unchanged.
 
 Power monitor against load (30 s averages): idle 23.970 V, 32.6 mA; four CPU cores busy 23.777 V, 124.7 mA; idle again
 23.968 V, 33.5 mA. No throttling, 53 C at most.
@@ -47,7 +51,7 @@ No frame has reached another Bristlemouth device yet. Logs: `~/NereusData/nereus
 - adin1100 missing from the initramfs: Generic PHY at boot. Now loaded first (`pi/adin_load_order.sh`).
 - `ethtool` forced mode clears the PHY type (1.0x0834), so no link comes up; stage 12 puts it back.
 - ~PAYLOAD_FAULT is low while the payload is off and for the soft start after switch-on. TPS26621 (SLVSDT4): 750 us +
-  573 us/nF x 220 nF (C59) = 127 ms. DESIGN D18 says dVdT is open; the ordered board has C59 on it (production BOM, netlist).
+  573 us/nF x 220 nF (C59) = 127 ms. DESIGN D18 said dVdT was open; the ordered board has C59 on it (corrected there).
 - MP6550 VISEN sits at 9.7 mV when awake with no load; the datasheet gives no offset figure. Its own limit is 20 mV for now; the other
   checks compare with it.
 
