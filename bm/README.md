@@ -19,6 +19,7 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 | `tests/apps/echo_speed/` | data rate to a Bristlemouth neighbour and back, with standard echo messages (built as `bm_sbc_echo_speed`) |
 | `tests/apps/sd_stream/` | stream a file or a numbered pattern to the Spotter's SD card at a fixed rate, with `spotter/fprintf` (built as `bm_sbc_sd_stream`) |
 | `tests/apps/file_echo/`, `console_file.py` | a real file over the bus and back, rebuilt with resends (`bm_sbc_file_echo`); a file rebuilt from the Spotter's console log (`bm_sbc_sd_stream` with `SD_CONSOLE=1`) |
+| `bench.py` | the speed benchmark, one command, about 4 min: link-up time, signal quality, echo speeds, a 12 MB file over the bus and back; `compare` prints all runs side by side (cable lengths) |
 | `tests/veth_chain_test.sh` | no hardware: A - B - C over veth links, D a local peer of B, E - F for the port and power controls. 31 checks |
 | `tests/apps/adin_portctl/` | test app: drives L2's port and power controls and logs the result; `build.sh` builds it as `bm_sbc_adin_portctl` |
 
