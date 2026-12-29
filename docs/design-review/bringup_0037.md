@@ -55,6 +55,11 @@ No frame has reached another Bristlemouth device yet. Logs: `~/NereusData/nereus
 - MP6550 VISEN sits at 9.7 mV when awake with no load; the datasheet gives no offset figure. Its own limit is 20 mV for now; the other
   checks compare with it.
 
+## Port LEDs
+
+D9 (BM1): seen working by Nick at the bench, 10:07 AM Pacific, with the port in PCS loopback and half-second bursts of data each
+second (LED_CNTRL 0x8E80 -> 0x8080, DIGIO_PINMUX 0x00FE -> 0x00F0). D10 (BM2): same run made, not confirmed by eye yet. Neither has been seen with a cable link.
+
 ## Still needs hands
 
 J1 pin 1 reading, meter check of the INA232, BME280 on J3, J8 plug, 22 ohm on J7, 1 kohm on J5, a second board or a

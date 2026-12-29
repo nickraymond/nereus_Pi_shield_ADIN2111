@@ -14,7 +14,7 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 | `patches/0001-bm_sbc-adin-transport.patch` | `--adin <if>[,<if>]` and TOML `adin-ifaces = ["eth0","eth1"]` in `runtime.cpp`; the source in `CMakeLists.txt`. `--uart` and `--adin` are exclusive |
 | `patches/0002-bm_core-ll_remove-previous-links.patch` | bm_core bug fix: `ll_remove()` left the next node's `previous` pointing at the freed node, so after some removal orders a later `ll_item_add()` wrote through a freed tail and the item was lost. Seen here as a renegotiation timer that could not be stopped (L2 reported "Port up" every 100 ms) when the ADIN ports were numbered 14 and 15. Worth reporting to Sofar, Nick's call |
 | `build.sh` | clone bm_sbc @ 49bb06c (bm_core f06b3b4), copy `src/`, apply `patches/`, build, run ctest |
-| `adin_ifaces.sh` | on the Pi: find the adin1110 netdevs by port (p0, p1), take them out of any bridge, turn kernel IPv6 off on them, bring them up, print the `--adin` argument |
+| `adin_ifaces.sh` | on the Pi: find the adin1110 netdevs by port (p0, p1), take them out of any bridge, turn kernel IPv6 off on them, bring them up, switch the port LEDs on, print the `--adin` argument |
 | `tests/veth_chain_test.sh` | no hardware: A - B - C over veth links, D a local peer of B, E - F for the port and power controls. 31 checks |
 | `tests/apps/adin_portctl/` | test app: drives L2's port and power controls and logs the result; `build.sh` builds it as `bm_sbc_adin_portctl` |
 
