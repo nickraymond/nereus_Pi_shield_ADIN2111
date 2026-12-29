@@ -43,7 +43,7 @@ These hand tests have no run log; the table's values are in `12-43-16_s12-12`.
 
 Built on the Pi in about 2 min (`/tmp` is too small there: `bm/build.sh ~/bm_sbc_build`), `veth_chain_test.sh` 31 / 31.
 `bm_sbc_multinode` ran 60 s on the real ports with no link: started, logged no errors, 2.8 % of one core, stopped cleanly.
-No frame has reached another Bristlemouth device yet. Logs: `~/NereusData/nereus_Pi_shield_ADIN2111/bm-2026-12-29/` on the Pi.
+First link to a Spotter later the same day: `bristlemouth_0037.md`. Logs: `~/NereusData/nereus_Pi_shield_ADIN2111/bm-2026-12-29/` on the Pi.
 
 ## What the board corrected in our code
 
@@ -60,7 +60,7 @@ No frame has reached another Bristlemouth device yet. Logs: `~/NereusData/nereus
 D9 (BM1): seen working by Nick at the bench, 10:07 AM Pacific, with the port in PCS loopback and half-second bursts of data each
 second (LED_CNTRL 0x8E80 -> 0x8080, DIGIO_PINMUX 0x00FE -> 0x00F0). D10 (BM2): same run, seen
 working by Nick at 10:16 AM. The data turns round inside the chip, so this proves the port logic, the LED and its wiring, not T1, T2 or the
-connectors (T2 is off this board). Neither LED has been seen with a cable link.
+connectors (T2 is off this board). D9 also seen green and blinking with a cable link to a Spotter (Nick, 10:52 AM).
 
 LEDs on by default, checked on this board at 5803e4b: `shieldtest leds` takes both ports from 0x00FE / 0x8E80 to 0x00F0 / 0x8080, still so
 after a link down/up; stage 12 PASS (`13-17-23_s12-12`) with both LEDs set during the run; `bm/adin_ifaces.sh` sets them and still
@@ -68,5 +68,5 @@ prints only the `--adin` line on stdout. The chip reset at the end of stage 12 c
 
 ## Still needs hands
 
-J1 pin 1 reading, meter check of the INA232, BME280 on J3, J8 plug, 22 ohm on J7, 1 kohm on J5, a second board or a
-Spotter on J10, T2 back on for J9's data.
+J1 pin 1 reading, meter check of the INA232, BME280 on J3, J8 plug, 22 ohm on J7, 1 kohm on J5, a second board
+on J10, T2 back on for J9's data.
