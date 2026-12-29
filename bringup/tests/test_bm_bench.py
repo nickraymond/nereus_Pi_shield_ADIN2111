@@ -2,12 +2,17 @@
 
 import importlib.util
 import os
+import sys
 import unittest
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bm", "bench.py")
 spec = importlib.util.spec_from_file_location("bm_bench", PATH)
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
+sys.path.insert(0, os.path.dirname(PATH))
+spec = importlib.util.spec_from_file_location("bm_loss", os.path.join(os.path.dirname(PATH), "loss.py"))
+L = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(L)
 
 ECHO = ("t INFO  [echo_speed node=0x0b02] ECHO step size=1400 window=12 mbps=9.120 msgs_per_s=814.3 sent=1000 ok=998 "
         "timeout=2 corrupt=0 late=0 tx_err=0 rtt_avg_ms=14.10 rtt_max_ms=30.00\nECHO done\n")
@@ -22,6 +27,11 @@ class TestBench(unittest.TestCase):
         self.assertEqual((f["secs"], f["resends"], f["identical"]), (10.95, 1, True))
         self.assertFalse(B.parse_file(FILE.replace("yes", "NO"))["identical"])
         self.assertIn("failed", B.parse_file("t FE FAILED: got 1 of 2 pieces"))
+
+    def test_socket_drops(self):
+        line = "p_raw UNCONN 0 0 ipv6:eth0 * skmem:(r0,rb212992,t0,tb212992,f0,w0,o0,bl0,d%d)\n"
+        self.assertEqual(L.socket_drops(line % 0 + line % 37), 37)
+        self.assertEqual(L.socket_drops(""), 0)
 
     def test_table(self):
         full = {"at": "2026-12-29T20:00:00+00:00", "label": "short", "cable_m": 1.0, "link_up_s": [1.1, 1.3, 1.2],
