@@ -19,6 +19,18 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-29 — Sprint S12 — First Bristlemouth link to a Spotter, speed on two cables
+
+**Branch:** `sprint/12-bm-spotter`
+**Files touched:** `bm/` (node_id.py, bench.py, console_file.py, test apps echo_speed, file_echo, sd_stream), tests, `docs/design-review/bristlemouth_0037.md`; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick at the bench, SPOT-33507C on BM1, shield on Spotter power. Link and neighbours at the first try; 9.2 Mbit/s each way, 12 MB
+video over the bus and back identical in about 10.5 s, no difference between 200 mm jumpers and a 20 m coil.
+**Broke/surprised us:** nereus000's USB hub hung when the Spotter was switched off (a reboot fixed it). The Spotter's SD card route loses pieces silently.
+**Next:** a longer cable.
+
+---
+
 ## 2026-12-29 — Sprint S12 — Port LEDs on by default
 
 **Branch:** `sprint/12-port-leds`

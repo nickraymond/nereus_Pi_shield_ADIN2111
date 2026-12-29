@@ -15,6 +15,11 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 | `patches/0002-bm_core-ll_remove-previous-links.patch` | bm_core bug fix: `ll_remove()` left the next node's `previous` pointing at the freed node, so after some removal orders a later `ll_item_add()` wrote through a freed tail and the item was lost. Seen here as a renegotiation timer that could not be stopped (L2 reported "Port up" every 100 ms) when the ADIN ports were numbered 14 and 15. Worth reporting to Sofar, Nick's call |
 | `build.sh` | clone bm_sbc @ 49bb06c (bm_core f06b3b4), copy `src/`, apply `patches/`, build, run ctest |
 | `adin_ifaces.sh` | on the Pi: find the adin1110 netdevs by port (p0, p1), take them out of any bridge, turn kernel IPv6 off on them, bring them up, switch the port LEDs on, print the `--adin` argument |
+| `node_id.py` | print this Pi's node ID: its serial number through the same hash Sofar's motes use on their microcontroller's unique ID. Unique per Pi, and stays with the Pi |
+| `tests/apps/echo_speed/` | data rate to a Bristlemouth neighbour and back, with standard echo messages (built as `bm_sbc_echo_speed`) |
+| `tests/apps/sd_stream/` | stream a file or a numbered pattern to the Spotter's SD card at a fixed rate, with `spotter/fprintf` (built as `bm_sbc_sd_stream`) |
+| `tests/apps/file_echo/`, `console_file.py` | a real file over the bus and back, rebuilt with resends (`bm_sbc_file_echo`); a file rebuilt from the Spotter's console log (`bm_sbc_sd_stream` with `SD_CONSOLE=1`) |
+| `bench.py` | the speed benchmark, one command, about 4 min: link-up time, signal quality, echo speeds, a 12 MB file over the bus and back; `compare` prints all runs side by side (cable lengths) |
 | `tests/veth_chain_test.sh` | no hardware: A - B - C over veth links, D a local peer of B, E - F for the port and power controls. 31 checks |
 | `tests/apps/adin_portctl/` | test app: drives L2's port and power controls and logs the result; `build.sh` builds it as `bm_sbc_adin_portctl` |
 
@@ -23,7 +28,7 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 ```
 bm/build.sh                                   # needs cmake >= 3.29 (pip install --user cmake on bookworm)
 ARGS=$(sudo bm/adin_ifaces.sh)                # e.g. --adin eth0,eth1
-sudo /tmp/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode --node-id 0x<16 hex> $ARGS --log-stdout
+sudo /tmp/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode --node-id $(bm/node_id.py) $ARGS --log-stdout
 ```
 
 Root (or CAP_NET_RAW) is needed for the raw sockets. Kernel IPv6 must stay off on the two ports, or Linux
@@ -48,12 +53,13 @@ interface and logs "came back". Still, stop bm_sbc before a shieldtest run.
 - On the Pi Zero 2 W (nereus004, 2026-12-29): builds in about 2 min with a work dir on the SD card
   (`bm/build.sh ~/bm_sbc_build`; `/tmp` is a 207 MB RAM disk there), 31 / 31, and `bm_sbc_multinode` runs on the real ports
   without a link: no errors, 2.8 % of one core.
+- Against a Spotter (bridge v0.13.11) over BM1, 2026-12-29: neighbours both ways, 9.2 Mbit/s each way, 16-18 % of one core
+  for a 12 MB file. p0 is the BM1 connector. Numbers: `docs/design-review/bristlemouth_0037.md`.
 - bm_sbc's own `ctest` and `scripts/multinode_test.sh` (13 / 13) still pass with the patches.
 
 ## Not checked yet (unit 1)
 
 - On the ADIN2111 itself: that the adin1110 driver keeps port-to-port forwarding off while unbridged; that
-  phys_port_name p0 is the BM1 connector; frames under 60 bytes (padded here) and BM's multicast MACs pass
+  p1 is the BM2 connector; frames under 60 bytes (padded here) and BM's multicast MACs pass
   the driver's filters in promiscuous mode.
-- CPU load at bus traffic rates.
-- Against a mote or the Spotter: interoperation with bm_protocol firmware on the other end of the cable.
+- Against a mote.

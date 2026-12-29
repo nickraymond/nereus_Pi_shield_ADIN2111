@@ -823,10 +823,15 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Stage 12: speed Pi to ADIN2111 looped inside the chip (not a cable test): 9.8 Mbit/s each way per port, 0 lost; both ports together share ~10 Mbit/s of transmit; `--bare` = unattended run with nothing fitted
 - [x] Port LEDs on by default whenever a test or `bm/` brings a port up (Nick 2026-12-29: "make that the default so I can see traffic when testing"); D9 (BM1) and D10 (BM2) seen working by Nick with data looped inside the chip
 - [ ] Two ports sending at once: a flat-out sender on one port can starve the other (one transmit FIFO in the chip, one `tx_space` in adin1110.c). Pace the traffic, or change the driver
-- [ ] Board 0037, needs hands: J1 pin 1, INA232 against a meter, BME280, J8 plug, 22 ohm, 1 kohm, a link on J10, T2 back on
+- [ ] Board 0037, needs hands: J1 pin 1, INA232 against a meter, BME280, J8 plug, 22 ohm, 1 kohm, T2 back on
 - [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs
 - [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 31 / 31 after QE round 1; bm_core `ll_remove` fix
-- [~] `bm/` on the Pi: builds, 31 / 31, starts on the real ports without a link (2026-12-29). Open: against a mote or the Spotter
+- [x] `bm/` on the Pi against a Spotter (Nick 2026-12-29: "Let's do a true bristlemouth test and bring up and see how fast we can get some data streaming over BM"): neighbours both ways on BM1, 9.2 Mbit/s each way, 12 MB video over the bus and back in about 10.5 s, identical; the same on 200 mm jumpers and 20 m of cable. Results: `docs/design-review/bristlemouth_0037.md`
+- [x] Node ID made like Sofar's motes, from the Pi's serial number: `bm/node_id.py` (Nick 2026-12-29)
+- [x] A 12 MB video to the topside Pi through the Spotter's USB console: identical, 27 kB/s
+- [ ] File transfer to the Spotter's SD card: numbered pieces and a check of what arrived; 63 kB/s lost 0.2 % of a video
+- [ ] Topside computer on the bus with its own shield, for full speed
+- [ ] Benchmark on a longer cable (`bm/bench.py`), and on BM2 once T2 is back
 - [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
 - [~] Spotter bus power for unattended runs, with a cutoff if a test runs long: `bringup/bench/` (Nick 2026-12-22: "You need to control if the test runs long"); 40 tests on a simulated Spotter; PR #44 merged 2026-12-22 (`48f70ed`)
 - [~] Prove the cutoff on the real Spotter: empty bus done 2026-12-22 / 23 (SPOT-33507C, incl. dropped SSH and a reboot during a run), the proofs with a Pi on the bus are open (list in `bringup/bench/README.md`) before the first unattended run
