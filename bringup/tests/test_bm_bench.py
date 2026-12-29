@@ -45,6 +45,11 @@ class TestBench(unittest.TestCase):
         self.assertIn("1 of 1000 unanswered (0.100 %), 0 corrupt, link downs 1", t)
         self.assertIn("SQI 7-7, 50.0-61.0 C", t)
         self.assertIn("nothing measured", B.soak_summary([], 3))
+        self.assertEqual(B.soak_faults([row, row], 2), [])
+        self.assertEqual(B.soak_faults([row, dict(row, link_downs=1)], 2), ["link went down"])
+        self.assertEqual(B.soak_faults([row, dict(row, ok=900, corrupt=2)], 3),
+                         ["not every minute measured", "corrupt messages", "a minute with over 1 % unanswered"])
+        self.assertEqual(B.soak_faults([dict(row, sent=0, ok=0)], 1), ["a minute with over 1 % unanswered"])
 
     def test_table(self):
         full = {"at": "2026-12-29T20:00:00+00:00", "label": "short", "cable_m": 1.0, "link_up_s": [1.1, 1.3, 1.2],

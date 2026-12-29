@@ -49,10 +49,14 @@ DEFAULTS = {
     "min_free_mb": 200,         # the monitor stops when it cannot write its log, and then nothing can be sent
     "consume_s": 10, "set_s": 1, "reply_s": 6, "on_s": 60, "cut_s": 240, "settle_s": 15, "ssh_s": 15,
     "guard_tick_s": 5, "guard_stale_s": 20, "retry_s": 60,
-    # settle_s: halt command to commit, which drops the bus for a moment. 2026-12-29: an idle nereus004 was off after 5-9 s
+    # From the halt command to the commit, which drops the bus for a moment: at least settle_s (2026-12-29: an idle
+    # nereus004 was off after 5-9 s), then until the bus current shows the Pi off (0037: 15 mA off, 33 or more on), at
+    # most settle_max_s
+    "settle_max_s": 60, "pi_off_ma": 22,
     "blind_s": 1800,            # silent console: how long before an unconfirmed cut is sent again
 }
 POLL_S = 0.05  # how often files are looked at while waiting
+READING = re.compile(r"power \| tick: .*?voltage: (-?[\d.]+), current: (-?[\d.]+)")  # every 10 s, the bus side
 TARGET = ("spotter", "bridge", "dut", "log_root")
 
 
@@ -236,7 +240,7 @@ class Bus:
     def lock_time(self):
         """Above the longest healthy action: every console step at its full timeout, both waits, three ssh calls."""
         c = self.cfg
-        return self.lock_s or 1.5 * (c["cut_s"] + c["on_s"] + c["settle_s"] + 3 * c["ssh_s"]
+        return self.lock_s or 1.5 * (c["cut_s"] + c["on_s"] + max(c["settle_s"], c["settle_max_s"]) + 3 * c["ssh_s"]
                                      + 14 * (c["consume_s"] + c["reply_s"]) + 4 * c["set_s"])
 
     # --- state -----------------------------------------------------------------------------
@@ -497,7 +501,7 @@ class Bus:
             self._try_save(cutting)
             before, mark = con.mark(), None
             if self.halt_dut(cfg["dut"]):
-                time.sleep(cfg["settle_s"])
+                self._settle(con, before)
             else:
                 self.say("the shield's Pi did not take a shutdown: cutting anyway")
             if not guard and st["mode"] != "armed":  # an armed run saved it before it started
@@ -527,6 +531,18 @@ class Bus:
                 self._try_save(dict(cutting, blind=self.blind))
             self._wait_off(con, mark or con.commit())
             self._cut_done(reason)
+
+    def _settle(self, con, mark):
+        cfg, t0 = con.cfg, time.monotonic()
+        time.sleep(cfg["settle_s"])
+        while True:
+            got = [abs(float(m[2])) * 1000 for m in map(READING.search, con.since(mark)) if m]
+            if not got or got[-1] <= cfg["pi_off_ma"]:
+                return
+            if time.monotonic() - t0 >= cfg["settle_max_s"]:
+                self.say("bus current still %.0f mA %.0f s after the shutdown command: cutting anyway" % (got[-1], cfg["settle_max_s"]))
+                return
+            time.sleep(min(1, POLL_S * 10))
 
     def _cut_done(self, reason):
         self.live = self.blind = None

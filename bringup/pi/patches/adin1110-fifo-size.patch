@@ -24,7 +24,7 @@
  #define ADIN_MAC_MAX_PORTS			2
  #define ADIN_MAC_MAX_ADDR_SLOTS			16
  
-@@ -895,6 +905,24 @@
+@@ -895,6 +905,29 @@
  	if (ret < 0)
  		goto out;
  
@@ -42,7 +42,12 @@
 +				ret = adin1110_read_reg(priv, ADIN1110_FIFO_SIZE, &val);
 +			if (ret < 0)
 +				goto out;
-+			netdev_info(net_dev, "FIFO_SIZE 0x%07x, wanted 0x%07x\n", val, fifo_size);
++			if (val == fifo_size)
++				netdev_info(net_dev, "FIFO_SIZE 0x%07x\n", val);
++			else
++				netdev_warn(net_dev, "FIFO_SIZE 0x%07x, wanted 0x%07x\n", val, fifo_size);
++		} else if (!adin1110_read_reg(priv, ADIN1110_FIFO_SIZE, &val) && val != fifo_size) {
++			netdev_warn(net_dev, "FIFO_SIZE 0x%07x, wanted 0x%07x: opened too late to set it\n", val, fifo_size);
 +		}
 +	}
 +

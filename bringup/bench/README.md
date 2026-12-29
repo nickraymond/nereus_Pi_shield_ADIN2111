@@ -51,6 +51,7 @@ nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
 - A board runs only if its id is in `boards_ok` in `spotter_bus.json`. Add it once its first power (stage 0) has passed on
   the bench supply, and its readings are imported on the shield's Pi. The script can't see which board is plugged in: check
   the label when swapping boards.
+- With power at BM1 (`--power-bm1`) the shield's own power monitor sees no current, so the next point is the only over-current stop.
 - It watches the Spotter's current reading (every 10 s) and cuts the bus above `max_bus_ma` (400, the supply limit from
   stage 0c on). That is slow, and the bridge holds the bus on for about 2 min after a cut starts: it does not replace a
   current limit.
@@ -81,7 +82,8 @@ in `S12_bus_cutoff_1dfe1c5_20261223.txt`. Repeat all of it after a Spotter firmw
 
 - [x] `on --minutes 5`, then leave it: the guard halts the Pi and cuts the bus. *Empty bus: 23.9 V to 1.05 V within 10 s of
       switching off, 0.63 V after 60 s. 2026-12-29 with nereus004 on it: Pi halted before the cut, and halted again when the
-      commit's 120 s booted it; off (15 mA) 5-9 s after the command, so `settle_s` went from 5 to 15 s*
+      commit's 120 s booted it; off (15 mA) 5-9 s after the command; the
+      cut now waits at least 15 s and then for the bus current to show the Pi off, 60 s at most*
 - [x] The guard still cuts with the SSH session killed (2026-12-23, empty bus)
 - [ ] The guard still cuts with the shield's Pi hung
 - [x] Reboot this Pi during a run: the bus is cut when it is back (2026-12-23, empty bus: cut started 39 s after boot, bus

@@ -184,7 +184,19 @@ def soak(a):
         shutil.rmtree(work, ignore_errors=True)
     print(soak_summary(rows, a.minutes))
     print("saved %s" % path)
-    sys.exit(0 if len(rows) == a.minutes and text.count("NEIGHBOR_DOWN") == 0 else 1)
+    bad = soak_faults(rows, a.minutes) + (["neighbour lost"] if "NEIGHBOR_DOWN" in text else [])
+    print("SOAK result: %s" % (", ".join(bad) if bad else "good"))
+    sys.exit(1 if bad else 0)
+
+
+def soak_faults(rows, wanted):
+    """What makes a soak not good. Unanswered messages alone don't, up to 1 % in a minute: the summary gives the number."""
+    return [name for name, bad in (
+        ("not every minute measured", len(rows) < wanted),
+        ("link went down", any(r["link_downs"] for r in rows)),
+        ("corrupt messages", any(r["corrupt"] for r in rows)),
+        ("port errors", any(r["port_errors"] for r in rows)),
+        ("a minute with over 1 % unanswered", any(r["ok"] < 0.99 * r["sent"] or not r["sent"] for r in rows))) if bad]
 
 
 def soak_summary(rows, wanted):

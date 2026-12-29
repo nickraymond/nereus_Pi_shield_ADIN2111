@@ -4,7 +4,7 @@
   sudo bm/boot_check.py install      check at every boot from now on, before SSH starts (so the bench guard, which shuts
                                      the Pi down once SSH answers, waits for it; 50 s at most)
   sudo bm/boot_check.py remove
-  bm/boot_check.py show
+  bm/boot_check.py show 20           (20 = power-ups commanded; one that never got this far leaves no line)
 
 Times are seconds since the kernel started, so add the few seconds of the Pi's firmware for the time from power on.
 """
@@ -86,15 +86,7 @@ def path():
     return os.path.join(bench.home(bench.OUT).replace("bm-bench", "bm-boot"), "boots.jsonl")
 
 
-def run():
-    with open("/proc/sys/kernel/random/boot_id") as f:
-        r = {"boot_id": f.read().strip(), "start_s": uptime()}
-    try:
-        check(r)
-    except Exception as e:  # a failed check is a result too
-        r["error"] = "%s: %s" % (type(e).__name__, e)
-    r["ok"] = bool(r.get("echo") and r["echo"]["ok"] and "error" not in r)
-    r["clock"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")  # not yet set by NTP at this point
+def write(r):
     os.makedirs(os.path.dirname(path()), exist_ok=True)
     with open(path(), "a") as f:
         f.write(json.dumps(r) + "\n")
@@ -102,8 +94,39 @@ def run():
         os.fsync(f.fileno())
 
 
+def fifo_size():
+    """The receive buffer option of the loaded driver (bringup/pi/build_adin1110_fifo.sh); None = the kernel's own driver."""
+    try:
+        with open("/sys/module/adin1110/parameters/fifo_size") as f:
+            return hex(int(f.read()))
+    except OSError:
+        return None
+
+
+def merge(lines):
+    """The last line of each boot: a boot with only its start line counts as not good."""
+    boots = {}
+    for r in map(json.loads, lines):
+        boots[r["boot_id"]] = dict({"ok": False}, **r)
+    return list(boots.values())
+
+
+def run():
+    with open("/proc/sys/kernel/random/boot_id") as f:
+        r = {"boot_id": f.read().strip(), "start_s": uptime()}
+    write(dict(r, started=True))  # a check that hangs or is stopped still leaves this line
+    try:
+        r["fifo_size"] = fifo_size()
+        check(r)
+    except Exception as e:  # a failed check is a result too
+        r["error"] = "%s: %s" % (type(e).__name__, e)
+    r["ok"] = bool(r.get("echo") and r["echo"]["ok"] and "error" not in r)
+    r["clock"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")  # not yet set by NTP at this point
+    write(r)
+
+
 def main():
-    what = sys.argv[1] if len(sys.argv) == 2 else ""
+    what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what in ("install", "remove", "run") and os.geteuid() != 0:
         sys.exit("run it with sudo")
     if what == "run":
@@ -119,13 +142,14 @@ def main():
         subprocess.run(["systemctl", "daemon-reload"], check=True)
     elif what == "show":
         with open(path()) as f:
-            rows = [json.loads(l) for l in f if l.strip()]
-        print("ok     ports_s  link_s  done_s  Mbit/s  unanswered  neighbour")
+            rows = merge(l for l in f if l.strip())
+        print("ok     ports_s  link_s  done_s  Mbit/s  unanswered  neighbour  fifo_size")
         for r in rows:
             e = r.get("echo") or {}
-            print("%-6s %-8s %-7s %-7s %-7s %-11s %s %s" % (r["ok"], r.get("ports_s"), r.get("link_s"), r.get("done_s"), e.get("mbps"),
-                                                           e.get("sent", 0) - e.get("ok", 0), r.get("neighbour"), r.get("error", "")))
-        print("%d of %d power-ups good" % (sum(r["ok"] for r in rows), len(rows)))
+            print("%-6s %-8s %-7s %-7s %-7s %-11s %s %s %s" % (r["ok"], r.get("ports_s"), r.get("link_s"), r.get("done_s"), e.get("mbps"),
+                                                           e.get("sent", 0) - e.get("ok", 0), r.get("neighbour"), r.get("fifo_size"),
+                                                           r.get("error", "stopped before the end" if r.get("started") else "")))
+        print("%d of %d power-ups good" % (sum(r["ok"] for r in rows), int(sys.argv[2]) if len(sys.argv) > 2 else len(rows)))
     else:
         sys.exit(__doc__)
 

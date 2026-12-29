@@ -8,6 +8,7 @@
 #
 #   sudo bringup/pi/build_adin1110_fifo.sh             build, install, reload the driver (the link drops for some seconds)
 #   sudo bringup/pi/build_adin1110_fifo.sh --remove    back to the kernel's own driver
+# After a boot, `cat /sys/module/adin1110/parameters/fifo_size` must say 35668034 (0x2204042) and dmesg have a FIFO_SIZE line.
 # Rebuild after every kernel update (without it, the kernel's own driver is used again).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -19,12 +20,15 @@ if pgrep -f /bm_sbc_ >/dev/null; then echo "a bm_sbc program is running: stop it
 
 reload() {
     depmod -a "$KREL"
+    # The initramfs loads adin1110 at boot, before the root file system: it needs the same module and option
+    if command -v update-initramfs >/dev/null; then update-initramfs -u -k "$KREL"; fi
     modprobe -r adin1110
     modprobe adin1110
     sleep 3
-    echo "driver in use: $(modinfo -n adin1110)"
-    dmesg | grep -i "adin1110.*FIFO_SIZE" | tail -1 || true
     "$HERE/../../bm/adin_ifaces.sh"
+    # The parameter exists only in the running patched module; `modinfo` would show the file, not what is loaded
+    echo "loaded: fifo_size = $(cat /sys/module/adin1110/parameters/fifo_size 2>/dev/null || echo "none, the kernel's own driver")"
+    dmesg | grep FIFO_SIZE | tail -1 || true
 }
 
 if [ "${1:-}" = --remove ]; then

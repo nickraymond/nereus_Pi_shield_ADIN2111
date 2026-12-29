@@ -54,9 +54,10 @@ receive queues: 8 kB per port (0x2204042), one added driver option, installed be
 | 8 | 8.25 | 42 (0.095 %) | 8.20 | 6 (0.014 %) |
 | 12 | 9.01-9.08 | 61, 72 (0.125, 0.149 %) | 9.14, 9.05 | 19, 21 (0.039, 0.043 %) |
 
-12 in flight, back to back (new, stock, new): buffer-full drops 5 (five loads together), 57, 3. `bench.py` with 8 kB, one run: 0.006 %
-lost in the minute, 0 pieces resent in three 12 MB files, 9.15 Mbit/s: fewer losses, not more speed. Of the 21 still lost in the last run,
-12 never reached the kernel's port on the way out: not looked into.
+One 60 s run per cell value. Buffer-full drops at 12 in flight: 57 of the 72 lost with 4 kB, 3 of the 21 with 8 kB, and 5 over all five loads
+of the first 8 kB series (25 lost). So the buffer caused most of the losses with 4 kB, and few of those left. `bench.py` with 8 kB, one run: 0.006 %
+lost in the minute, 0 pieces resent in three 12 MB files, 9.15 Mbit/s: fewer losses, not more speed. Of the 21 still lost in the last
+run, 12 never reached the kernel's port on the way out, 3 were buffer drops and 6 are unexplained.
 The losses tend to come every 0.53 s, cause not known; switching the unused port off (one PHY poll less) did not change it.
 
 ## Power, shield and Pi Zero 2 W together (Spotter's bus readings, every 10 s, 9-10 per state)

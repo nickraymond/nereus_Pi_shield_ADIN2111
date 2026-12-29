@@ -44,7 +44,6 @@ DEFAULTS = {
 }
 TICK_S = 1.0
 BOARD = r"NS-(0[1-9]|1\d|20)|\d{4}"  # or the number on the board's label, such as 0037
-READING = re.compile(r"power \| tick: .*?voltage: (-?[\d.]+), current: (-?[\d.]+)")
 
 
 BATTERY = re.compile(r"BATT_V\W+(-?\d+\.\d+)")
@@ -71,7 +70,7 @@ def load(path):
 
 
 def readings_ma(lines, bridge):
-    return [abs(float(m.group(2))) * 1000 for m in (READING.search(x) for x in lines if bridge in x) if m]
+    return [abs(float(m.group(2))) * 1000 for m in (sb.READING.search(x) for x in lines if bridge in x) if m]
 
 
 class Run:
@@ -252,6 +251,8 @@ class Run:
     def go(self, minutes):
         """True if the board passed. Every way out cuts the bus, but only this run's."""
         if self.sim:
+            if self.soak:
+                raise RunError("--soak has no simulated run")
             self.wait_up()
             return self.summary(self.fetch(self.test(600)))
         if self.board not in self.run["boards_ok"]:
