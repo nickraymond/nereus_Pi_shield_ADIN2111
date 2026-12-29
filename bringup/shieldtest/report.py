@@ -16,7 +16,7 @@ import statistics
 from .runner import limit_base, load_json
 from .stages.s11_linkbudget import CSV_COLS as LB_COLS
 
-STAGES = ["0", "1", "2", "3", "4", "5", "6a", "6b", "7a", "7b", "8a", "8b", "9", "10", "11a", "11b"]  # 6-8 per setup
+STAGES = ["0", "1", "2", "3", "4", "5", "6a", "6b", "7a", "7b", "8a", "8b", "9", "10", "11a", "11b", "12"]  # 6-8 per setup
 GOLDEN_STAGES = ["0", "1", "2", "3", "4", "5"]
 EXTRA = ["Q2", "Q4", "Q5", "Q6", "Q12"]
 

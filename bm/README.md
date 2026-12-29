@@ -45,6 +45,9 @@ interface and logs "came back". Still, stop bm_sbc before a shieldtest run.
   the b2-c1 link deleted and created again (new interface index) and C found again through the rebound
   socket; L2's disable / enable port and power off / on (test app `tests/apps/adin_portctl`), with a ping
   answered after the power cycle.
+- On the Pi Zero 2 W (nereus004, 2026-12-29): builds in about 2 min with a work dir on the SD card
+  (`bm/build.sh ~/bm_sbc_build`; `/tmp` is a 207 MB RAM disk there), 31 / 31, and `bm_sbc_multinode` runs on the real ports
+  without a link: no errors, 2.8 % of one core.
 - bm_sbc's own `ctest` and `scripts/multinode_test.sh` (13 / 13) still pass with the patches.
 
 ## Not checked yet (unit 1)
@@ -52,5 +55,5 @@ interface and logs "came back". Still, stop bm_sbc before a shieldtest run.
 - On the ADIN2111 itself: that the adin1110 driver keeps port-to-port forwarding off while unbridged; that
   phys_port_name p0 is the BM1 connector; frames under 60 bytes (padded here) and BM's multicast MACs pass
   the driver's filters in promiscuous mode.
-- Build on the Pi Zero 2 W (aarch64) and CPU load at bus traffic rates.
+- CPU load at bus traffic rates.
 - Against a mote or the Spotter: interoperation with bm_protocol firmware on the other end of the cable.

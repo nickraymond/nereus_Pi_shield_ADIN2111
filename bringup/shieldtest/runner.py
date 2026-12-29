@@ -364,24 +364,35 @@ class Ctx:
         self.out("  %-24s %-14s %-6s recorded" % (key, _fmt(value), unit))
 
     # --- bench input -----------------------------------------------------------------------
+    def unattended(self):
+        """"--fitted" (loads on the board) or "--bare" (nothing on the board) when nobody is at the bench, else None."""
+        return "--fitted" if self.opts.get("fitted") else "--bare" if self.opts.get("bare") else None
+
+    def not_tested(self, why, *keys):
+        for k in keys:
+            self.record(k, NOT_TESTED, note=why)
+
     def fitted(self, key, what):
         """A bench fixture: with --fitted (unattended runs) it is on the board already and nobody is asked."""
         if self.opts.get("fitted"):
             self.record(key, "fitted", note="--fitted: %s left on the board" % what)
             return
+        if self.opts.get("bare"):
+            self.record(key, NOT_TESTED, note="--bare: no %s on the board" % what)
+            return
         self.ask(key, "Fit %s" % what, "action")
 
     def look(self, key, prompt):
-        """A yes/no that only a person can answer (an LED). In a --fitted run it is recorded not tested."""
-        if self.opts.get("fitted"):
-            self.record(key, NOT_TESTED, note="--fitted: nobody to look (%s)" % prompt)
+        """A yes/no that only a person can answer (an LED). In a --fitted / --bare run it is recorded not tested."""
+        if self.unattended():
+            self.record(key, NOT_TESTED, note="%s: nobody to look (%s)" % (self.unattended(), prompt))
             return None
         return self.check(key, self.ask(key, prompt, "yesno"), prompt)
 
     def ask(self, key, prompt, kind="value", timeout=None):
         """Get a fresh answer from the bench. kind: value | action (any answer = done) | yesno."""
-        if self.opts.get("fitted"):  # unattended: nobody to answer, so don't wait an hour (QE PR #43 #2)
-            raise NeedsInput("--fitted run: %s needs a person (%s)" % (key, prompt))
+        if self.unattended():  # nobody to answer, so don't wait an hour (QE PR #43 #2)
+            raise NeedsInput("%s run: %s needs a person (%s)" % (self.unattended(), key, prompt))
         asked = time.time()
         self.manual.set_pending(key, prompt, kind)
         self.log.event(stage=self.stage, event="waiting", key=key, prompt=prompt, kind=kind)

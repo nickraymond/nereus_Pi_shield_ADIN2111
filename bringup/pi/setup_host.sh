@@ -35,17 +35,24 @@ echo "== overlay -> $BOOT/overlays/adin2111-shield.dtbo"
 dtc -@ -I dts -O dtb -o "$BOOT/overlays/adin2111-shield.dtbo" "$HERE/adin2111-shield-overlay.dts"
 
 echo "== config.txt"
-if grep -q "dtoverlay=adin2111-shield" "$BOOT/config.txt"; then
-    echo "already has the shield lines; leaving it alone"
-else
+# The adin1110 driver needs a MAC address. Make a locally administered one (02:...) from this Pi's serial number:
+# stable across reflashes, different on every Pi. Both ADIN ports share it (one property, one chip).
+SERIAL="$(tr -d '\0' < /proc/device-tree/serial-number | tr A-F a-f)"
+MAC="02${SERIAL: -10}"
+[[ "$MAC" =~ ^02[0-9a-f]{10}$ ]] || { echo "can't make a MAC address from serial '$SERIAL'"; exit 1; }
+OVERLAY_LINE="dtoverlay=adin2111-shield,mac=$MAC"
+rc=0
+"$HERE/config_mac.py" "$BOOT/config.txt" "$MAC" "$YES" || rc=$?   # an existing line: shows old and new, asks
+if [ $rc != 0 ] && [ $rc != 3 ]; then exit $rc; fi
+if [ $rc = 3 ]; then   # no active overlay line yet
     echo "these lines will be appended under [all] to $BOOT/config.txt:"
     grep -v '^#' "$HERE/config.txt.snippet" | sed '/^$/d' | sed 's/^/    /'
     if [ "$YES" != "--yes" ]; then
         read -r -p "append them? [y/N] " a
         [ "$a" = y ] || { echo "not changed"; exit 1; }
     fi
-    cp "$BOOT/config.txt" "$BOOT/config.txt.before-shield"
-    { echo; echo "[all]"; cat "$HERE/config.txt.snippet"; } >> "$BOOT/config.txt"
+    [ -e "$BOOT/config.txt.before-shield" ] || cp "$BOOT/config.txt" "$BOOT/config.txt.before-shield"   # keep the first
+    { echo; echo "[all]"; sed "s/^dtoverlay=adin2111-shield$/$OVERLAY_LINE/" "$HERE/config.txt.snippet"; } >> "$BOOT/config.txt"
     echo "appended; backup at $BOOT/config.txt.before-shield"
 fi
 
@@ -57,5 +64,7 @@ done
 if [ $missing = 1 ]; then
     echo "build them: sudo $HERE/build_adin_modules.sh   (Raspberry Pi kernels: 6.18 has adin1110 but not"
     echo "the adin1100 PHY; 6.12 has neither. Without adin1100 the Generic PHY binds and stage 1 fails.)"
+else
+    "$HERE/adin_load_order.sh"
 fi
 echo "== done; reboot to load the overlay"

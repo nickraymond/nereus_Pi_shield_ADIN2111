@@ -19,6 +19,22 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-29 — Sprint S12 — First hardware results, board 0037
+
+**Branch:** `sprint/12-adin-mac`
+**Files touched:** `bringup/pi/` (overlay, setup_host.sh, new adin_load_order.sh), `bringup/shieldtest/` (stages 1, 3-5, new 12, `--bare`, hw/ethloop.py, kdriver, sim, limits), tests, guides, `bm/README.md`; new `docs/design-review/bringup_0037.md`; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a (no board file touched)
+**Done:** Nick: "run bringup and solve issues as they come up, don't wait for me". nereus004 set up 2026-12-26 (setup_host.sh, adin1100 module,
+`run_board.py --sim` from nereus000 passed). On 0037, T2 off, 24 V into J9: stage 1 passes, INA232 follows the Pi's load
+(33 mA idle, 125 mA busy), stages 3-5 pass with nothing fitted, 9.8 Mbit/s each way per port inside the chip, `bm/` builds and starts.
+135 / 135 tests after QE round 1 (PR #54: two MAJOR fixed, the restore of stage 12 and the config.txt edit).
+**Broke/surprised us:** the overlay had no MAC address (probe -2); adin1100 was not in the initramfs (Generic PHY at boot); ~PAYLOAD_FAULT
+is low when off and for ~140 ms after switch-on (C59 on dVdT, which DESIGN D18 had as open, now corrected); VISEN has a 9.7 mV offset awake; two
+ports share one ~10 Mbit/s transmit path and one can starve the other.
+**Next:** a link on J10 (needs hands).
+
+---
+
 ## 2026-12-26 — Sprint S12 — Checks before first power
 
 **Branch:** `sprint/12-short-check`

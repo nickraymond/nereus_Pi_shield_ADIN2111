@@ -4,6 +4,8 @@ IN1 = GPIO13 (PWM1), IN2 = GPIO18 (PWM0), nSLEEP_HB = GPIO5. VM = 5V_PI. VISEN -
 MP6550 truth table: IN1 H / IN2 L forward, L/H reverse, H/H brake, L/L coast.
 VISEN = I x 100 uA/A x R48 (4.02 kohm) = 0.402 V/A; trip at VISEN 0.5 V (~1.24 A), auto-retry.
 With a motor (`--motor-load motor`) the currents are recorded, not checked.
+With --bare nothing is on J7: the bridge is driven both ways and must show no load current; every check that needs
+the load is recorded "not tested".
 """
 
 from .. import pins
@@ -37,6 +39,11 @@ def run(ctx):
 
     hw.gpio.output(pins.MOTOR_NSLEEP, 1)
     ctx.sleep(0.01)  # wake-up ~200 us
+    v_awake = ctx.hw.ads.average(0, 0.512)
+    ctx.measure("S4_visen_awake_v", v_awake, "V", note="awake, outputs off: the current sense's own offset")
+    if ctx.opts.get("bare"):
+        bare(ctx, base_a, v_awake)
+        return
 
     def visen():
         return ctx.hw.ads.average(0, 0.512)
@@ -56,9 +63,9 @@ def run(ctx):
     _drive(ctx, 0.0, 1.0)
     check("S4_visen_rev_v", visen())
     _drive(ctx, 1.0, 1.0)
-    check("S4_visen_brake_v", visen())
+    check("S4_visen_brake_v", visen() - v_awake)  # above the awake level
     _drive(ctx, 0.0, 0.0)
-    check("S4_visen_coast_v", visen())
+    check("S4_visen_coast_v", visen() - v_awake)
 
     duty = {}
     for d in (0.25, 0.5, 0.75):
@@ -76,3 +83,18 @@ def run(ctx):
     rc, up = hw.sh.run("cat /proc/uptime")
     ctx.record("S4_uptime_s", float(up.split()[0]) if rc == 0 else -1, "s",
                note="the runner is still running, so the Pi did not reset under load")
+
+
+def bare(ctx, base_a, v_awake):
+    """No load on J7: VISEN must stay at its awake level in each direction (a shorted output or bridge would show) and the input
+    current barely moves. It does not prove that the outputs drive: that needs the load or a meter."""
+    for d1, d2, name in ((1.0, 0.0, "fwd"), (0.0, 1.0, "rev")):
+        _drive(ctx, d1, d2)
+        ctx.measure("S4_bare_visen_%s_v" % name, ctx.hw.ads.average(0, 0.512) - v_awake,
+                    note="above the awake level")
+        _, a = ctx.avg_power(1.0)
+        ctx.measure("S4_bare_delta_%s_ma" % name, (a - base_a) * 1000, "mA")
+    _drive(ctx, 0.0, 0.0)
+    ctx.hw.gpio.output(pins.MOTOR_NSLEEP, 0)
+    ctx.not_tested("--bare: no load on J7", "S4_visen_fwd_v", "S4_input_delta_ma", "S4_visen_rev_v", "S4_visen_brake_v",
+                   "S4_visen_coast_v", "S4_pwm50_ratio", "S4_pwm_monotonic")

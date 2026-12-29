@@ -13,7 +13,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from shieldtest import cli, report, runner, stages  # noqa: E402
+from shieldtest import cli, pins, report, runner, stages  # noqa: E402
 from shieldtest.hw import adin as A  # noqa: E402
 from shieldtest.hw import bme280  # noqa: E402
 from shieldtest.hw import make_hw  # noqa: E402
@@ -144,6 +144,14 @@ class TestStagesSim(unittest.TestCase):
                                        data_root=tempfile.mkdtemp(), answer_fn=cli.sim_answer_fn(hw),
                                        out=lines.append)
         self.assertIn("S1_phy_driver_p0", res["stages"]["1"]["failed"])
+
+    def test_generic_phy_at_boot_is_not_hidden_by_the_rebind(self):
+        """Board 0037, 2026-12-29: Generic PHY at boot, ADIN1100 after stage 1 rebound the chip."""
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sh.phy_driver_boot = "Generic PHY"
+        _, res = runner.run_board("NS-01", [stages.BY_ID["1"]], hw, dict(OPTS), data_root=tempfile.mkdtemp(),
+                                  answer_fn=cli.sim_answer_fn(hw), out=lambda s: None)
+        self.assertEqual(sorted(res["stages"]["1"]["failed"]), ["S1_phy_driver_before_p0", "S1_phy_driver_before_p1"])
 
     def test_missing_ina(self):
         _, res, _, _, _ = run([2], fault=["ina_missing"])
@@ -698,6 +706,190 @@ class TestProbePage(unittest.TestCase):
             except ValueError:
                 py_res.append(False)
         self.assertEqual(js_res, py_res)
+
+
+class TestLoopbackAndBare(unittest.TestCase):
+    def test_loopback_passes_and_restores(self):
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        hw.sh.carrier = {"eth0": "0", "eth1": "0"}
+        orig = hw.mii.write
+
+        def write(ifn, phy, reg, val):  # the PCS loopback bit brings the simulated link up
+            orig(ifn, phy, reg, val)
+            hw.sh.carrier[ifn] = "1" if hw.mii.mmd.get((phy, 3, 0x08E6), 0) & 0x4000 else "0"
+        hw.mii.write = write
+        w = hw.sh.write
+
+        def shwrite(path, value):  # the driver resets the chip when it binds
+            w(path, value)
+            if path.endswith("adin1110/bind"):
+                hw.mii.mmd.clear()
+        hw.sh.write = shwrite
+        status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual(status, runner.PASS, res["stages"])
+        m = res["metrics"]
+        self.assertAlmostEqual(m["S12_p0_oneway_mbps"], 9.84)
+        self.assertEqual(m["S12_p0_echo_offered"], 9.0)
+        self.assertAlmostEqual(m["S12_both_echo_each_mbps"], 9.0)
+        self.assertEqual(hw.mii.mmd.get((1, 1, 0x0834), 0), 0)  # reset with the chip
+        self.assertEqual(b.driver, "adin1110")
+        self.assertTrue(m["S12_restored"])
+        # one port starved while the other runs flat out (board 0037): a total alone must not hide it
+        real = hw.ethloop.start
+
+        def starved(ifn, length, echo, mbps=None):
+            job = real(ifn, length, echo, mbps)
+            stop = job.stop
+
+            def cut():
+                r = stop()
+                if ifn == "eth1" and (mbps or 9.8) > 4.5:
+                    r.update(tx_mbps=0.5, rx_mbps=0.5 if echo else 0.0)
+                return r
+            job.stop = cut
+            return job
+        hw.ethloop.start = starved
+        status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertAlmostEqual(res["metrics"]["S12_both_oneway_each_mbps"], 4.0)
+        hw.ethloop.start = real
+        b.fault.add("loop_corrupt")
+        status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertIn("S12_p0_corrupt", res["stages"]["12"]["failed"])
+
+    def test_loopback_leaves_a_live_link_alone(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        _, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS), data_root=tempfile.mkdtemp(),
+                                  out=lambda s: None)
+        self.assertEqual(res["stages"]["12"]["failed"], ["S12_no_live_link"])
+        self.assertFalse(any("autoneg off" in c for c in hw.sh.commands))
+
+    def test_loopback_frame_round_trip(self):
+        import zlib
+        from shieldtest.hw import ethloop as E
+        fill = bytes(range(200))
+        f = E.build(b"\1" * 6, b"\2" * 6, 7, 42, fill, zlib.crc32(fill))
+        self.assertEqual(E.parse(f, 7, len(f)), (42, True))
+        self.assertIsNone(E.parse(f, 8, len(f)))
+        self.assertEqual(E.parse(f[:-1] + b"\0", 7, len(f)), (42, False))
+
+    def test_bare_run_asks_nothing(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sim.motor_load = None
+        hw.sim.payload_load = None
+        status, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "345"], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual(status, runner.PASS, res["stages"])
+        self.assertIn("S4_visen_fwd_v", res["stages"]["4"]["untested"])
+        self.assertIn("S5_on_delta_ma", res["stages"]["5"]["untested"])
+        self.assertIn("S3_ain1_plug_v", res["stages"]["3"]["untested"])
+
+    def test_bare_catches_a_load_that_should_not_be_there(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())  # 22 ohm on J7, 1 kohm on J5
+        _, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "45"], hw, dict(OPTS, bare=True, **{"continue": True}),
+                                  data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertIn("S4_bare_visen_fwd_v", res["stages"]["4"]["failed"])
+        self.assertIn("S5_bare_on_delta_ma", res["stages"]["5"]["failed"])
+
+    def test_payload_fault_reads_low_when_off(self):
+        # board 0037: ~PAYLOAD_FAULT is low with the payload off, as the TPS26621 datasheet says (FLT in shutdown)
+        status, res, _, _, _ = run([5])
+        self.assertEqual(status, runner.PASS, res["stages"])
+        self.assertTrue(res["metrics"]["S5_fault_low_off"])
+        self.assertEqual(res["metrics"]["S5_toggle_faults"], 0)
+        self.assertAlmostEqual(res["metrics"]["S5_fault_release_ms"], 140, delta=10)
+
+
+class TestQePr54(unittest.TestCase):
+    def test_failed_restore_never_hides_an_abort(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sh.carrier = {"eth0": "0", "eth1": "0"}
+        real = hw.sh.write
+
+        def stuck(path, value):
+            if path.endswith("adin1110/unbind"):
+                raise OSError(5, "unbind")
+            real(path, value)
+        hw.sh.write = stuck
+
+        def start(*a, **k):
+            hw.sim.fault.add("overcurrent")
+            return ethloop_start(*a, **k)
+        ethloop_start, hw.ethloop.start = hw.ethloop.start, start
+        orig = hw.mii.write
+
+        def write(ifn, phy, reg, val):
+            orig(ifn, phy, reg, val)
+            hw.sh.carrier[ifn] = "1" if hw.mii.mmd.get((phy, 3, 0x08E6), 0) & 0x4000 else "0"
+        hw.mii.write = write
+        _, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in ("12", "3")], hw,
+                                  dict(OPTS, bare=True, **{"continue": True}), data_root=tempfile.mkdtemp(),
+                                  out=lambda s: None)
+        self.assertEqual(res["stages"]["12"]["status"], runner.ABORT)
+        self.assertIn("S12_restored", res["stages"]["12"]["failed"])
+        self.assertNotIn("3", res["stages"])
+
+    def test_slow_soft_start_on_a_later_toggle_fails(self):
+        b = SimBoard()
+        real, n = b.write_pin, []
+
+        def write_pin(pin, level):
+            was = b.gpio.get(pin)
+            real(pin, level)
+            if pin == pins.PAYLOAD_EN and level == 1 and was != 1:
+                n.append(1)
+                if len(n) == 10:
+                    b.payload_on_t += 0.3
+        b.write_pin = write_pin
+        _, res, _, _, _ = run([5], board=b)
+        self.assertEqual(res["stages"]["5"]["failed"], ["S5_fault_release_max_ms"])
+
+    def test_vbus_dip_during_soft_start_fails(self):
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        bus = hw.ina.bus_v
+        hw.ina.bus_v = lambda: 20.0 if b.gpio.get(pins.PAYLOAD_EN) == 1 \
+            and b.clock.monotonic() - b.payload_on_t < 0.05 else bus()
+        _, res = runner.run_board("NS-01", [stages.BY_ID["5"]], hw, dict(OPTS, fitted=True),
+                                  data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual(res["stages"]["5"]["failed"], ["S5_min_vbus_v"])
+
+    def config_mac(self, text, *args, answer=""):
+        p = os.path.join(tempfile.mkdtemp(), "config.txt")
+        with open(p, "w") as f:
+            f.write(text)
+        r = self.again(p, *args, answer=answer)
+        return p, r
+
+    def again(self, p, *args, answer=""):
+        return subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "pi", "config_mac.py"), p,
+                               "0200abcdef12"] + list(args), input=answer, capture_output=True, text=True)
+
+    def test_config_mac(self):
+        def read(p):
+            with open(p) as f:
+                return f.read()
+        text = "a=1\ndtoverlay=adin2111-shield,speed=10000000\n[all]\n"
+        p, r = self.config_mac(text, answer="n\n")
+        self.assertEqual((r.returncode, read(p)), (1, text))
+        self.assertIn("old: dtoverlay=adin2111-shield,speed=10000000", r.stdout)
+        r = self.again(p, answer="y\n")
+        new = "a=1\ndtoverlay=adin2111-shield,speed=10000000,mac=0200abcdef12\n[all]\n"
+        self.assertEqual((r.returncode, read(p)), (0, new))
+        with open(p, "w") as f:  # a second edit keeps the first backup
+            f.write(new.replace("0200abcdef12", "020000000001"))
+        self.assertEqual(self.again(p, "--yes").returncode, 0)
+        self.assertEqual((read(p), read(p + ".before-mac")), (new, text))
+        self.assertIn("already", self.again(p).stdout)
+        text = "#dtoverlay=adin2111-shield\ndtoverlay=adin2111-shield-old\n"
+        p, r = self.config_mac(text, "--yes")
+        self.assertEqual((r.returncode, read(p)), (3, text))
+        text = "dtoverlay=adin2111-shield # note\n"  # QE round 2: a note would swallow the parameter
+        p, r = self.config_mac(text, "--yes")
+        self.assertEqual((r.returncode, read(p)), (1, text))
 
 
 if __name__ == "__main__":

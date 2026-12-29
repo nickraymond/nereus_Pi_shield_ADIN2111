@@ -17,7 +17,7 @@ bringup/
     data/probe_points.json   stage 0 rows (one source for probe.html and stage 0)
     data/limits.json         every pass limit with its source
     hw/                   ADIN raw SPI + CRC8, INA232, ADS1115, GPIO/PWM/shell, simulated board
-    stages/               s0_probe ... s11_linkbudget
+    stages/               s0_probe ... s12_loopback
   tests/                  unit tests on the simulated board
 ```
 
@@ -36,6 +36,7 @@ bringup/
 | 8 | Same on the 30 m spool, plus the cable's voltage drop | spool |
 | 9, 10 | Camera node, Spotter in the loop: system tests, not written yet (skip) | |
 | 11 | Link budget: per port (`--setup`) and cable (`--cable-m`), ping, TCP each way, highest UDP rate at <= 0.1 % loss and >= 95 % arrived, SQI; recorded, no limits; UDP one way, DUT to NS-REF, received rate saved; rows to `link_budget.csv` | NS-REF, cables |
+| 12 | Speed Pi to ADIN2111 with each port looped back inside its PHY (PCS loopback): one way, echo, both ports at once. Not a cable test | nothing; no cable on J9 / J10 data |
 
 The runner stops at the first stage that does not pass. `--continue` goes on past a FAIL or a missing
 reading, never past an ABORT (over-current or Ctrl-C / SIGTERM). The bench supply's current limit is the
@@ -118,6 +119,13 @@ supply with the stage 0 readings. Q12 (supply current with the Pi on, mA at the 
 Spotter's power readings: `record --board NS-0x --key Q12 --value <mA> --source "spotter console"`; `--source` takes only stage 0 ids and finite numbers >= 0; the
 source is kept in manual.json and named in stage 2's current check.
 
+### Nothing on the board (`--bare`)
+
+For a board that nobody can reach: no loads, no J8 plug, nobody asked. Stage 3 reads AIN1 open and the ALERT pin,
+stage 4 drives the bridge both ways and wants no load current, stage 5 switches the payload output and wants no
+current step. Every check that needs a load or the plug is recorded "not tested", with the same rules as above.
+It excludes `--fitted`, `--detailed` and `--overload`.
+
 ### Order on the bench
 
 Nick's scope (2026-12-20): a detailed bring-up on unit 1, then the same app with no edits on units 2 and
@@ -153,7 +161,8 @@ Checked off the hardware: unit tests on a simulated board (frame format and CRC 
 driver, every stage passing, and injected faults each caught: wrong chip ID, CRC errors at 25 MHz, Generic
 PHY, missing INA232, stuck I2C3, missing BME280, a port LED that won't enable, a dark J10 in stage 6, open motor, dead payload switch, over-current abort, a short in the probe
 readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.html's pass rules match
-stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, pinctrl GPIO, the PWM
-chip, `pinctrl` output parsing, the module build script, and the register details marked "confirm on
-unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode), the port-LED setup through the MII ioctls (DIGIO_PINMUX and LED_CNTRL
-from ADI's register header in bm_core, not checked against the datasheet; see SPEC open questions) and the BME280 over the i2c-gpio bus 3.
+stage 0's (run under node). Run on board 0037 with a Pi Zero 2 W on 2026-12-29
+(docs/design-review/bringup_0037.md): stages 1, 2 without the Qwiic sensor, 3-5 with nothing fitted, and 12. That covers the
+driver hand-over, pinctrl, the PWM chip, the module build, the INA232 layout and the ALERT/RDY pin. Not yet run on a board:
+anything with a load, the J8 plug or a BME280, the port-LED setup (DIGIO_PINMUX and LED_CNTRL from ADI's register header in
+bm_core, not checked against the datasheet; see SPEC open questions), and stages 6-8 and 11.

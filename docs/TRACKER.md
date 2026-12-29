@@ -819,10 +819,13 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Plan written, reviewed (17 findings folded in), Nick's answers of 2026-12-20 in (Spotter = bus host, NS-REF on a 2nd Pi Zero 2 W, detailed unit 1 then repeat after 3 clean boards, probe page in repo)
 - [x] `bringup/`: `shieldtest` runner (stages 0–8), probe page, Pi overlay, config snippet, setup and module build scripts; 33 unit tests (after QE rounds 1-2) and a full sim run pass
 - [x] Code review findings 1–17 fixed (pinctrl GPIO, signals and safe state, tcpdump filter, sudo file ownership, golden from first passes, and more)
-- [ ] Not run on a Pi or a board yet: sysfs driver hand-over, pinctrl, PWM chip, module build, register details marked "confirm on unit 1"
+- [x] First run on a Pi and a board (Nick 2026-12-29: "run bringup and solve issues as they come up, don't wait for me"): board 0037 on nereus004, stages 1, 2 (no Qwiic) and, with nothing fitted, 3-5 pass; results in `docs/design-review/bringup_0037.md`
+- [x] Stage 12: speed Pi to ADIN2111 looped inside the chip (not a cable test): 9.8 Mbit/s each way per port, 0 lost; both ports together share ~10 Mbit/s of transmit; `--bare` = unattended run with nothing fitted
+- [ ] Two ports sending at once: a flat-out sender on one port can starve the other (one transmit FIFO in the chip, one `tx_space` in adin1110.c). Pace the traffic, or change the driver
+- [ ] Board 0037, needs hands: J1 pin 1, INA232 against a meter, BME280, J8 plug, 22 ohm, 1 kohm, a link on J10, T2 back on
 - [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs
 - [x] Bristlemouth on Linux: Sofar's bm_sbc over the ADIN2111's kernel netdevs, `bm/` (Nick 2026-12-22: "Yes get working on it then have it reviewed"); veth test 31 / 31 after QE round 1; bm_core `ll_remove` fix
-- [ ] `bm/` on the Pi and against a mote or the Spotter (unit 1)
+- [~] `bm/` on the Pi: builds, 31 / 31, starts on the real ports without a link (2026-12-29). Open: against a mote or the Spotter
 - [x] Stage 0 cut to five test points + supply readings (Nick 2026-12-22, doc comment): PR #41 merged 2026-12-22 (bbf5b67) after QE round 2 APPROVED WITH NITS (both fixed)
 - [~] Spotter bus power for unattended runs, with a cutoff if a test runs long: `bringup/bench/` (Nick 2026-12-22: "You need to control if the test runs long"); 40 tests on a simulated Spotter; PR #44 merged 2026-12-22 (`48f70ed`)
 - [~] Prove the cutoff on the real Spotter: empty bus done 2026-12-22 / 23 (SPOT-33507C, incl. dropped SSH and a reboot during a run), the proofs with a Pi on the bus are open (list in `bringup/bench/README.md`) before the first unattended run
@@ -834,7 +837,7 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only
 - [x] Raw log lines of the 2026-12-23 proofs saved: `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`
 - [x] Bench tests also run on a Mac (Nick 2026-12-26: "work in local folder for faster tests"), all 119 bench and app tests in 17 s with `bringup/bench/tests/run_all.sh`; guard code unchanged; on Linux (4 cores) 119 of 119, none skipped, 14-15 s, 4 runs in a row at `412b368`; PR #50
-- [ ] First power of board 1 (Nick, 2026-12-26): the supply went to its 100 mA limit and the voltage dropped; + to - beeped on both BM connectors, TP22 to TP23 did not. Cause not found yet; J9 / J10 polarity checked in the netlist, layout and silkscreen: right
+- [ ] First power of board 1 (Nick, 2026-12-26): the supply went to its 100 mA limit and the voltage dropped; + to - beeped on both BM connectors, TP22 to TP23 did not. J9 / J10 polarity checked in the netlist, layout and silkscreen: right. Cause found 2026-12-28 (Nick): solder bridge under T2, pads 3-4, on 0037; T2 is off, rails good, BM1 is its only data port. Nick reads all 20 boards low between TP22 and TP23: the others stay unpowered
 - [x] Ohm check and cable polarity check before first power, in probe.html and GETTING_STARTED.md
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
 

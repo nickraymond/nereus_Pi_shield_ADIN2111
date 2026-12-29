@@ -1,7 +1,8 @@
 # Nereus Pi Shield ADIN2111: lines for /boot/firmware/config.txt, under [all].
 # Source: bringup/pi/config.txt.snippet. Pins from the production netlist (bringup/shieldtest/pins.py).
 
-# ADIN2111 on SPI0 CE0 with the kernel's adin1110 driver (overlay built by setup_host.sh)
+# ADIN2111 on SPI0 CE0 with the kernel's adin1110 driver (overlay built by setup_host.sh, which also adds
+# this Pi's MAC address to the line: ,mac=02xxxxxxxxxx; the driver does not start without one)
 dtoverlay=adin2111-shield
 
 # I2C0 on GPIO0/1 (J1 27/28): INA232 0x41, ADS1115 0x48. i2c_vc keeps the camera's I2C mux (stage 9 checks both)

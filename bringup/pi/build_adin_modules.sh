@@ -2,8 +2,9 @@
 # Build the ADIN2111 MAC driver (adin1110.ko) and the ADIN1100 PHY driver (adin1100.ko) out of tree for
 # the running Raspberry Pi kernel, from raspberrypi/linux at the branch matching `uname -r`.
 # Needs the kernel headers (linux-headers-rpi-v8 on a 64-bit Zero 2 W image; this script installs them).
-# Not tested on a Pi yet: run it on the host Pi before the boards arrive (bringup/README.md, "Ready before").
+# Run on nereus004 (Pi Zero 2 W, Debian 13, kernel 6.18.65) on 2026-12-26: adin1100 built, adin1110 comes with the kernel.
 set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
 KREL="$(uname -r)"
 BRANCH="rpi-$(echo "$KREL" | cut -d. -f1-2).y"
@@ -36,4 +37,5 @@ mkdir -p "/lib/modules/$KREL/extra"
 for o in $mods; do cp "$WORK/${o%.o}.ko" "/lib/modules/$KREL/extra/"; done
 depmod -a "$KREL"
 for o in $mods; do modinfo "${o%.o}" | head -3; done
+"$HERE/adin_load_order.sh"
 echo "== built:$mods  (rebuild after every kernel update)"

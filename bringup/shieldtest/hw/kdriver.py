@@ -71,8 +71,10 @@ def netdevs(sh):
     return out
 
 
-def phy_driver(sh, ifname):
-    p = "/sys/class/net/%s/phydev/driver" % ifname
+def phy_driver(sh, port):
+    """Driver bound to the PHY of port 'p0' / 'p1', or None. Read from the MDIO bus (PHY address = port + 1):
+    adin1110 makes no /sys/class/net/<if>/phydev link (board 0037, kernel 6.18, 2026-12-29)."""
+    p = "/sys/bus/mdio_bus/devices/%s:%02x/driver" % (SPI_DEV, int(port[1:]) + 1)
     if not sh.exists(p):
         return None
     return sh.realpath(p).rsplit("/", 1)[-1]

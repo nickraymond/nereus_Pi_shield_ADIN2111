@@ -32,6 +32,7 @@ class SimBoard:
         self.vbus = 24.0
         self.gpio = {pins.ADIN_PWR: 1, pins.ADIN_RST_N: 1, pins.MOTOR_NSLEEP: 0, pins.PAYLOAD_EN: 0}
         self.reset_release_t = 0.0
+        self.payload_on_t = 0.0
         self.pwm = {0: 0.0, 1: 0.0}
         self.motor_load = 22.0
         self.payload_load = 1000.0
@@ -86,7 +87,8 @@ class SimBoard:
 
     def ain(self, ch):
         if ch == 0:
-            return self.motor_current() * 100e-6 * 4020
+            awake = 0.0097 if self.gpio.get(pins.MOTOR_NSLEEP, 0) == 1 else 0.0  # offset seen on board 0037
+            return awake + self.motor_current() * 100e-6 * 4020
         if ch == 1:
             return 3.31 if self.j8_plug else 0.0004
         return 0.0
@@ -96,7 +98,8 @@ class SimBoard:
         if pin == pins.ADIN_INT_N:
             return 0 if self.adin_running() else 1
         if pin == pins.PAYLOAD_FAULT_N:
-            return 0 if self.payload_fault() else 1
+            off = self.gpio.get(pins.PAYLOAD_EN, 0) != 1  # low in shutdown and during the 140 ms soft start too
+            return 0 if self.payload_fault() or off or self.clock.monotonic() - self.payload_on_t < 0.14 else 1
         if pin == pins.ADC_ALERT_N:
             if self.ads_comp and self.clock.monotonic() >= self.ads_conv_done_t:
                 return 0
@@ -109,6 +112,8 @@ class SimBoard:
         if pin == pins.ADIN_RST_N and level == 1 and self.gpio.get(pin) != 1:
             self.reset_release_t = self.clock.monotonic()
             self.adin_regs[adin_mod.REG_STATUS0] |= adin_mod.STATUS0_RESETC
+        if pin == pins.PAYLOAD_EN and level == 1 and self.gpio.get(pin) != 1:
+            self.payload_on_t = self.clock.monotonic()
         self.gpio[pin] = level
 
 
@@ -309,6 +314,7 @@ class SimShell:
         self.b = board
         self.carrier = {"eth0": "1", "eth1": "1"}
         self.phy_driver = "ADIN1100"
+        self.phy_driver_boot = None  # set to "Generic PHY": bound at boot, gone after a rebind (board 0037)
         self.iperf_mbps = 8.9
         self.udp_backpressure = False  # True: a slow link holds the UDP sender back, nothing is lost (QE S12 PR51 #1)
         self.commands = []
@@ -390,6 +396,7 @@ class SimShell:
     def write(self, path, value):
         if path.endswith("/unbind"):
             self.b.driver = None
+            self.phy_driver_boot = None
         elif path.endswith("/bind"):
             self.b.driver = "spidev" if "spidev" in path else "adin1110"
 
@@ -398,8 +405,8 @@ class SimShell:
             return self.b.driver is not None
         if path == "/dev/spidev0.0":
             return self.b.driver == "spidev"
-        if path.endswith("/phydev/driver"):
-            return True
+        if path in ("/sys/bus/mdio_bus/devices/spi0.0:01/driver", "/sys/bus/mdio_bus/devices/spi0.0:02/driver"):
+            return self.b.driver == "adin1110"
         return path.startswith("/sys/bus/spi/devices/spi0.0")
 
     def listdir(self, path):
@@ -410,6 +417,6 @@ class SimShell:
     def realpath(self, path):
         if path.endswith("spi0.0/driver"):
             return "/sys/bus/spi/drivers/" + str(self.b.driver)
-        if path.endswith("/phydev/driver"):
-            return "/sys/bus/mdio_bus/drivers/" + self.phy_driver
+        if path.startswith("/sys/bus/mdio_bus/devices/"):
+            return "/sys/bus/mdio_bus/drivers/" + (self.phy_driver_boot or self.phy_driver)
         return path
