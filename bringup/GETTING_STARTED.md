@@ -152,6 +152,8 @@ Expected: `S5_toggle_faults` = 0, `-- Stage 5: PASS`.
 
 Tests 1 to 5 in one go: `sudo python3 -m shieldtest run --board NS-01 --from 1 --to 5`.
 
+The fault pin reads low while the payload is off. That is normal: the switch chip holds it low in shutdown.
+
 ### Test 6: Bristlemouth bus with a Spotter, on both ports
 
 Checks: the link comes up within 5 s, Bristlemouth frames arrive from the Spotter, and there are no receive
@@ -223,6 +225,19 @@ true number, and it is not safe to plug in:
   own network namespace.
 
 A reference board puts one Pi at each end, so the cable is the only thing shared.
+
+### Test 12: speed inside the board (no cable)
+
+Checks: how fast the Pi and the ADIN2111 exchange frames over SPI. Each port is looped back inside the chip, so
+nothing reaches the connectors: a good result here says nothing about the transformer, the connector or a cable
+(tests 7, 8 and 11 do).
+
+Setup: 24 V into J9 as always; no Ethernet or Bristlemouth link on either port.
+
+Command: `sudo python3 -m shieldtest run --board NS-01 --from 12 --to 12`
+
+Expected: `S12_p0_oneway_mbps` and `S12_p1_oneway_mbps` at 6 or more, `S12_*_corrupt` = 0, `S12_restored yes`,
+`-- Stage 12: PASS`.
 
 ## Results
 
