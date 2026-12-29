@@ -33,6 +33,15 @@ class TestBench(unittest.TestCase):
         self.assertEqual(L.socket_drops(line % 0 + line % 37), 37)
         self.assertEqual(L.socket_drops(""), 0)
 
+    def test_soak_summary(self):
+        row = {"mbps": 9.1, "sent": 1000, "ok": 999, "corrupt": 0, "link_downs": 0, "port_errors": 0, "sqi": 7, "temp_c": 50.0,
+               "vbus_v": 23.8}
+        t = B.soak_summary([row, dict(row, mbps=0.0, sent=0, ok=0, sqi=None, link_downs=1, temp_c=61.0)], 3)
+        self.assertIn("SOAK 2 of 3 min", t)
+        self.assertIn("1 of 1000 unanswered (0.100 %), 0 corrupt, link downs 1", t)
+        self.assertIn("SQI 7-7, 50.0-61.0 C", t)
+        self.assertIn("nothing measured", B.soak_summary([], 3))
+
     def test_table(self):
         full = {"at": "2026-12-29T20:00:00+00:00", "label": "short", "cable_m": 1.0, "link_up_s": [1.1, 1.3, 1.2],
                 "before": {"sqi": 7, "mse_raw": 9, "vbus_v": 23.8}, "after": {"sqi": 7, "mse_raw": 9, "vbus_v": 23.8},

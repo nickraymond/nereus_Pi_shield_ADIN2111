@@ -5,6 +5,7 @@ Runs on the Pi with the Spotter, next to spotter_bus.py and its guard, which cut
 
     nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
     python3 run_board.py --board 0037 --bare --power-bm1     nothing fitted on the shield, Spotter on BM1 (J10)
+    python3 run_board.py --board 0037 --soak --minutes 120   no stages: full-speed Bristlemouth traffic (bm/bench.py soak)
     python3 run_board.py --board NS-01 --sim     dry run on the shield's Pi (own supply, no shield): the bus is not used
 
 A board may run only if its id is in "boards_ok" in spotter_bus.json: that means its first power (stage 0) passed on the
@@ -69,7 +70,8 @@ def readings_ma(lines, bridge):
 
 
 class Run:
-    def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print, bare=False, power_bm1=False):
+    def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print, bare=False, power_bm1=False, soak=False):
+        self.soak = soak
         self.cfg, self.run, self.board, self.stages, self.sim, self.say = cfg, run, board, stages, sim, say
         self.extra = (" --bare --no-qwiic" if bare else " --fitted") + (" --power-bm1" if power_bm1 else "")
         self.bus = bus or sb.Bus(cfg, say)
@@ -170,6 +172,15 @@ class Run:
             raise RunError("the test did not run to its end (exit %d); what there is, is on %s" % (code, self.cfg["dut"]))
         return started.group(1)
 
+    def soak_run(self, seconds):
+        """Traffic for the time there is; the results stay on the shield's Pi, the lines come here as they are made."""
+        minutes = int((seconds - 60) // 60)
+        code, out = self.remote("cd %s && sudo -n timeout -k 30 %d bm/bench.py soak --minutes %d --board %s"
+                                % (self.run["dut_repo"], seconds, minutes, self.board), seconds + 45, echo=True)
+        if code not in (0, 1) or "SOAK " not in out:
+            raise RunError("the soak did not run to its end (exit %d); what there is, is on %s" % (code, self.cfg["dut"]))
+        return code == 0
+
     def fetch(self, run_dir):
         """Copy the board's folder here (tar over SSH, so nothing extra is needed on either Pi). Returns this run's."""
         data = self.run["dut_data"] + ("/sim" if self.sim else "")
@@ -246,6 +257,11 @@ class Run:
         self.wait_up()
         q12 = self.idle_current()
         self.say("bus current, Pi idle: %.0f mA" % q12)
+        if self.soak:
+            left = self.seconds_left()
+            if left < 180:
+                raise RunError("only %.0f s left for the soak" % left)
+            return self.soak_run(int(left))
         code, out = self.remote(self.shieldtest('record --board %s --key Q12 --value %.1f --source "spotter console"'
                                                 % (self.board, q12)), 60)
         if code:
@@ -278,6 +294,7 @@ def main(argv=None):
     ap.add_argument("--sim", action="store_true", help="dry run on the shield's Pi with a simulated board; no bus power")
     ap.add_argument("--bare", action="store_true", help="nothing on J3, J5, J7, J8: what needs a load is recorded not tested")
     ap.add_argument("--power-bm1", action="store_true", help="the Spotter is on BM1 (J10), where the INA232 sees no current")
+    ap.add_argument("--soak", action="store_true", help="full-speed traffic for the whole time instead of the stages")
     a = ap.parse_args(argv)
     say = lambda s: print(s, flush=True)
     for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
@@ -287,7 +304,7 @@ def main(argv=None):
         if not re.fullmatch(BOARD, a.board):
             raise RunError("board id %r: use NS-01 .. NS-20 or the 4 digits on its label" % a.board)
         cfg, run = load(a.config)
-        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say, bare=a.bare, power_bm1=a.power_bm1).go(a.minutes)
+        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say, bare=a.bare, power_bm1=a.power_bm1, soak=a.soak).go(a.minutes)
         say("RUN %s: %s" % (a.board, "PASS" if passed else "NOT PASSED"))
         return 0 if passed else 1
     except (Stopped, RunError, sb.BusError) as e:

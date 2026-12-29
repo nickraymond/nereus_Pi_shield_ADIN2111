@@ -122,6 +122,20 @@ class TestRunBoard(base.TestBus):
         self.assertTrue(r.go(3))
         self.assertIn("run --board 0037 --from 1 --to 5 --bare --no-qwiic --power-bm1 --no-tty --any-id", self.calls())
 
+    def test_soak(self):
+        self.start_guard()
+        os.makedirs(os.path.join(self.home, "repo/bm"))
+        p = os.path.join(self.home, "repo/bm/bench.py")
+        with open(p, "w") as f:
+            f.write("#!/bin/sh\necho \"$@\" >> $FAKE_HOME/calls\necho SOAK 2 of 2 min\nexit ${STUB_FAIL:-0}\n")
+        os.chmod(p, 0o755)
+        r = self.runner()
+        r.soak = True
+        self.assertTrue(r.go(4))
+        self.assertRegex(self.calls(), r"soak --minutes [12] --board NS-01")
+        self.assertIn("SOAK 2 of 2 min", " ".join(self.said))
+        self.assertEqual(self.bus.state()["mode"], "off")
+
     def test_board_without_a_bench_first_power_is_refused(self):
         self.start_guard()
         with self.assertRaisesRegex(rb.RunError, "boards_ok"):
