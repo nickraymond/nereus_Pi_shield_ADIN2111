@@ -325,6 +325,10 @@ class TestStagesSim(unittest.TestCase):
                              answer_fn=cli.sim_answer_fn(hw), out=lambda s: None)
             self.assertEqual(hw.mii.mmd[(phy, 0x1E, 0x8C82)], 0x8080, sid)  # enabled, link + activity
             self.assertEqual(hw.mii.mmd[(phy, 0x1E, 0x8C56)] & 0x0E, 0, sid)  # LED_1 routed to the pin
+        for fault in ("led_stuck", "mii_error"):  # said on screen, never a failed check
+            _, res, _, _, lines = run([6], fault=[fault])
+            self.assertEqual(res["stages"]["6a"]["status"], runner.PASS, fault)
+            self.assertTrue(any("port LED not set" in l for l in lines), fault)
 
     def test_led_first_read_must_agree(self):
         from shieldtest.hw import mii as M

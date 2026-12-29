@@ -3,6 +3,7 @@
 # prepare them for Bristlemouth, and print the --adin argument.
 #
 #   port p0 = BM1 = BM port 1, port p1 = BM2 = BM port 2
+#   (each port's own LED seen on board 0037; the connectors not yet, they need a cable link)
 #
 # Prepares: not managed by NetworkManager (no DHCP), kernel IPv6 off (so Linux
 # sends nothing of its own on the bus), out of any bridge (no hardware forwarding

@@ -30,11 +30,16 @@ def port_led(ctx, ifn):
     forgets it at every reset, so each stage that brings a port up sets it. Best effort: only stage 7 checks it."""
     if ctx.hw.mii is None:
         return
+    regs = {}
     try:
-        ok, err = mii.led1_ready(mii.led1_on(ctx.hw.mii, ifn)), ""
+        regs = mii.led1_on(ctx.hw.mii, ifn)
+        ok, err = mii.led1_ready(regs), ""
     except OSError as e:
         ok, err = False, str(e)
-    ctx.log.event(stage=ctx.stage, event="port_led", ifname=ifn, on=ok, error=err)
+    if not ok:
+        ctx.out("  %s: port LED not set (%s); a dark LED doesn't mean no link" % (ifn, err or "read-back differs"))
+    ctx.log.event(stage=ctx.stage, event="port_led", ifname=ifn, on=ok, error=err,
+                  **{k.lower(): "0x%04X -> 0x%04X" % v for k, v in regs.items()})
 
 
 def wait_carrier(ctx, ifn, timeout):
