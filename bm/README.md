@@ -17,6 +17,7 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 | `adin_ifaces.sh` | on the Pi: find the adin1110 netdevs by port (p0, p1), take them out of any bridge, turn kernel IPv6 off on them, bring them up, switch the port LEDs on, print the `--adin` argument |
 | `node_id.py` | print this Pi's node ID: its serial number through the same hash Sofar's motes use on their microcontroller's unique ID. Unique per Pi, and stays with the Pi |
 | `tests/apps/echo_speed/` | data rate to a Bristlemouth neighbour and back, with standard echo messages (built as `bm_sbc_echo_speed`) |
+| `tests/apps/sd_stream/` | stream a file or a numbered pattern to the Spotter's SD card at a fixed rate, with `spotter/fprintf` (built as `bm_sbc_sd_stream`) |
 | `tests/veth_chain_test.sh` | no hardware: A - B - C over veth links, D a local peer of B, E - F for the port and power controls. 31 checks |
 | `tests/apps/adin_portctl/` | test app: drives L2's port and power controls and logs the result; `build.sh` builds it as `bm_sbc_adin_portctl` |
 
