@@ -8,7 +8,9 @@ Per port, 1514-byte frames:
   one way   frames addressed to nobody: the chip drops them on return, SPI carries transmit traffic only
   echo      frames addressed to the port itself: SPI carries every frame twice. Offered rate stepped down until
             at most 0.1 % is lost
-Then both ports at once, one way and echo, which loads the shared SPI bus.
+Then both ports at once, which loads the shared SPI bus and the driver's shared transmit space: flat out, where the
+split between the ports is recorded (on board 0037 p0 took nearly all of it), then the highest rate that BOTH ports
+sustain, every port judged on its own.
 Rates are Ethernet frame bits (header included, FCS not); a 10 Mbit/s line carries at most 9.84 of them.
 """
 
@@ -20,9 +22,11 @@ ID = "12"
 NAME = "SPI and ADIN speed, looped inside the chip (not a cable test)"
 
 MMD_PCS, PCS_10T1L_CTRL, PCS_LOOPBACK = 3, 0x08E6, 1 << 14  # Linux uapi/mdio.h MDIO_PCS_10T1L_CTRL; AN-2553
+MMD_PMA, BT1_CONTROL, BT1_TYPE_MASK, BT1_TYPE_10T1L = 1, 0x0834, 0x000F, 2  # ADIN2111 Rev. B, PMA_PMD_BT1_CONTROL
 RUN_S = 10
 LENGTH = 1514
 LOSS_PCT = 0.1
+SUSTAIN = 0.95  # both ports at once: each must carry this share of the rate offered to it
 RATES = [None, 9.0, 8.0, 7.0, 6.0, 5.0, 4.0, 3.0, 2.0, 1.0]  # None = as fast as it goes
 
 
@@ -33,6 +37,15 @@ def set_loopback(ctx, ifn, on):
     return mii.mmd_set(m, ifn, phy, MMD_PCS, PCS_10T1L_CTRL, v | PCS_LOOPBACK if on else v & ~PCS_LOOPBACK)
 
 
+def set_type_10t1l(ctx, ifn):
+    """Forced mode through ethtool clears BT1_TYPE_SEL (reset value 2 = 10BASE-T1L) to 0 = 100BASE-T1, which this PHY
+    does not have, so no link ever comes up (board 0037, kernel 6.18.65). Put the type back; autonegotiation ignores it."""
+    m = ctx.hw.mii
+    phy = m.phy_addr(ifn)
+    v = mii.mmd_read_stable(m, ifn, phy, MMD_PMA, BT1_CONTROL)
+    return mii.mmd_set(m, ifn, phy, MMD_PMA, BT1_CONTROL, (v & ~BT1_TYPE_MASK) | BT1_TYPE_10T1L)
+
+
 def enter(ctx, ifn):
     """Forced link settings (AN-2553: autonegotiation off for a loopback), then the loopback bit."""
     sh = ctx.hw.sh
@@ -40,6 +53,7 @@ def enter(ctx, ifn):
     sh.run("ip link set %s up" % ifn, check=True)
     ctx.sleep(0.5)
     sh.run("ethtool -s %s autoneg off speed 10 duplex full master-slave forced-master" % ifn, check=True)
+    set_type_10t1l(ctx, ifn)
     set_loopback(ctx, ifn, True)
     return net.wait_carrier(ctx, ifn, 10)
 
@@ -134,9 +148,22 @@ def report_echo(ctx, p, rate, res, corrupt):
 
 
 def both(ctx, ifns, idle_a):
-    res = load(ctx, ifns, False)
-    ctx.measure("S12_both_oneway_mbps", sum(r["tx_mbps"] for r in res), "Mbit/s", note="both ports together")
-    rate, res, corrupt = echo_search(ctx, ifns)
-    report_echo(ctx, "S12_both_", rate, res, corrupt)
+    corrupt = 0
+    for echo, name in ((False, "oneway"), (True, "echo")):
+        res = load(ctx, ifns, echo)
+        corrupt += sum(r["corrupt"] for r in res)
+        got = [r["rx_mbps" if echo else "tx_mbps"] for r in res]
+        ctx.measure("S12_both_%s_total_mbps" % name, sum(got), "Mbit/s", note="both ports flat out")
+        ctx.record("S12_both_%s_split" % name, " / ".join("%.2f" % x for x in got), "Mbit/s", note="p0 / p1, flat out")
+        each = None
+        for mbps in RATES[1:]:
+            res = load(ctx, ifns, echo, mbps)
+            corrupt += sum(r["corrupt"] for r in res)
+            got = [r["rx_mbps" if echo else "tx_mbps"] for r in res]
+            if min(got) >= SUSTAIN * mbps and (not echo or all(loss_pct(r) <= LOSS_PCT for r in res)):
+                each = min(got)
+                break
+        ctx.measure("S12_both_%s_each_mbps" % name, each, "Mbit/s", note="slower port, highest rate both sustain")
+    ctx.measure("S12_both_corrupt", corrupt, "count", note="frames back with wrong contents, all rates tried")
     _, a = ctx.avg_power(1.0)
     ctx.record("S12_current_ma", a * 1000, "mA", note="loopback on, after the load; %.1f mA before" % (idle_a * 1000))

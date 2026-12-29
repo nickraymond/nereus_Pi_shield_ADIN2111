@@ -732,9 +732,29 @@ class TestLoopbackAndBare(unittest.TestCase):
         m = res["metrics"]
         self.assertAlmostEqual(m["S12_p0_oneway_mbps"], 9.84)
         self.assertEqual(m["S12_p0_echo_offered"], 9.0)
-        self.assertAlmostEqual(m["S12_both_echo_mbps"], 18.0)
+        self.assertAlmostEqual(m["S12_both_echo_each_mbps"], 9.0)
+        self.assertEqual(hw.mii.mmd.get((1, 1, 0x0834), 0), 0)  # reset with the chip
         self.assertEqual(b.driver, "adin1110")
         self.assertTrue(m["S12_restored"])
+        # one port starved while the other runs flat out (board 0037): a total alone must not hide it
+        real = hw.ethloop.start
+
+        def starved(ifn, length, echo, mbps=None):
+            job = real(ifn, length, echo, mbps)
+            stop = job.stop
+
+            def cut():
+                r = stop()
+                if ifn == "eth1" and (mbps or 9.8) > 4.5:
+                    r.update(tx_mbps=0.5, rx_mbps=0.5 if echo else 0.0)
+                return r
+            job.stop = cut
+            return job
+        hw.ethloop.start = starved
+        status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
+                                       data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertAlmostEqual(res["metrics"]["S12_both_oneway_each_mbps"], 4.0)
+        hw.ethloop.start = real
         b.fault.add("loop_corrupt")
         status, res = runner.run_board("NS-01", [stages.BY_ID["12"]], hw, dict(OPTS, bare=True),
                                        data_root=tempfile.mkdtemp(), out=lambda s: None)
@@ -780,6 +800,7 @@ class TestLoopbackAndBare(unittest.TestCase):
         self.assertEqual(status, runner.PASS, res["stages"])
         self.assertTrue(res["metrics"]["S5_fault_low_off"])
         self.assertEqual(res["metrics"]["S5_toggle_faults"], 0)
+        self.assertAlmostEqual(res["metrics"]["S5_fault_release_ms"], 140, delta=10)
 
 
 if __name__ == "__main__":

@@ -115,14 +115,14 @@
   "golden_tol": 0.1
  },
  "S4_visen_brake_v": {
-  "max": 0.01,
+  "max": 0.02,
   "unit": "V",
-  "source": "both low-side on: no current through VISEN path"
+  "source": "both low-side on: no current through VISEN path; plus the sense offset, 9.7 mV on board 0037 (was 0.01)"
  },
  "S4_visen_coast_v": {
-  "max": 0.01,
+  "max": 0.02,
   "unit": "V",
-  "source": "outputs Hi-Z"
+  "source": "outputs Hi-Z; plus the sense offset, 9.7 mV on board 0037 (was 0.01)"
  },
  "S4_input_delta_ma": {
   "min": 25,
@@ -259,16 +259,6 @@
   "unit": "count",
   "source": "every frame carries a CRC-32 of its contents"
  },
- "S12_both_oneway_mbps": {
-  "min": 6.0,
-  "unit": "Mbit/s",
-  "source": "initial: at least what one port must do"
- },
- "S12_both_echo_mbps": {
-  "min": 1.0,
-  "unit": "Mbit/s",
-  "source": "initial: as one port"
- },
  "S12_both_corrupt": {
   "max": 0,
   "unit": "count",
@@ -277,7 +267,7 @@
  "S4_bare_visen_fwd_v": {
   "max": 0.005,
   "unit": "V",
-  "source": "no load on J7: no current through VISEN (as S3_ain0_idle_v)"
+  "source": "initial: no load on J7, change from the awake level; 0.1 / 2.3 mV on board 0037"
  },
  "S4_bare_delta_fwd_ma": {
   "min": -10,
@@ -288,7 +278,7 @@
  "S4_bare_visen_rev_v": {
   "max": 0.005,
   "unit": "V",
-  "source": "no load on J7: no current through VISEN (as S3_ain0_idle_v)"
+  "source": "initial: no load on J7, change from the awake level; 0.1 / 2.3 mV on board 0037"
  },
  "S4_bare_delta_rev_ma": {
   "min": -10,
@@ -301,5 +291,36 @@
   "max": 10,
   "unit": "mA",
   "source": "initial: switch on, no load; the Pi's own current moves a few mA"
+ },
+ "S12_both_oneway_total_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial: at least what one port must do"
+ },
+ "S12_both_oneway_each_mbps": {
+  "min": 1.0,
+  "unit": "Mbit/s",
+  "source": "initial: any rate both ports sustain; tighten after unit 1"
+ },
+ "S12_both_echo_total_mbps": {
+  "min": 6.0,
+  "unit": "Mbit/s",
+  "source": "initial: at least what one port must do"
+ },
+ "S12_both_echo_each_mbps": {
+  "min": 1.0,
+  "unit": "Mbit/s",
+  "source": "initial: any rate both ports sustain; tighten after unit 1"
+ },
+ "S5_fault_release_ms": {
+  "min": 60,
+  "max": 250,
+  "unit": "ms",
+  "source": "SLVSDT4: 750 us + 573 us/nF x C59 220 nF = 127 ms typ; 135-143 ms on board 0037; initial band"
+ },
+ "S4_visen_awake_v": {
+  "max": 0.02,
+  "unit": "V",
+  "source": "initial: 9.7 mV on board 0037 (awake, outputs off, no load)"
  }
 }

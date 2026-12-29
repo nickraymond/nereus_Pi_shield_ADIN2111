@@ -39,8 +39,10 @@ def run(ctx):
 
     hw.gpio.output(pins.MOTOR_NSLEEP, 1)
     ctx.sleep(0.01)  # wake-up ~200 us
+    v_awake = ctx.hw.ads.average(0, 0.512)
+    ctx.measure("S4_visen_awake_v", v_awake, "V", note="awake, outputs off: the current sense's own offset")
     if ctx.opts.get("bare"):
-        bare(ctx, base_a)
+        bare(ctx, base_a, v_awake)
         return
 
     def visen():
@@ -83,12 +85,13 @@ def run(ctx):
                note="the runner is still running, so the Pi did not reset under load")
 
 
-def bare(ctx, base_a):
-    """No load on J7: VISEN must stay ~0 in each direction (a shorted output or bridge would show) and the input
+def bare(ctx, base_a, v_awake):
+    """No load on J7: VISEN must stay at its awake level in each direction (a shorted output or bridge would show) and the input
     current barely moves. It does not prove that the outputs drive: that needs the load or a meter."""
     for d1, d2, name in ((1.0, 0.0, "fwd"), (0.0, 1.0, "rev")):
         _drive(ctx, d1, d2)
-        ctx.measure("S4_bare_visen_%s_v" % name, ctx.hw.ads.average(0, 0.512))
+        ctx.measure("S4_bare_visen_%s_v" % name, ctx.hw.ads.average(0, 0.512) - v_awake,
+                    note="above the awake level")
         _, a = ctx.avg_power(1.0)
         ctx.measure("S4_bare_delta_%s_ma" % name, (a - base_a) * 1000, "mA")
     _drive(ctx, 0.0, 0.0)

@@ -29,6 +29,9 @@ def run(ctx):
     ctx.check("S5_fault_low_off", hw.gpio.input(pins.PAYLOAD_FAULT_N) == 0,
               "~PAYLOAD_FAULT with EN low: low = switch in shutdown (SLVSDT4 9.3.7)")
     hw.gpio.output(pins.PAYLOAD_EN, 1)
+    t = fault_release(ctx)
+    ctx.measure("S5_fault_release_ms", t * 1000 if t is not None else None, "ms",
+                note="switch-on to ~PAYLOAD_FAULT high: the soft start set by C59")
     ctx.sleep(0.3)
     v1, a1 = ctx.avg_power(1.0)
     ctx.check("S5_fault_high_on", hw.gpio.input(pins.PAYLOAD_FAULT_N) == 1, "~PAYLOAD_FAULT with EN high")
@@ -49,10 +52,12 @@ def run(ctx):
     for _ in range(20):
         for level in (1, 0):
             hw.gpio.output(pins.PAYLOAD_EN, level)
+            if level == 1 and fault_release(ctx) is None:
+                faults += 1  # never came up
             for _ in range(5):
                 ctx.sleep(0.05)
                 if level == 1 and hw.gpio.input(pins.PAYLOAD_FAULT_N) == 0:
-                    faults += 1  # 50 ms or more after switch-on; start-up takes ~1.4 ms
+                    faults += 1  # after the soft start: a real fault
                 vmin = min(vmin, hw.ina.bus_v())
     hw.gpio.output(pins.PAYLOAD_EN, 0)
     ctx.measure("S5_toggle_faults", faults, "count")
@@ -60,6 +65,17 @@ def run(ctx):
 
     if ctx.opts.get("overload"):
         overload(ctx)
+
+
+def fault_release(ctx, timeout=0.5):
+    """Seconds from switch-on until ~PAYLOAD_FAULT goes high, None if it doesn't. FLT stays low during the soft start:
+    750 us + 573 us/nF x C59 (220 nF) = 127 ms (SLVSDT4 timing table); 135-143 ms measured on board 0037."""
+    t0 = ctx.now()
+    while ctx.now() - t0 < timeout:
+        if ctx.hw.gpio.input(pins.PAYLOAD_FAULT_N) == 1:
+            return ctx.now() - t0
+        ctx.sleep(0.005)
+    return None
 
 
 def overload(ctx):
