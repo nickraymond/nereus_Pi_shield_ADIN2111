@@ -258,4 +258,5 @@ See TRACKER.md — every sprint ends with a demo Nick can run.
   LED1_EN with LED1_FUNCTION 0 = link + activity (reset 0x8E80 = OFF). Addresses, fields and reset values
   come from ADI's ADIN2111_phy_addr_rdef.h in bm_core, not from the datasheet, which couldn't be fetched
   here. DESIGN D25 gives TXRX_ACTIVITY as the default function, which disagrees with the header; stage 7
-  writes the function explicitly, so the difference doesn't matter. Confirm on unit 1 that D9 / D10 blink. — S12
+  writes the function explicitly, so the difference doesn't matter. D9 and D10 seen working on 0037 with
+  looped-back data (Nick 2026-12-29); a cable link is still to be seen. Every stage that brings a port up now sets them. — S12
