@@ -634,7 +634,9 @@ class Bus:
             self.wake = None
         if self.wake:
             # 30 s: the guard may see the wake this much late (tick + a slow ssh)
-            self.halt_dut(self.cfg["dut"], booted_within=boottime() - self.wake + 30)
+            up = boottime() - self.wake
+            if self.halt_dut(self.cfg["dut"], booted_within=up + 30):
+                self.say("GUARD: scheduled wake: shut the shield's Pi down, %.0f s after the bus came on" % up)
 
     def status(self):
         st, age = self.state(), self.beat_age()

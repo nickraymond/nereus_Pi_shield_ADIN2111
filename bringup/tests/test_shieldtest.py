@@ -799,6 +799,17 @@ class TestLoopbackAndBare(unittest.TestCase):
         self.assertIn("S5_on_delta_ma", res["stages"]["5"]["untested"])
         self.assertIn("S3_ain1_plug_v", res["stages"]["3"]["untested"])
 
+    def test_power_on_bm1_judges_no_current(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sim.motor_load = hw.sim.payload_load = None
+        _, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "345"], hw, dict(OPTS, bare=True, power_bm1=True),
+                                  data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual({s["status"] for s in res["stages"].values()}, {runner.PASS})
+        for k in ("S4_base_ma", "S4_bare_delta_fwd_ma", "S5_bare_on_delta_ma", "S5_off_delta_ma"):
+            self.assertEqual(res["metrics"][k], runner.NOT_TESTED)
+            self.assertIn(k, res["stages"][k[1]]["untested"])
+        self.assertEqual(res["stages"]["4"]["untested"].count("S4_input_delta_ma"), 1)
+
     def test_bare_catches_a_load_that_should_not_be_there(self):
         hw = make_hw(sim=True, sim_board=SimBoard())  # 22 ohm on J7, 1 kohm on J5
         _, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in "45"], hw, dict(OPTS, bare=True, **{"continue": True}),

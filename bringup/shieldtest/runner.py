@@ -23,6 +23,7 @@ import traceback
 from . import pins
 
 PASS, FAIL, NEEDS_INPUT, SKIP, ERROR, ABORT = "PASS", "FAIL", "NEEDS_INPUT", "SKIP", "ERROR", "ABORT"
+INA_CURRENT = re.compile(r"S\d+_\w+_(ma|w)")  # every metric worked out from the INA232's current
 NOT_TESTED = "not tested"  # recorded for a check a run left out on purpose; never counts as a pass
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 
@@ -315,6 +316,8 @@ class Ctx:
 
     def measure(self, key, value, unit=None, note="", expect=None):
         """Record `value` under `key` and check it against limits.json (or `expect` (lo, hi))."""
+        if self.unseen(key):
+            return True
         lim = self.limit(key)
         unit = unit if unit is not None else lim.get("unit", "")
         lo = hi = None
@@ -356,7 +359,18 @@ class Ctx:
                                        ("  (" + note + ")") if note else ""))
         return ok
 
+    def unseen(self, key):
+        """--power-bm1: the supply current doesn't pass the INA232's shunt, so a number (or a pass) would mean nothing."""
+        if not (self.opts.get("power_bm1") and INA_CURRENT.fullmatch(key)):
+            return False
+        self._record(key, NOT_TESTED, note="--power-bm1: this current does not pass the INA232")
+        return True
+
     def record(self, key, value, unit="", note=""):
+        if not self.unseen(key):
+            self._record(key, value, unit, note)
+
+    def _record(self, key, value, unit="", note=""):
         if value == NOT_TESTED:
             self.untested.append(key)
         self.metrics[key] = value

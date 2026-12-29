@@ -77,7 +77,7 @@ def cmd_run(a):
         hw.sim.j8_plug = True
     opts = {"sim": a.sim, "detailed": a.detailed, "continue": a.cont, "peer": a.peer, "setup": a.setup,
             "motor_load": a.motor_load, "payload_ohms": a.payload_ohms, "overload": a.overload,
-            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "cable_m": a.cable_m, "fitted": a.fitted, "bare": a.bare, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
+            "uart_loopback": a.uart_loopback, "no_qwiic": a.no_qwiic, "cable_m": a.cable_m, "fitted": a.fitted, "bare": a.bare, "power_bm1": a.power_bm1, "no_led": a.no_led, "wait_timeout": a.wait_timeout, "no_tty": a.no_tty,
             "host": socket.gethostname()}
     try:
         skip = [x for x in (a.skip or "").split(",") if x]
@@ -181,6 +181,9 @@ def main(argv=None):
     r.add_argument("--bare", action="store_true",
                    help="unattended with nothing fitted: no loads, no J8 plug. Stages 3-5 run what needs no load and "
                         "record the rest not tested")
+    r.add_argument("--power-bm1", action="store_true",
+                   help="power comes in at BM1 (J10, a Spotter): the INA232 can't see that current, so its current "
+                        "checks are recorded not tested and no stage has an over-current stop")
     r.add_argument("--cable-m", type=float, help="stage 11: length of the DUT-NS-REF cable, metres")
     r.add_argument("--no-led", action="store_true", help="stage 7: don't ask whether the port LED blinked")
     r.add_argument("--no-qwiic", action="store_true", help="stage 2: no BME280 on Qwiic J3, skip that check")

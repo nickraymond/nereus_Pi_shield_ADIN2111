@@ -4,6 +4,7 @@
 Runs on the Pi with the Spotter, next to spotter_bus.py and its guard, which cuts the bus if this script dies:
 
     nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
+    python3 run_board.py --board 0037 --bare --power-bm1     nothing fitted on the shield, Spotter on BM1 (J10)
     python3 run_board.py --board NS-01 --sim     dry run on the shield's Pi (own supply, no shield): the bus is not used
 
 A board may run only if its id is in "boards_ok" in spotter_bus.json: that means its first power (stage 0) passed on the
@@ -39,7 +40,7 @@ DEFAULTS = {
     "max_bus_ma": 400,     # bringup/README.md: supply limit from stage 0c on
 }
 TICK_S = 1.0
-BOARD = r"NS-(0[1-9]|1\d|20)"
+BOARD = r"NS-(0[1-9]|1\d|20)|\d{4}"  # or the number on the board's label, such as 0037
 READING = re.compile(r"power \| tick: .*?voltage: (-?[\d.]+), current: (-?[\d.]+)")
 
 
@@ -68,8 +69,9 @@ def readings_ma(lines, bridge):
 
 
 class Run:
-    def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print):
+    def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print, bare=False, power_bm1=False):
         self.cfg, self.run, self.board, self.stages, self.sim, self.say = cfg, run, board, stages, sim, say
+        self.extra = (" --bare --no-qwiic" if bare else " --fitted") + (" --power-bm1" if power_bm1 else "")
         self.bus = bus or sb.Bus(cfg, say)
         self.mark = None          # console position at power on
         self.over = None          # the reading that went over max_bus_ma
@@ -157,7 +159,9 @@ class Run:
 
     def test(self, seconds):
         """Run the stages; returns the name of the run's folder."""
-        args = "run --board %s --from %s --to %s --fitted --no-tty" % ((self.board,) + tuple(self.stages))
+        args = "run --board %s --from %s --to %s%s --no-tty" % ((self.board,) + tuple(self.stages) + (self.extra,))
+        if not self.board.startswith("NS-"):
+            args += " --any-id"
         if self.sim:
             args += " --sim --auto-answer"
         code, out = self.remote(self.shieldtest(args, "sudo -n timeout -k 30 %d " % seconds), seconds + 45, echo=True)
@@ -272,6 +276,8 @@ def main(argv=None):
     ap.add_argument("--from", dest="first", choices=list("12345"), default="1")
     ap.add_argument("--to", dest="last", choices=list("12345"), default="5")
     ap.add_argument("--sim", action="store_true", help="dry run on the shield's Pi with a simulated board; no bus power")
+    ap.add_argument("--bare", action="store_true", help="nothing on J3, J5, J7, J8: what needs a load is recorded not tested")
+    ap.add_argument("--power-bm1", action="store_true", help="the Spotter is on BM1 (J10), where the INA232 sees no current")
     a = ap.parse_args(argv)
     say = lambda s: print(s, flush=True)
     for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
@@ -279,9 +285,9 @@ def main(argv=None):
             signal.signal(s, interrupted)
     try:
         if not re.fullmatch(BOARD, a.board):
-            raise RunError("board id %r: use NS-01 .. NS-20" % a.board)
+            raise RunError("board id %r: use NS-01 .. NS-20 or the 4 digits on its label" % a.board)
         cfg, run = load(a.config)
-        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say).go(a.minutes)
+        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say, bare=a.bare, power_bm1=a.power_bm1).go(a.minutes)
         say("RUN %s: %s" % (a.board, "PASS" if passed else "NOT PASSED"))
         return 0 if passed else 1
     except (Stopped, RunError, sb.BusError) as e:
