@@ -24,24 +24,28 @@
  #define ADIN_MAC_MAX_PORTS			2
  #define ADIN_MAC_MAX_ADDR_SLOTS			16
  
-@@ -1684,6 +1694,20 @@
- 		return ret;
- 	}
+@@ -895,6 +905,24 @@
+ 	if (ret < 0)
+ 		goto out;
  
-+	/* Only takes effect before CONFIG1.SYNC, which the first ndo_open sets */
++	/* Not in probe: attaching the PHYs there puts the register back to its reset value (seen on hardware, 2026-12-29).
++	 * It must be written before CONFIG1.SYNC, which the first open sets below.
++	 */
 +	if (fifo_size && priv->cfg->id == ADIN2111_MAC) {
-+		u32 val;
-+
-+		mutex_lock(&priv->lock);
-+		ret = adin1110_write_reg(priv, ADIN1110_FIFO_SIZE, fifo_size);
-+		if (!ret)
-+			ret = adin1110_read_reg(priv, ADIN1110_FIFO_SIZE, &val);
-+		mutex_unlock(&priv->lock);
++		ret = adin1110_read_reg(priv, ADIN1110_CONFIG1, &val);
 +		if (ret < 0)
-+			return ret;
-+		dev_info(dev, "FIFO_SIZE 0x%07x, wanted 0x%07x\n", val, fifo_size);
++			goto out;
++
++		if (!(val & ADIN1110_CONFIG1_SYNC)) {
++			ret = adin1110_write_reg(priv, ADIN1110_FIFO_SIZE, fifo_size);
++			if (!ret)
++				ret = adin1110_read_reg(priv, ADIN1110_FIFO_SIZE, &val);
++			if (ret < 0)
++				goto out;
++			netdev_info(net_dev, "FIFO_SIZE 0x%07x, wanted 0x%07x\n", val, fifo_size);
++		}
 +	}
 +
- 	return adin1110_probe_netdevs(priv);
- }
- 
+ 	val = ADIN1110_TX_RDY_IRQ | ADIN1110_RX_RDY_IRQ | ADIN1110_SPI_ERR_IRQ;
+ 	if (priv->cfg->id == ADIN2111_MAC)
+ 		val |= ADIN2111_RX_RDY_IRQ;
