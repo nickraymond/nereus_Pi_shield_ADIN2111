@@ -127,14 +127,28 @@ class TestRunBoard(base.TestBus):
         os.makedirs(os.path.join(self.home, "repo/bm"))
         p = os.path.join(self.home, "repo/bm/bench.py")
         with open(p, "w") as f:
-            f.write("#!/bin/sh\necho \"$@\" >> $FAKE_HOME/calls\necho SOAK 2 of 2 min\nexit ${STUB_FAIL:-0}\n")
+            f.write("#!/bin/sh\necho \"$@\" >> $FAKE_HOME/calls\nsleep ${STUB_S:-0}\necho SOAK 2 of 2 min\nexit ${STUB_FAIL:-0}\n")
         os.chmod(p, 0o755)
+        handle = self.spot.handle
+        self.volts = "4.072"
+        self.spot.handle = lambda line: (handle(line) if line != "sensors" else
+                                         self.volts and self.spot.log("BATT_V: %s SOLAR_I: 0.405" % self.volts))
         r = self.runner()
         r.soak = True
         self.assertTrue(r.go(4))
+        self.assertIn("Spotter battery 4.072 V", self.said)
         self.assertRegex(self.calls(), r"soak --minutes [12] --board NS-01")
         self.assertIn("SOAK 2 of 2 min", " ".join(self.said))
         self.assertEqual(self.bus.state()["mode"], "off")
+
+        for volts, why in (("3.61", "below min_battery_v"), (None, "twice")):
+            self.volts = volts
+            os.remove(os.path.join(self.home, "up"))
+            r = self.runner(battery_s=0.05)
+            r.soak = True
+            with mock.patch.dict(os.environ, STUB_S="20"), self.assertRaisesRegex(rb.RunError, why):
+                r.go(4)
+            self.assertEqual(self.bus.state()["mode"], "off")
 
     def test_board_without_a_bench_first_power_is_refused(self):
         self.start_guard()

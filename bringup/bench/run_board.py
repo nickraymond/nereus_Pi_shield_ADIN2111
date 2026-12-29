@@ -38,11 +38,16 @@ DEFAULTS = {
     "idle_s": 45,          # length of the Q12 reading, once the Pi has booted
     "fetch_s": 120,        # kept free before the deadline for fetching results and halting the Pi
     "silent_s": 60,        # longest gap in the Spotter's readings: without its console nothing can cut the bus
+    "min_battery_v": 3.7,  # --soak: end the run below this
+    "battery_s": 600,      # --soak: how often the Spotter's battery is read (`sensors`, which only prints)
     "max_bus_ma": 400,     # bringup/README.md: supply limit from stage 0c on
 }
 TICK_S = 1.0
 BOARD = r"NS-(0[1-9]|1\d|20)|\d{4}"  # or the number on the board's label, such as 0037
 READING = re.compile(r"power \| tick: .*?voltage: (-?[\d.]+), current: (-?[\d.]+)")
+
+
+BATTERY = re.compile(r"BATT_V\W+(-?\d+\.\d+)")
 
 
 class RunError(Exception):
@@ -71,7 +76,7 @@ def readings_ma(lines, bridge):
 
 class Run:
     def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print, bare=False, power_bm1=False, soak=False):
-        self.soak = soak
+        self.soak, self.watch_battery, self.battery_at, self.no_battery = soak, False, 0, 0
         self.cfg, self.run, self.board, self.stages, self.sim, self.say = cfg, run, board, stages, sim, say
         self.extra = (" --bare --no-qwiic" if bare else " --fitted") + (" --power-bm1" if power_bm1 else "")
         self.bus = bus or sb.Bus(cfg, say)
@@ -102,6 +107,8 @@ class Run:
         try:
             while p.poll() is None:
                 self.check_current()
+                if self.watch_battery:
+                    self.check_battery()
                 if time.monotonic() > end:
                     raise RunError("no answer from %s in %g s: %s" % (self.cfg["dut"], timeout, command))
                 time.sleep(min(TICK_S, 0.2))
@@ -144,6 +151,25 @@ class Run:
         if self.over is not None:
             raise RunError("bus current %.0f mA is above max_bus_ma %g" % (self.over, self.run["max_bus_ma"]))
 
+    def check_battery(self):
+        """A soak runs for hours, at night without the Spotter's solar input."""
+        if time.monotonic() < self.battery_at:
+            return
+        self.battery_at = time.monotonic() + self.run["battery_s"]
+        con = self.bus.console()
+        try:
+            got = con.wait(con.send("sensors"), lambda ls: [m[1] for m in map(BATTERY.search, ls) if m], self.cfg["reply_s"])
+        except sb.BusError as e:
+            self.say("battery not read: %s" % e)
+            got = None
+        self.no_battery = 0 if got else self.no_battery + 1
+        if self.no_battery > 1:
+            raise RunError("the Spotter did not answer `sensors` twice: its battery can't be watched")
+        if got:
+            self.say("Spotter battery %s V" % got[-1])
+            if float(got[-1]) < self.run["min_battery_v"]:
+                raise RunError("Spotter battery %s V is below min_battery_v %g" % (got[-1], self.run["min_battery_v"]))
+
     def idle_current(self):
         """Median over idle_s with the Pi booted: the Q12 reading (supply current, Pi on)."""
         mark, end = self.bus.console().mark(), time.monotonic() + self.run["idle_s"]
@@ -175,6 +201,7 @@ class Run:
     def soak_run(self, seconds):
         """Traffic for the time there is; the results stay on the shield's Pi, the lines come here as they are made."""
         minutes = int((seconds - 60) // 60)
+        self.watch_battery = True
         code, out = self.remote("cd %s && sudo -n timeout -k 30 %d bm/bench.py soak --minutes %d --board %s"
                                 % (self.run["dut_repo"], seconds, minutes, self.board), seconds + 45, echo=True)
         if code not in (0, 1) or "SOAK " not in out:
