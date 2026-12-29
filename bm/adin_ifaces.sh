@@ -2,7 +2,7 @@
 # bm/adin_ifaces.sh: find the ADIN2111's two netdevs (kernel adin1110 driver),
 # prepare them for Bristlemouth, and print the --adin argument.
 #
-#   port p0 = BM1 = BM port 1, port p1 = BM2 = BM port 2   (confirm on unit 1)
+#   port p0 = BM1 = BM port 1, port p1 = BM2 = BM port 2
 #
 # Prepares: not managed by NetworkManager (no DHCP), kernel IPv6 off (so Linux
 # sends nothing of its own on the bus), out of any bridge (no hardware forwarding
@@ -38,4 +38,6 @@ for n in "${by_port[p0]}" "${by_port[p1]}"; do
   [[ -e "$f" ]] && echo 1 >"$f"
   ip link set "$n" up
 done
+# Port LEDs D9 / D10: lit with a link, blinking with traffic. Not needed for the bus, so a failure only warns.
+(cd "$(dirname "$0")/../bringup" && python3 -m shieldtest leds) >&2 || echo "port LEDs not set (see above)" >&2
 echo "--adin ${by_port[p0]},${by_port[p1]}"

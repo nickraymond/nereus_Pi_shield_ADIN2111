@@ -56,6 +56,7 @@ def enter(ctx, ifn):
     sh.run("ethtool -s %s autoneg off speed 10 duplex full master-slave forced-master" % ifn, check=True)
     set_type_10t1l(ctx, ifn)
     set_loopback(ctx, ifn, True)
+    net.port_led(ctx, ifn)
     return net.wait_carrier(ctx, ifn, 10)
 
 

@@ -19,6 +19,18 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-29 — Sprint S12 — Port LEDs on by default
+
+**Branch:** `sprint/12-port-leds`
+**Files touched:** `bringup/shieldtest/` (net.py, stage 12, new command `leds`), `bm/adin_ifaces.sh`, tests, GETTING_STARTED.md, bring-up results; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** Nick at the bench, BM1 LED (D9) with data looped inside the chip: "yep its working. please make that the default so I can
+see traffic when testing". Every stage that brings a port up now sets its LED; `shieldtest leds` and `adin_ifaces.sh` do it outside a test.
+**Broke/surprised us:** nothing.
+**Next:** a link on J10.
+
+---
+
 ## 2026-12-29 — Sprint S12 — First hardware results, board 0037
 
 **Branch:** `sprint/12-adin-mac`
