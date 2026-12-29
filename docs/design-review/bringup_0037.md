@@ -55,6 +55,17 @@ No frame has reached another Bristlemouth device yet. Logs: `~/NereusData/nereus
 - MP6550 VISEN sits at 9.7 mV when awake with no load; the datasheet gives no offset figure. Its own limit is 20 mV for now; the other
   checks compare with it.
 
+## Port LEDs
+
+D9 (BM1): seen working by Nick at the bench, 10:07 AM Pacific, with the port in PCS loopback and half-second bursts of data each
+second (LED_CNTRL 0x8E80 -> 0x8080, DIGIO_PINMUX 0x00FE -> 0x00F0). D10 (BM2): same run, seen
+working by Nick at 10:16 AM. The data turns round inside the chip, so this proves the port logic, the LED and its wiring, not T1, T2 or the
+connectors (T2 is off this board). Neither LED has been seen with a cable link.
+
+LEDs on by default, checked on this board at 5803e4b: `shieldtest leds` takes both ports from 0x00FE / 0x8E80 to 0x00F0 / 0x8080, still so
+after a link down/up; stage 12 PASS (`13-17-23_s12-12`) with both LEDs set during the run; `bm/adin_ifaces.sh` sets them and still
+prints only the `--adin` line on stdout. The chip reset at the end of stage 12 clears the setting until the next stage or script sets it.
+
 ## Still needs hands
 
 J1 pin 1 reading, meter check of the INA232, BME280 on J3, J8 plug, 22 ohm on J7, 1 kohm on J5, a second board or a

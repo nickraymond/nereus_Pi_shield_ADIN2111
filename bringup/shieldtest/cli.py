@@ -133,6 +133,25 @@ def cmd_report(a):
     print("wrote %s\nwrote %s\nwrote %s" % (csv_p, html_p, os.path.join(a.out or data, "link_budget.csv")))
 
 
+def cmd_leds(a):
+    """Bring both ports up and make their LEDs show link and traffic, for use outside a test run."""
+    from .hw import kdriver, linux, mii
+    sh, m, bad = linux.Shell(), mii.Mii(), 0
+    devs = kdriver.netdevs(sh)
+    if not devs:
+        sys.exit("no ADIN2111 ports: is the adin1110 driver bound? (dmesg | grep -i adin)")
+    for port, ifn in sorted(devs.items()):
+        name = {"p0": "BM1, D9", "p1": "BM2, D10"}.get(port, port)
+        try:
+            sh.run("ip link set %s up" % ifn, check=True)
+            ok, note = mii.led1_ready(mii.led1_on(m, ifn)), ""
+        except (OSError, linux.HwError) as e:
+            ok, note = False, ": %s" % e
+        bad += not ok
+        print("%s (%s) LED %s%s" % (ifn, name, "on: lit with a link, blinks with traffic" if ok else "NOT set", note))
+    sys.exit(1 if bad else 0)
+
+
 def cmd_probe_page(a):
     from . import probepage
     out = a.out or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "probe.html")
@@ -194,6 +213,9 @@ def main(argv=None):
     s = sub.add_parser("report", help="summary table across boards (CSV + HTML)")
     s.add_argument("--out")
     s.set_defaults(fn=cmd_report)
+
+    s = sub.add_parser("leds", help="port LEDs on: lit with a link, blinking with traffic (root; until the chip is reset)")
+    s.set_defaults(fn=cmd_leds)
 
     s = sub.add_parser("probe-page", help="regenerate bringup/probe.html from the probe list")
     s.add_argument("--out")

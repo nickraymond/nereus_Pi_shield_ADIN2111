@@ -5,7 +5,7 @@ import os
 import re
 import shlex
 
-from ..hw import kdriver
+from ..hw import kdriver, mii
 
 PORT1, PORT2 = "p0", "p1"  # adin1110.c phys_port_name "p%d", nr 0 = port 1 (J10 / BM1)
 
@@ -22,6 +22,24 @@ def up(ctx, ifn):
     for Bristlemouth, so turn it back on here (QE S12 #11)."""
     ctx.hw.sh.run("sysctl -qw net.ipv6.conf.%s.disable_ipv6=0" % ifn)
     ctx.hw.sh.run("ip link set %s up" % ifn)
+    port_led(ctx, ifn)
+
+
+def port_led(ctx, ifn):
+    """Port LED (D9 on BM1, D10 on BM2) on by default: lit with a link, blinking with traffic (Nick 2026-12-29). The chip
+    forgets it at every reset, so each stage that brings a port up sets it. Best effort: only stage 7 checks it."""
+    if ctx.hw.mii is None:
+        return
+    regs = {}
+    try:
+        regs = mii.led1_on(ctx.hw.mii, ifn)
+        ok, err = mii.led1_ready(regs), ""
+    except OSError as e:
+        ok, err = False, str(e)
+    if not ok:
+        ctx.out("  %s: port LED not set (%s); a dark LED doesn't mean no link" % (ifn, err or "read-back differs"))
+    ctx.log.event(stage=ctx.stage, event="port_led", ifname=ifn, on=ok, error=err,
+                  **{k.lower(): "0x%04X -> 0x%04X" % v for k, v in regs.items()})
 
 
 def wait_carrier(ctx, ifn, timeout):

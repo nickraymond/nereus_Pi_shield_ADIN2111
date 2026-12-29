@@ -164,5 +164,6 @@ readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.h
 stage 0's (run under node). Run on board 0037 with a Pi Zero 2 W on 2026-12-29
 (docs/design-review/bringup_0037.md): stages 1, 2 without the Qwiic sensor, 3-5 with nothing fitted, and 12. That covers the
 driver hand-over, pinctrl, the PWM chip, the module build, the INA232 layout and the ALERT/RDY pin. Not yet run on a board:
-anything with a load, the J8 plug or a BME280, the port-LED setup (DIGIO_PINMUX and LED_CNTRL from ADI's register header in
-bm_core, not checked against the datasheet; see SPEC open questions), and stages 6-8 and 11.
+anything with a load, the J8 plug or a BME280, and stages 6-8 and 11. The port-LED registers (DIGIO_PINMUX and LED_CNTRL,
+from ADI's register header in bm_core) work on 0037: Nick saw D9 (BM1) and D10 (BM2) show looped-back data. The LEDs have not been seen with
+a cable link.

@@ -305,8 +305,8 @@ class TestStagesSim(unittest.TestCase):
     def test_port_led(self):
         _, res, _, _, _ = run([7])
         self.assertEqual(res["stages"]["7a"]["status"], runner.PASS)
-        self.assertEqual(res["metrics"]["S7a_digio_pinmux"], "0x00FE -> 0x00F0")
-        self.assertEqual(res["metrics"]["S7a_led_cntrl"], "0x8E80 -> 0x8080")
+        self.assertEqual(res["metrics"]["S7a_digio_pinmux"], "0x00F0 -> 0x00F0")  # net.up set it already
+        self.assertEqual(res["metrics"]["S7a_led_cntrl"], "0x8080 -> 0x8080")
         _, res, _, _, _ = run([7], answers={"S7a_led_blinked": "no"})
         self.assertIn("S7a_led_blinked", res["stages"]["7a"]["failed"])
         _, res, _, _, _ = run([7], fault=["led_stuck"])  # writes ignored: read-back never matches
@@ -317,6 +317,18 @@ class TestStagesSim(unittest.TestCase):
         _, res, b, _, lines = run([7], opts={"no_led": True}, fault=["mii_error"])
         self.assertEqual(res["stages"]["7a"]["status"], runner.PASS)
         self.assertFalse(any("led" in l for l in lines))
+
+    def test_port_led_on_by_default(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        for sid, phy in (("6", 2), ("7", 1)):
+            runner.run_board("NS-01", [stages.BY_ID[sid]], hw, dict(OPTS, no_led=True), data_root=tempfile.mkdtemp(),
+                             answer_fn=cli.sim_answer_fn(hw), out=lambda s: None)
+            self.assertEqual(hw.mii.mmd[(phy, 0x1E, 0x8C82)], 0x8080, sid)  # enabled, link + activity
+            self.assertEqual(hw.mii.mmd[(phy, 0x1E, 0x8C56)] & 0x0E, 0, sid)  # LED_1 routed to the pin
+        for fault in ("led_stuck", "mii_error"):  # said on screen, never a failed check
+            _, res, _, _, lines = run([6], fault=[fault])
+            self.assertEqual(res["stages"]["6a"]["status"], runner.PASS, fault)
+            self.assertTrue(any("port LED not set" in l for l in lines), fault)
 
     def test_led_first_read_must_agree(self):
         from shieldtest.hw import mii as M

@@ -821,6 +821,7 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Code review findings 1–17 fixed (pinctrl GPIO, signals and safe state, tcpdump filter, sudo file ownership, golden from first passes, and more)
 - [x] First run on a Pi and a board (Nick 2026-12-29: "run bringup and solve issues as they come up, don't wait for me"): board 0037 on nereus004, stages 1, 2 (no Qwiic) and, with nothing fitted, 3-5 pass; results in `docs/design-review/bringup_0037.md`
 - [x] Stage 12: speed Pi to ADIN2111 looped inside the chip (not a cable test): 9.8 Mbit/s each way per port, 0 lost; both ports together share ~10 Mbit/s of transmit; `--bare` = unattended run with nothing fitted
+- [x] Port LEDs on by default whenever a test or `bm/` brings a port up (Nick 2026-12-29: "make that the default so I can see traffic when testing"); D9 (BM1) and D10 (BM2) seen working by Nick with data looped inside the chip
 - [ ] Two ports sending at once: a flat-out sender on one port can starve the other (one transmit FIFO in the chip, one `tx_space` in adin1110.c). Pace the traffic, or change the driver
 - [ ] Board 0037, needs hands: J1 pin 1, INA232 against a meter, BME280, J8 plug, 22 ohm, 1 kohm, a link on J10, T2 back on
 - [ ] Stages 9 (camera) and 10 (Spotter / Sofar software) are stubs

@@ -239,6 +239,11 @@ Command: `sudo python3 -m shieldtest run --board NS-01 --from 12 --to 12`
 Expected: `S12_p0_oneway_mbps` and `S12_p1_oneway_mbps` at 6 or more, `S12_*_corrupt` = 0, `S12_restored yes`,
 `-- Stage 12: PASS`.
 
+## Port LEDs
+
+The tests switch the port LEDs on by themselves: D9 (BM1) and D10 (BM2) are lit while their port has a link and blink
+with its traffic. They go off at a restart, a chip reset and the end of test 12, until the next test sets them. To switch them on without a test: `sudo python3 -m shieldtest leds`.
+
 ## Results
 
 ```bash
