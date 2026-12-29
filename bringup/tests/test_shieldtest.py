@@ -13,7 +13,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 
-from shieldtest import cli, report, runner, stages  # noqa: E402
+from shieldtest import cli, pins, report, runner, stages  # noqa: E402
 from shieldtest.hw import adin as A  # noqa: E402
 from shieldtest.hw import bme280  # noqa: E402
 from shieldtest.hw import make_hw  # noqa: E402
@@ -801,6 +801,92 @@ class TestLoopbackAndBare(unittest.TestCase):
         self.assertTrue(res["metrics"]["S5_fault_low_off"])
         self.assertEqual(res["metrics"]["S5_toggle_faults"], 0)
         self.assertAlmostEqual(res["metrics"]["S5_fault_release_ms"], 140, delta=10)
+
+
+class TestQePr54(unittest.TestCase):
+    def test_failed_restore_never_hides_an_abort(self):
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sh.carrier = {"eth0": "0", "eth1": "0"}
+        real = hw.sh.write
+
+        def stuck(path, value):
+            if path.endswith("adin1110/unbind"):
+                raise OSError(5, "unbind")
+            real(path, value)
+        hw.sh.write = stuck
+
+        def start(*a, **k):
+            hw.sim.fault.add("overcurrent")
+            return ethloop_start(*a, **k)
+        ethloop_start, hw.ethloop.start = hw.ethloop.start, start
+        orig = hw.mii.write
+
+        def write(ifn, phy, reg, val):
+            orig(ifn, phy, reg, val)
+            hw.sh.carrier[ifn] = "1" if hw.mii.mmd.get((phy, 3, 0x08E6), 0) & 0x4000 else "0"
+        hw.mii.write = write
+        _, res = runner.run_board("NS-01", [stages.BY_ID[i] for i in ("12", "3")], hw,
+                                  dict(OPTS, bare=True, **{"continue": True}), data_root=tempfile.mkdtemp(),
+                                  out=lambda s: None)
+        self.assertEqual(res["stages"]["12"]["status"], runner.ABORT)
+        self.assertIn("S12_restored", res["stages"]["12"]["failed"])
+        self.assertNotIn("3", res["stages"])
+
+    def test_slow_soft_start_on_a_later_toggle_fails(self):
+        b = SimBoard()
+        real, n = b.write_pin, []
+
+        def write_pin(pin, level):
+            was = b.gpio.get(pin)
+            real(pin, level)
+            if pin == pins.PAYLOAD_EN and level == 1 and was != 1:
+                n.append(1)
+                if len(n) == 10:
+                    b.payload_on_t += 0.3
+        b.write_pin = write_pin
+        _, res, _, _, _ = run([5], board=b)
+        self.assertEqual(res["stages"]["5"]["failed"], ["S5_fault_release_max_ms"])
+
+    def test_vbus_dip_during_soft_start_fails(self):
+        b = SimBoard()
+        hw = make_hw(sim=True, sim_board=b)
+        bus = hw.ina.bus_v
+        hw.ina.bus_v = lambda: 20.0 if b.gpio.get(pins.PAYLOAD_EN) == 1 \
+            and b.clock.monotonic() - b.payload_on_t < 0.05 else bus()
+        _, res = runner.run_board("NS-01", [stages.BY_ID["5"]], hw, dict(OPTS, fitted=True),
+                                  data_root=tempfile.mkdtemp(), out=lambda s: None)
+        self.assertEqual(res["stages"]["5"]["failed"], ["S5_min_vbus_v"])
+
+    def config_mac(self, text, *args, answer=""):
+        p = os.path.join(tempfile.mkdtemp(), "config.txt")
+        with open(p, "w") as f:
+            f.write(text)
+        r = self.again(p, *args, answer=answer)
+        return p, r
+
+    def again(self, p, *args, answer=""):
+        return subprocess.run([sys.executable, os.path.join(os.path.dirname(HERE), "pi", "config_mac.py"), p,
+                               "0200abcdef12"] + list(args), input=answer, capture_output=True, text=True)
+
+    def test_config_mac(self):
+        def read(p):
+            with open(p) as f:
+                return f.read()
+        text = "a=1\ndtoverlay=adin2111-shield,speed=10000000\n[all]\n"
+        p, r = self.config_mac(text, answer="n\n")
+        self.assertEqual((r.returncode, read(p)), (1, text))
+        self.assertIn("old: dtoverlay=adin2111-shield,speed=10000000", r.stdout)
+        r = self.again(p, answer="y\n")
+        new = "a=1\ndtoverlay=adin2111-shield,speed=10000000,mac=0200abcdef12\n[all]\n"
+        self.assertEqual((r.returncode, read(p)), (0, new))
+        with open(p, "w") as f:  # a second edit keeps the first backup
+            f.write(new.replace("0200abcdef12", "020000000001"))
+        self.assertEqual(self.again(p, "--yes").returncode, 0)
+        self.assertEqual((read(p), read(p + ".before-mac")), (new, text))
+        self.assertIn("already", self.again(p).stdout)
+        text = "#dtoverlay=adin2111-shield\ndtoverlay=adin2111-shield-old\n"
+        p, r = self.config_mac(text, "--yes")
+        self.assertEqual((r.returncode, read(p)), (3, text))
 
 
 if __name__ == "__main__":

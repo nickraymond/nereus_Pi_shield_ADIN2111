@@ -63,9 +63,9 @@ def run(ctx):
     _drive(ctx, 0.0, 1.0)
     check("S4_visen_rev_v", visen())
     _drive(ctx, 1.0, 1.0)
-    check("S4_visen_brake_v", visen())
+    check("S4_visen_brake_v", visen() - v_awake)  # above the awake level
     _drive(ctx, 0.0, 0.0)
-    check("S4_visen_coast_v", visen())
+    check("S4_visen_coast_v", visen() - v_awake)
 
     duty = {}
     for d in (0.25, 0.5, 0.75):

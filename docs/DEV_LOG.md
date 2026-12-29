@@ -27,7 +27,7 @@ what broke, what's next.*
 **Done:** Nick: "run bringup and solve issues as they come up, don't wait for me". nereus004 set up 2026-12-26 (setup_host.sh, adin1100 module,
 `run_board.py --sim` from nereus000 passed). On 0037, T2 off, 24 V into J9: stage 1 passes, INA232 follows the Pi's load
 (33 mA idle, 125 mA busy), stages 3-5 pass with nothing fitted, 9.8 Mbit/s each way per port inside the chip, `bm/` builds and starts.
-131 / 131 tests.
+135 / 135 tests after QE round 1 (PR #54: two MAJOR fixed, the restore of stage 12 and the config.txt edit).
 **Broke/surprised us:** the overlay had no MAC address (probe -2); adin1100 was not in the initramfs (Generic PHY at boot); ~PAYLOAD_FAULT
 is low when off and for ~140 ms after switch-on (C59 on dVdT, which DESIGN D18 calls open); VISEN has a 9.7 mV offset awake; two
 ports share one ~10 Mbit/s transmit path and one can starve the other.

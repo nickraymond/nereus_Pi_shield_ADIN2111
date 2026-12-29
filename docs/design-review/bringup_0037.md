@@ -5,18 +5,19 @@ nereus004: Pi Zero 2 W, Debian 13, kernel 6.18.65. 24 V into J9 (BM2), the Pi fe
 J8 or J10, nobody at the bench. Raw logs stay on the Pi in
 `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/0037/`; times are EST.
 
-| Stage | Result | Key values | Log |
-|---|---|---|---|
-| Rails, no Pi (Nick, by hand, 2026-12-28) | in range | TP22 24 V, TP38 5.1 V, TP20 3.3 V, TP21 1.8 V; J1 pin 1 not read | |
-| 1 SPI, ADIN2111 | PASS | PHY_ID 0x0283BCA1 at 1 / 10 / 25 MHz, 0 CRC errors in 1000 reads, ready in 53 ms, ADIN1100 driver bound from boot, D8 lit (Nick) | not noted |
-| 2 power monitor | PASS (`--no-qwiic`) | 23.96 V, 36.7 mA; references are the supply's setting (24 V) and display (0.03 A idle), not a meter | `12-33-46_s2-2` |
-| 3 ADC | PASS, J8 plug checks not tested | AIN1 open ~0 V, ALERT toggles | `12-33-05_s3-5` |
-| 4 motor driver | PASS, load checks not tested | VISEN 0.016 mV asleep, 9.7 mV awake with outputs off, +0.07 / +2.3 mV driven | `12-42-52_s4-5` |
-| 5 payload switch | PASS, load step not tested | fault pin released 139 ms after switch-on, 0 faults in 20 toggles, VBUS >= 23.95 V | `12-42-52_s4-5` |
-| 12 speed inside the chip | PASS | below | `12-43-16_s12-12` |
+| Stage | Result | Key values | Log | Commit |
+|---|---|---|---|---|
+| Rails, no Pi (Nick, by hand, 2026-12-28) | in range | TP22 24 V, TP38 5.1 V, TP20 3.3 V, TP21 1.8 V; J1 pin 1 not read | |  |
+| 1 SPI, ADIN2111 | PASS | PHY_ID 0x0283BCA1 at 1 / 10 / 25 MHz, 0 CRC errors in 1000 reads, ready in 53 ms, ADIN1100 driver bound from boot, D8 lit (Nick) | not noted | 590de6b |
+| 2 power monitor | PASS (`--no-qwiic`) | 23.96 V, 36.7 mA; references are the supply's setting (24 V) and display (0.03 A idle), not a meter | `12-33-46_s2-2` | 0880442 |
+| 3 ADC | PASS, J8 plug checks not tested | AIN1 open ~0 V, ALERT toggles | `12-33-05_s3-5` | 0880442 |
+| 4 motor driver | PASS, load checks not tested | VISEN 0.016 mV asleep, 9.7 mV awake with outputs off, +0.07 / +2.3 mV driven | `12-42-52_s4-5` | 701de99 |
+| 5 payload switch | PASS, load step not tested | fault pin released 139 ms after switch-on, 0 faults in 20 toggles, VBUS >= 23.95 V | `12-42-52_s4-5` | 701de99 |
+| 12 speed inside the chip | PASS | below | `12-43-16_s12-12` | 701de99 |
 
 Power monitor against load (30 s averages): idle 23.970 V, 32.6 mA; four CPU cores busy 23.777 V, 124.7 mA; idle again
 23.968 V, 33.5 mA. No throttling, 53 C at most.
+Read by hand at 590de6b, no run log.
 
 ## Speed inside the chip (PCS loopback, 1514-byte frames, Mbit/s)
 
@@ -32,12 +33,13 @@ Power monitor against load (30 s averages): idle 23.970 V, 32.6 mA; four CPU cor
 Both ports together can send about 10 Mbit/s in total: the ADIN2111 has one transmit FIFO for the host, shared by the
 ports, and the kernel driver keeps one `tx_space` for both and wakes p0's queue first. Hand tests: p0 paced at
 5 left p1 4.95; p0 paced at 2 left p1 7.88; p1 paced at 5 with p0 flat out left p1 nothing. Total stayed at 9.8-10.0.
+These hand tests have no run log; the table's values are in `12-43-16_s12-12`.
 
 ## Bristlemouth (`bm/`)
 
 Built on the Pi in about 2 min (`/tmp` is too small there: `bm/build.sh ~/bm_sbc_build`), `veth_chain_test.sh` 31 / 31.
 `bm_sbc_multinode` ran 60 s on the real ports with no link: started, logged no errors, 2.8 % of one core, stopped cleanly.
-No frame has reached another Bristlemouth device yet.
+No frame has reached another Bristlemouth device yet. Logs: `~/NereusData/nereus_Pi_shield_ADIN2111/bm-2026-12-29/` on the Pi.
 
 ## What the board corrected in our code
 
@@ -46,7 +48,8 @@ No frame has reached another Bristlemouth device yet.
 - `ethtool` forced mode clears the PHY type (1.0x0834), so no link comes up; stage 12 puts it back.
 - ~PAYLOAD_FAULT is low while the payload is off and for the soft start after switch-on. TPS26621 (SLVSDT4): 750 us +
   573 us/nF x 220 nF (C59) = 127 ms. DESIGN D18 says dVdT is open; the ordered board has C59 on it (production BOM, netlist).
-- MP6550 VISEN sits at 9.7 mV when awake with no load; the datasheet gives no offset figure. Limits allow 20 mV for now.
+- MP6550 VISEN sits at 9.7 mV when awake with no load; the datasheet gives no offset figure. Its own limit is 20 mV for now; the other
+  checks compare with it.
 
 ## Still needs hands
 

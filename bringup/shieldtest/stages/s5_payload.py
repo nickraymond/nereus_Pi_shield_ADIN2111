@@ -29,7 +29,7 @@ def run(ctx):
     ctx.check("S5_fault_low_off", hw.gpio.input(pins.PAYLOAD_FAULT_N) == 0,
               "~PAYLOAD_FAULT with EN low: low = switch in shutdown (SLVSDT4 9.3.7)")
     hw.gpio.output(pins.PAYLOAD_EN, 1)
-    t = fault_release(ctx)
+    t, vdip = fault_release(ctx)
     ctx.measure("S5_fault_release_ms", t * 1000 if t is not None else None, "ms",
                 note="switch-on to ~PAYLOAD_FAULT high: the soft start set by C59")
     ctx.sleep(0.3)
@@ -48,12 +48,18 @@ def run(ctx):
         ctx.measure("S5_on_delta_ma", (a1 - a0) * 1000, "mA", expect=(expect_ma - tol, expect_ma + tol))
     ctx.measure("S5_off_delta_ma", (a2 - a0) * 1000, "mA")
 
-    faults, vmin = 0, 99.0
+    faults, vmin, slowest = 0, vdip, 0.0
     for _ in range(20):
         for level in (1, 0):
             hw.gpio.output(pins.PAYLOAD_EN, level)
-            if level == 1 and fault_release(ctx) is None:
-                faults += 1  # never came up
+            if level == 1:
+                t, v = fault_release(ctx)
+                vmin = min(vmin, v)
+                if t is None:
+                    faults += 1  # never came up
+                    slowest = None
+                elif slowest is not None:
+                    slowest = max(slowest, t)
             for _ in range(5):
                 ctx.sleep(0.05)
                 if level == 1 and hw.gpio.input(pins.PAYLOAD_FAULT_N) == 0:
@@ -61,6 +67,8 @@ def run(ctx):
                 vmin = min(vmin, hw.ina.bus_v())
     hw.gpio.output(pins.PAYLOAD_EN, 0)
     ctx.measure("S5_toggle_faults", faults, "count")
+    ctx.measure("S5_fault_release_max_ms", slowest * 1000 if slowest is not None else None, "ms",
+                note="slowest soft start of the 20 toggles")
     ctx.measure("S5_min_vbus_v", vmin, "V")
 
     if ctx.opts.get("overload"):
@@ -68,14 +76,15 @@ def run(ctx):
 
 
 def fault_release(ctx, timeout=0.5):
-    """Seconds from switch-on until ~PAYLOAD_FAULT goes high, None if it doesn't. FLT stays low during the soft start:
+    """-> (seconds from switch-on until ~PAYLOAD_FAULT goes high, or None; lowest VBUS meanwhile). FLT stays low during the soft start:
     750 us + 573 us/nF x C59 (220 nF) = 127 ms (SLVSDT4 timing table); 135-143 ms measured on board 0037."""
-    t0 = ctx.now()
+    t0, vmin = ctx.now(), 99.0
     while ctx.now() - t0 < timeout:
+        vmin = min(vmin, ctx.hw.ina.bus_v())
         if ctx.hw.gpio.input(pins.PAYLOAD_FAULT_N) == 1:
-            return ctx.now() - t0
+            return ctx.now() - t0, vmin
         ctx.sleep(0.005)
-    return None
+    return None, vmin
 
 
 def overload(ctx):

@@ -15,6 +15,7 @@ Rates are Ethernet frame bits (header included, FCS not); a 10 Mbit/s line carri
 """
 
 from ..hw import kdriver, mii
+from ..hw.linux import HwError
 from . import net
 from .common import prepare
 
@@ -125,8 +126,12 @@ def run(ctx):
         if len(looped) == 2:
             both(ctx, [devs[p] for p in looped], idle)
     finally:
-        left = leave(ctx)
-        ctx.check("S12_restored", not left, "chip reset and driver bound again; still in loopback: %s" % (left or "none"))
+        try:
+            left = leave(ctx)
+            ok, note = not left, "chip reset and driver bound again; still in loopback: %s" % (left or "none")
+        except (kdriver.DriverError, HwError, OSError) as e:  # recorded, so an Abort on its way out isn't replaced
+            ok, note = False, "%s: %s. Reboot the Pi to reset the chip" % (type(e).__name__, e)
+        ctx.check("S12_restored", ok, note)
 
 
 def one_port(ctx, port, ifn):

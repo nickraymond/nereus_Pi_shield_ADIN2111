@@ -115,14 +115,14 @@
   "golden_tol": 0.1
  },
  "S4_visen_brake_v": {
-  "max": 0.02,
+  "max": 0.01,
   "unit": "V",
-  "source": "both low-side on: no current through VISEN path; plus the sense offset, 9.7 mV on board 0037 (was 0.01)"
+  "source": "both low-side on: no current through VISEN path; change from the awake level"
  },
  "S4_visen_coast_v": {
-  "max": 0.02,
+  "max": 0.01,
   "unit": "V",
-  "source": "outputs Hi-Z; plus the sense offset, 9.7 mV on board 0037 (was 0.01)"
+  "source": "outputs Hi-Z; change from the awake level"
  },
  "S4_input_delta_ma": {
   "min": 25,
@@ -160,7 +160,7 @@
  "S5_toggle_faults": {
   "max": 0,
   "unit": "count",
-  "source": "20 toggles into 1k, ~PAYLOAD_FAULT never low"
+  "source": "20 toggles, ~PAYLOAD_FAULT never low after the soft start"
  },
  "S5_min_vbus_v": {
   "min": 22.0,
@@ -322,5 +322,11 @@
   "max": 0.02,
   "unit": "V",
   "source": "initial: 9.7 mV on board 0037 (awake, outputs off, no load)"
+ },
+ "S5_fault_release_max_ms": {
+  "min": 60,
+  "max": 250,
+  "unit": "ms",
+  "source": "SLVSDT4: 750 us + 573 us/nF x C59 220 nF = 127 ms typ; 135-143 ms on board 0037; initial band"
  }
 }
