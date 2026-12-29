@@ -36,6 +36,10 @@ def _poll_ready(ctx, dev, budget_s=0.2):
     return None
 
 
+def _is_adin1100(drv):
+    return drv is not None and "ADIN1100" in drv.upper()
+
+
 def run(ctx):
     hw, sh = ctx.hw, ctx.hw.sh
     rc, n = sh.run("dmesg | wc -l")
@@ -54,6 +58,12 @@ def run(ctx):
         ctx.measure("S1_tp1_v", parse_number(v), "V", expect=(1.75, 1.85))
         v = ctx.ask("S1_tp2_v", "Meter: TP2 ADIN_VDDIO to GND, volts", "value")
         ctx.measure("S1_tp2_v", parse_number(v), "V", expect=(3.20, 3.40))
+
+    # What the kernel bound before this stage touches it: the rebind below loads adin1100 and would hide a bad boot
+    for port in sorted(kdriver.netdevs(sh)):
+        drv = kdriver.phy_driver(sh, port)
+        ctx.check("S1_phy_driver_before_%s" % port, _is_adin1100(drv),
+                  "PHY driver before the test = %s (Generic PHY: run pi/adin_load_order.sh and reboot)" % drv)
 
     # Raw SPI: take the chip from the kernel driver; it is handed back in `finally`, whatever happens
     kdriver.to_spidev(sh)
@@ -121,9 +131,9 @@ def run(ctx):
     ctx.measure("S1_netdevs", len(devs), "count", note=str(devs))
     ctx.record("S1_ifnames", ",".join("%s=%s" % kv for kv in sorted(devs.items())))
     for port, ifname in sorted(devs.items()):
-        drv = kdriver.phy_driver(sh, ifname)
-        ctx.check("S1_phy_driver_%s" % port, drv is not None and "ADIN1100" in drv.upper(),
-                  "%s phydev driver = %s (Generic PHY means the adin1100 module is missing)" % (ifname, drv))
+        drv = kdriver.phy_driver(sh, port)
+        ctx.check("S1_phy_driver_%s" % port, _is_adin1100(drv),
+                  "%s PHY driver = %s (Generic PHY means the adin1100 module is missing)" % (ifname, drv))
     _, dm = sh.run("dmesg | tail -n +%d | grep -i -E 'adin|spi0'" % (dmesg_start + 1))
     ctx.log.artifact("s1_dmesg.txt", dm)  # only lines logged since this stage started
     bad = [l for l in dm.splitlines() if any(w in l.lower() for w in ("error", "fail", "crc"))]

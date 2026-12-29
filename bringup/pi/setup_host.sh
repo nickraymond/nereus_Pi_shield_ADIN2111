@@ -69,5 +69,7 @@ done
 if [ $missing = 1 ]; then
     echo "build them: sudo $HERE/build_adin_modules.sh   (Raspberry Pi kernels: 6.18 has adin1110 but not"
     echo "the adin1100 PHY; 6.12 has neither. Without adin1100 the Generic PHY binds and stage 1 fails.)"
+else
+    "$HERE/adin_load_order.sh"
 fi
 echo "== done; reboot to load the overlay"

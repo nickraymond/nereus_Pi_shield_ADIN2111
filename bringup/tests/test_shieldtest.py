@@ -145,6 +145,14 @@ class TestStagesSim(unittest.TestCase):
                                        out=lines.append)
         self.assertIn("S1_phy_driver_p0", res["stages"]["1"]["failed"])
 
+    def test_generic_phy_at_boot_is_not_hidden_by_the_rebind(self):
+        """Board 0037, 2026-12-29: Generic PHY at boot, ADIN1100 after stage 1 rebound the chip."""
+        hw = make_hw(sim=True, sim_board=SimBoard())
+        hw.sh.phy_driver_boot = "Generic PHY"
+        _, res = runner.run_board("NS-01", [stages.BY_ID["1"]], hw, dict(OPTS), data_root=tempfile.mkdtemp(),
+                                  answer_fn=cli.sim_answer_fn(hw), out=lambda s: None)
+        self.assertEqual(sorted(res["stages"]["1"]["failed"]), ["S1_phy_driver_before_p0", "S1_phy_driver_before_p1"])
+
     def test_missing_ina(self):
         _, res, _, _, _ = run([2], fault=["ina_missing"])
         self.assertIn("S2_i2c0_devices", res["stages"]["2"]["failed"])

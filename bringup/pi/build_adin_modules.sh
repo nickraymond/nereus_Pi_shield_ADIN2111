@@ -4,6 +4,7 @@
 # Needs the kernel headers (linux-headers-rpi-v8 on a 64-bit Zero 2 W image; this script installs them).
 # Not tested on a Pi yet: run it on the host Pi before the boards arrive (bringup/README.md, "Ready before").
 set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
 [ "$(id -u)" = 0 ] || { echo "run with sudo"; exit 1; }
 KREL="$(uname -r)"
 BRANCH="rpi-$(echo "$KREL" | cut -d. -f1-2).y"
@@ -36,4 +37,5 @@ mkdir -p "/lib/modules/$KREL/extra"
 for o in $mods; do cp "$WORK/${o%.o}.ko" "/lib/modules/$KREL/extra/"; done
 depmod -a "$KREL"
 for o in $mods; do modinfo "${o%.o}" | head -3; done
+"$HERE/adin_load_order.sh"
 echo "== built:$mods  (rebuild after every kernel update)"
