@@ -28,6 +28,10 @@ class TestBench(unittest.TestCase):
         self.assertFalse(B.parse_file(FILE.replace("yes", "NO"))["identical"])
         self.assertIn("failed", B.parse_file("t FE FAILED: got 1 of 2 pieces"))
 
+    def test_lost_at(self):
+        line = "t INFO  [echo_speed node=0xaba9c1d16027863a] ECHO lost_at_s=1.0335,2.5\n"
+        self.assertEqual(L.lost_at(ECHO + line + line), [1.0335, 2.5, 1.0335, 2.5])
+
     def test_socket_drops(self):
         line = "p_raw UNCONN 0 0 ipv6:eth0 * skmem:(r0,rb212992,t0,tb212992,f0,w0,o0,bl0,d%d)\n"
         self.assertEqual(L.socket_drops(line % 0 + line % 37), 37)

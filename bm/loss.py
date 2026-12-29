@@ -71,6 +71,10 @@ def socket_drops(text):
     return max([int(x) for x in re.findall(r"skmem:\([^)]*\bd(\d+)\)", text)] or [0])
 
 
+def lost_at(text):
+    return [float(x) for m in re.findall(r"ECHO lost_at_s=([\d.,]+)", text) for x in m.split(",")]
+
+
 def delta(a, b):
     return {k: b[k] - a[k] for k in b}
 
@@ -98,7 +102,7 @@ def one(ifn, node, phy, tx, window, secs, work):
         sys.exit("no result from the echo app:\n" + text[-1500:])
     r = {"window": window, "phy_counts": "sent" if tx else "received", "app": rows[0], "kernel_big": delta(n0, nft_counts()),
          "driver": delta(d0, driver_counts(ifn)), "socket_drops": drops[0],
-         "lost_at_s": [float(x) for l in text.splitlines() if "ECHO lost_at_s" in l for x in l.split("=", 1)[1].split(",") if x]}
+         "lost_at_s": lost_at(text)}
     if phy:
         r["phy_idle"], r["phy"] = idle, phy.counts()
     return r
