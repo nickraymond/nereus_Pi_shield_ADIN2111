@@ -15,7 +15,7 @@ def ids(suite):
         else:
             yield t.id()
 
-names = ("test_run_board", "test_spotter_bus", "test_shieldtest")
+names = ("test_run_board", "test_spotter_bus", "test_shieldtest", "test_node_id")
 found = [(n, list(ids(unittest.defaultTestLoader.loadTestsFromName(n)))) for n in names]
 tests = [t for _, ts in found for t in ts]
 empty = [n for n, ts in found if not ts]

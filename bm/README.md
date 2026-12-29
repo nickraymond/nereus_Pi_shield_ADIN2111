@@ -15,6 +15,8 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 | `patches/0002-bm_core-ll_remove-previous-links.patch` | bm_core bug fix: `ll_remove()` left the next node's `previous` pointing at the freed node, so after some removal orders a later `ll_item_add()` wrote through a freed tail and the item was lost. Seen here as a renegotiation timer that could not be stopped (L2 reported "Port up" every 100 ms) when the ADIN ports were numbered 14 and 15. Worth reporting to Sofar, Nick's call |
 | `build.sh` | clone bm_sbc @ 49bb06c (bm_core f06b3b4), copy `src/`, apply `patches/`, build, run ctest |
 | `adin_ifaces.sh` | on the Pi: find the adin1110 netdevs by port (p0, p1), take them out of any bridge, turn kernel IPv6 off on them, bring them up, switch the port LEDs on, print the `--adin` argument |
+| `node_id.py` | print this Pi's node ID: its serial number through the same hash Sofar's motes use on their microcontroller's unique ID. Unique per Pi, and stays with the Pi |
+| `tests/apps/echo_speed/` | data rate to a Bristlemouth neighbour and back, with standard echo messages (built as `bm_sbc_echo_speed`) |
 | `tests/veth_chain_test.sh` | no hardware: A - B - C over veth links, D a local peer of B, E - F for the port and power controls. 31 checks |
 | `tests/apps/adin_portctl/` | test app: drives L2's port and power controls and logs the result; `build.sh` builds it as `bm_sbc_adin_portctl` |
 
@@ -23,7 +25,7 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 ```
 bm/build.sh                                   # needs cmake >= 3.29 (pip install --user cmake on bookworm)
 ARGS=$(sudo bm/adin_ifaces.sh)                # e.g. --adin eth0,eth1
-sudo /tmp/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode --node-id 0x<16 hex> $ARGS --log-stdout
+sudo /tmp/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode --node-id $(bm/node_id.py) $ARGS --log-stdout
 ```
 
 Root (or CAP_NET_RAW) is needed for the raw sockets. Kernel IPv6 must stay off on the two ports, or Linux
