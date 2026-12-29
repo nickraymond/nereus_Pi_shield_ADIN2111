@@ -161,7 +161,8 @@ Checked off the hardware: unit tests on a simulated board (frame format and CRC 
 driver, every stage passing, and injected faults each caught: wrong chip ID, CRC errors at 25 MHz, Generic
 PHY, missing INA232, stuck I2C3, missing BME280, a port LED that won't enable, a dark J10 in stage 6, open motor, dead payload switch, over-current abort, a short in the probe
 readings, NS-REF unreachable, slow link); the overlay compiles with dtc; probe.html's pass rules match
-stage 0's (run under node). Not yet run on a Pi or a board: the sysfs driver hand-over, pinctrl GPIO, the PWM
-chip, `pinctrl` output parsing, the module build script, and the register details marked "confirm on
-unit 1" (INA232 config layout, STATUS0.RESETC bit, ADS1115 ALERT/RDY in single-shot mode), the port-LED setup through the MII ioctls (DIGIO_PINMUX and LED_CNTRL
-from ADI's register header in bm_core, not checked against the datasheet; see SPEC open questions) and the BME280 over the i2c-gpio bus 3.
+stage 0's (run under node). Run on board 0037 with a Pi Zero 2 W on 2026-12-29
+(docs/design-review/bringup_0037.md): stages 1, 2 without the Qwiic sensor, 3-5 with nothing fitted, and 12. That covers the
+driver hand-over, pinctrl, the PWM chip, the module build, the INA232 layout and the ALERT/RDY pin. Not yet run on a board:
+anything with a load, the J8 plug or a BME280, the port-LED setup (DIGIO_PINMUX and LED_CNTRL from ADI's register header in
+bm_core, not checked against the datasheet; see SPEC open questions), and stages 6-8 and 11.
