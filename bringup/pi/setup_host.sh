@@ -35,8 +35,20 @@ echo "== overlay -> $BOOT/overlays/adin2111-shield.dtbo"
 dtc -@ -I dts -O dtb -o "$BOOT/overlays/adin2111-shield.dtbo" "$HERE/adin2111-shield-overlay.dts"
 
 echo "== config.txt"
+# The adin1110 driver needs a MAC address. Make a locally administered one (02:...) from this Pi's serial number:
+# stable across reflashes, different on every Pi. Both ADIN ports share it (one property, one chip).
+SERIAL="$(tr -d '\0' < /proc/device-tree/serial-number)"
+MAC="02${SERIAL: -10}"
+[[ "$MAC" =~ ^02[0-9a-f]{10}$ ]] || { echo "can't make a MAC address from serial '$SERIAL'"; exit 1; }
+OVERLAY_LINE="dtoverlay=adin2111-shield,mac=$MAC"
 if grep -q "dtoverlay=adin2111-shield" "$BOOT/config.txt"; then
-    echo "already has the shield lines; leaving it alone"
+    if grep -q "^$OVERLAY_LINE$" "$BOOT/config.txt"; then
+        echo "already has the shield lines; leaving it alone"
+    else
+        cp "$BOOT/config.txt" "$BOOT/config.txt.before-mac"
+        sed -i "s/^dtoverlay=adin2111-shield.*/$OVERLAY_LINE/" "$BOOT/config.txt"
+        echo "set the ADIN's MAC address: $OVERLAY_LINE; backup at $BOOT/config.txt.before-mac"
+    fi
 else
     echo "these lines will be appended under [all] to $BOOT/config.txt:"
     grep -v '^#' "$HERE/config.txt.snippet" | sed '/^$/d' | sed 's/^/    /'
@@ -45,7 +57,7 @@ else
         [ "$a" = y ] || { echo "not changed"; exit 1; }
     fi
     cp "$BOOT/config.txt" "$BOOT/config.txt.before-shield"
-    { echo; echo "[all]"; cat "$HERE/config.txt.snippet"; } >> "$BOOT/config.txt"
+    { echo; echo "[all]"; sed "s/^dtoverlay=adin2111-shield$/$OVERLAY_LINE/" "$HERE/config.txt.snippet"; } >> "$BOOT/config.txt"
     echo "appended; backup at $BOOT/config.txt.before-shield"
 fi
 

@@ -1,6 +1,8 @@
 // Nereus Pi Shield ADIN2111: ADIN2111 on SPI0 CE0 for the Linux adin1110 driver.
 // Binding: Documentation/devicetree/bindings/net/adi,adin1110.yaml (compatible, reg, interrupts required;
 // adi,spi-crc and reset-gpios optional). Straps on this board: CFG1/CFG0 = 1/0 = generic SPI with CRC.
+// The driver also needs a MAC address (local-mac-address): without one its probe fails with -2 (seen on board 0037,
+// 2026-12-29). The ADIN has none of its own, so setup_host.sh passes one per Pi: dtoverlay=adin2111-shield,mac=02...
 // Build: dtc -@ -I dts -O dtb -o /boot/firmware/overlays/adin2111-shield.dtbo adin2111-shield-overlay.dts
 /dts-v1/;
 /plugin/;
@@ -49,11 +51,13 @@
 				interrupt-parent = <&gpio>;
 				interrupts = <25 8>;			/* IRQ_TYPE_LEVEL_LOW */
 				reset-gpios = <&gpio 24 1>;		/* GPIO_ACTIVE_LOW */
+				local-mac-address = [02 00 00 00 21 11];	/* placeholder; the mac parameter replaces it */
 			};
 		};
 	};
 
 	__overrides__ {
 		speed = <&adin2111>, "spi-max-frequency:0";
+		mac = <&adin2111>, "local-mac-address[";
 	};
 };
