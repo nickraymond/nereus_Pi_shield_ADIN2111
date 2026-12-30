@@ -20,7 +20,8 @@ if pgrep -f /bm_sbc_ >/dev/null; then echo "a bm_sbc program is running: stop it
 
 reload() {
     depmod -a "$KREL"
-    # The initramfs loads adin1110 at boot, before the root file system: it needs the same module and option
+    # An initramfs that holds adin1110 loads it before the root file system is there: it needs the same module and option
+    # (nereus004's holds only adin1100)
     if command -v update-initramfs >/dev/null; then update-initramfs -u -k "$KREL"; fi
     modprobe -r adin1110
     modprobe adin1110
