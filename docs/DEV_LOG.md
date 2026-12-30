@@ -19,6 +19,17 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-29 — Sprint S12 — Vetting 0037 on Spotter power without hands
+
+**Branch:** `sprint/12-spotter-vetting`
+**Files touched:** `bm/` (loss.py, boot_check.py, bench.py soak, echo_speed), `bringup/bench/` (run_board.py: labels, --bare, --power-bm1, --soak; guard: settle_s 15 s, wake shutdown logged), shieldtest --power-bm1, `bringup/pi/build_adin1110_fifo.sh` + patch; docs, tests
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done (Nick: "Ok keep testing while I'm away."):** automatic cutoff and scheduled wake with the Pi on the bus; stages 1-5 by one command on Spotter power; power by state;
+lost messages traced to the ADIN2111's 4 kB receive buffer and mostly cured with a driver option (8 kB).
+**Broke/surprised us:** loss.py crashed on its first real loss (the virtual link lost nothing, so the tests didn't see it) and 85 minutes went by unnoticed. FIFO_SIZE written in the driver's
+probe is undone when the PHYs attach; it has to be written at the first open.
+**Next:** 20 power cycles, soak, customer guide from a clean start.
+
 ## 2026-12-29 — Sprint S12 — First Bristlemouth link to a Spotter, speed on two cables
 
 **Branch:** `sprint/12-bm-spotter`

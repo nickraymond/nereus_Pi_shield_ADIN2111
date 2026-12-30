@@ -4,6 +4,8 @@
 Runs on the Pi with the Spotter, next to spotter_bus.py and its guard, which cuts the bus if this script dies:
 
     nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
+    python3 run_board.py --board 0037 --bare --power-bm1     nothing fitted on the shield, Spotter on BM1 (J10)
+    python3 run_board.py --board 0037 --soak --minutes 120   no stages: full-speed Bristlemouth traffic (bm/bench.py soak)
     python3 run_board.py --board NS-01 --sim     dry run on the shield's Pi (own supply, no shield): the bus is not used
 
 A board may run only if its id is in "boards_ok" in spotter_bus.json: that means its first power (stage 0) passed on the
@@ -36,11 +38,15 @@ DEFAULTS = {
     "idle_s": 45,          # length of the Q12 reading, once the Pi has booted
     "fetch_s": 120,        # kept free before the deadline for fetching results and halting the Pi
     "silent_s": 60,        # longest gap in the Spotter's readings: without its console nothing can cut the bus
+    "min_battery_v": 3.7,  # --soak: end the run below this
+    "battery_s": 600,      # --soak: how often the Spotter's battery is read (`sensors`, which only prints)
     "max_bus_ma": 400,     # bringup/README.md: supply limit from stage 0c on
 }
 TICK_S = 1.0
-BOARD = r"NS-(0[1-9]|1\d|20)"
-READING = re.compile(r"power \| tick: .*?voltage: (-?[\d.]+), current: (-?[\d.]+)")
+BOARD = r"NS-(0[1-9]|1\d|20)|\d{4}"  # or the number on the board's label, such as 0037
+
+
+BATTERY = re.compile(r"BATT_V\W+(-?\d+\.\d+)")
 
 
 class RunError(Exception):
@@ -64,12 +70,14 @@ def load(path):
 
 
 def readings_ma(lines, bridge):
-    return [abs(float(m.group(2))) * 1000 for m in (READING.search(x) for x in lines if bridge in x) if m]
+    return [abs(float(m.group(2))) * 1000 for m in (sb.READING.search(x) for x in lines if bridge in x) if m]
 
 
 class Run:
-    def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print):
+    def __init__(self, cfg, run, board, stages=("1", "5"), sim=False, bus=None, say=print, bare=False, power_bm1=False, soak=False):
+        self.soak, self.watch_battery, self.battery_at, self.no_battery = soak, False, 0, 0
         self.cfg, self.run, self.board, self.stages, self.sim, self.say = cfg, run, board, stages, sim, say
+        self.extra = (" --bare --no-qwiic" if bare else " --fitted") + (" --power-bm1" if power_bm1 else "")
         self.bus = bus or sb.Bus(cfg, say)
         self.mark = None          # console position at power on
         self.over = None          # the reading that went over max_bus_ma
@@ -98,6 +106,8 @@ class Run:
         try:
             while p.poll() is None:
                 self.check_current()
+                if self.watch_battery:
+                    self.check_battery()
                 if time.monotonic() > end:
                     raise RunError("no answer from %s in %g s: %s" % (self.cfg["dut"], timeout, command))
                 time.sleep(min(TICK_S, 0.2))
@@ -140,6 +150,25 @@ class Run:
         if self.over is not None:
             raise RunError("bus current %.0f mA is above max_bus_ma %g" % (self.over, self.run["max_bus_ma"]))
 
+    def check_battery(self):
+        """A soak runs for hours, at night without the Spotter's solar input."""
+        if time.monotonic() < self.battery_at:
+            return
+        self.battery_at = time.monotonic() + self.run["battery_s"]
+        con = self.bus.console()
+        try:
+            got = con.wait(con.send("sensors"), lambda ls: [m[1] for m in map(BATTERY.search, ls) if m], self.cfg["reply_s"])
+        except sb.BusError as e:
+            self.say("battery not read: %s" % e)
+            got = None
+        self.no_battery = 0 if got else self.no_battery + 1
+        if self.no_battery > 1:
+            raise RunError("the Spotter did not answer `sensors` twice: its battery can't be watched")
+        if got:
+            self.say("Spotter battery %s V" % got[-1])
+            if float(got[-1]) < self.run["min_battery_v"]:
+                raise RunError("Spotter battery %s V is below min_battery_v %g" % (got[-1], self.run["min_battery_v"]))
+
     def idle_current(self):
         """Median over idle_s with the Pi booted: the Q12 reading (supply current, Pi on)."""
         mark, end = self.bus.console().mark(), time.monotonic() + self.run["idle_s"]
@@ -157,7 +186,9 @@ class Run:
 
     def test(self, seconds):
         """Run the stages; returns the name of the run's folder."""
-        args = "run --board %s --from %s --to %s --fitted --no-tty" % ((self.board,) + tuple(self.stages))
+        args = "run --board %s --from %s --to %s%s --no-tty" % ((self.board,) + tuple(self.stages) + (self.extra,))
+        if not self.board.startswith("NS-"):
+            args += " --any-id"
         if self.sim:
             args += " --sim --auto-answer"
         code, out = self.remote(self.shieldtest(args, "sudo -n timeout -k 30 %d " % seconds), seconds + 45, echo=True)
@@ -165,6 +196,16 @@ class Run:
         if code not in (0, 1) or not started:  # 255 = ssh lost, 124 / 137 = out of time
             raise RunError("the test did not run to its end (exit %d); what there is, is on %s" % (code, self.cfg["dut"]))
         return started.group(1)
+
+    def soak_run(self, seconds):
+        """Traffic for the time there is; the results stay on the shield's Pi, the lines come here as they are made."""
+        minutes = int((seconds - 60) // 60)
+        self.watch_battery = True
+        code, out = self.remote("cd %s && sudo -n timeout -k 30 %d bm/bench.py soak --minutes %d --board %s"
+                                % (self.run["dut_repo"], seconds, minutes, self.board), seconds + 45, echo=True)
+        if code not in (0, 1) or "SOAK " not in out:
+            raise RunError("the soak did not run to its end (exit %d); what there is, is on %s" % (code, self.cfg["dut"]))
+        return code == 0
 
     def fetch(self, run_dir):
         """Copy the board's folder here (tar over SSH, so nothing extra is needed on either Pi). Returns this run's."""
@@ -210,6 +251,8 @@ class Run:
     def go(self, minutes):
         """True if the board passed. Every way out cuts the bus, but only this run's."""
         if self.sim:
+            if self.soak:
+                raise RunError("--soak has no simulated run")
             self.wait_up()
             return self.summary(self.fetch(self.test(600)))
         if self.board not in self.run["boards_ok"]:
@@ -242,6 +285,11 @@ class Run:
         self.wait_up()
         q12 = self.idle_current()
         self.say("bus current, Pi idle: %.0f mA" % q12)
+        if self.soak:
+            left = self.seconds_left()
+            if left < 180:
+                raise RunError("only %.0f s left for the soak" % left)
+            return self.soak_run(int(left))
         code, out = self.remote(self.shieldtest('record --board %s --key Q12 --value %.1f --source "spotter console"'
                                                 % (self.board, q12)), 60)
         if code:
@@ -272,6 +320,9 @@ def main(argv=None):
     ap.add_argument("--from", dest="first", choices=list("12345"), default="1")
     ap.add_argument("--to", dest="last", choices=list("12345"), default="5")
     ap.add_argument("--sim", action="store_true", help="dry run on the shield's Pi with a simulated board; no bus power")
+    ap.add_argument("--bare", action="store_true", help="nothing on J3, J5, J7, J8: what needs a load is recorded not tested")
+    ap.add_argument("--power-bm1", action="store_true", help="the Spotter is on BM1 (J10), where the INA232 sees no current")
+    ap.add_argument("--soak", action="store_true", help="full-speed traffic for the whole time instead of the stages")
     a = ap.parse_args(argv)
     say = lambda s: print(s, flush=True)
     for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
@@ -279,9 +330,9 @@ def main(argv=None):
             signal.signal(s, interrupted)
     try:
         if not re.fullmatch(BOARD, a.board):
-            raise RunError("board id %r: use NS-01 .. NS-20" % a.board)
+            raise RunError("board id %r: use NS-01 .. NS-20 or the 4 digits on its label" % a.board)
         cfg, run = load(a.config)
-        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say).go(a.minutes)
+        passed = Run(cfg, run, a.board, (a.first, a.last), a.sim, say=say, bare=a.bare, power_bm1=a.power_bm1, soak=a.soak).go(a.minutes)
         say("RUN %s: %s" % (a.board, "PASS" if passed else "NOT PASSED"))
         return 0 if passed else 1
     except (Stopped, RunError, sb.BusError) as e:

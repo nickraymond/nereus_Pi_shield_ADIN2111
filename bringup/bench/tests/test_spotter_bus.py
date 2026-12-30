@@ -83,7 +83,7 @@ class TestBus(unittest.TestCase):
         sb.ALLOWED.add("SPOT-TEST")
         self.cfg = dict(sb.DEFAULTS, spotter="SPOT-TEST", bridge=NODE, dut="pi@192.0.2.1", log_root=t,
                         state_dir=os.path.join(t, "state"), allow_send=True, min_free_mb=1, consume_s=0.3, set_s=0.03,
-                        reply_s=0.3, on_s=1, cut_s=1.5, settle_s=0, guard_tick_s=0.03, guard_stale_s=1,
+                        reply_s=0.3, on_s=1, cut_s=1.5, settle_s=0, settle_max_s=0.01, guard_tick_s=0.03, guard_stale_s=1,
                         retry_s=0.2)
         self.spot = FakeSpotter(os.path.join(t, "SPOT-TEST"))
         self.spot.start()
@@ -387,9 +387,24 @@ class TestBus(unittest.TestCase):
         with self.assertRaisesRegex(sb.BusError, "scheduled wake"):
             self.bus.on(1)
 
+    def test_cut_waits_until_the_current_shows_the_pi_off(self):
+        bus = self.make(settle_max_s=5)
+        con = bus.console()
+        mark, line = con.mark(), "1.0 x, power | tick: 1, rtc: x, addr: 65, voltage: 23.9, current: %.4f"
+        self.spot.log(line % 0.051)
+        t = threading.Timer(0.4, lambda: self.spot.log(line % 0.015))
+        t.start()
+        t0 = time.monotonic()
+        bus._settle(con, mark)
+        self.assertTrue(0.35 < time.monotonic() - t0 < 3)
+        self.spot.log(line % 0.051)
+        bus.cfg["settle_max_s"] = con.cfg["settle_max_s"] = 0.3
+        bus._settle(con, mark)
+        self.assertIn("still 51 mA", self.said[-1])
+
     def test_lock_time_is_above_the_longest_cut(self):
         c = sb.DEFAULTS
-        longest = c["cut_s"] + c["settle_s"] + 2 * c["ssh_s"] + 10 * (c["consume_s"] + c["reply_s"]) + 3 * c["set_s"]
+        longest = c["cut_s"] + c["settle_max_s"] + 2 * c["ssh_s"] + 10 * (c["consume_s"] + c["reply_s"]) + 3 * c["set_s"]
         self.assertGreater(sb.Bus(dict(c, state_dir=self.cfg["state_dir"])).lock_time(), longest)
 
     def test_extend_needs_the_guard(self):

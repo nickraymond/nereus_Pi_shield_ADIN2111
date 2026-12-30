@@ -2,12 +2,17 @@
 
 import importlib.util
 import os
+import sys
 import unittest
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bm", "bench.py")
 spec = importlib.util.spec_from_file_location("bm_bench", PATH)
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
+sys.path.insert(0, os.path.dirname(PATH))
+spec = importlib.util.spec_from_file_location("bm_loss", os.path.join(os.path.dirname(PATH), "loss.py"))
+L = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(L)
 
 ECHO = ("t INFO  [echo_speed node=0x0b02] ECHO step size=1400 window=12 mbps=9.120 msgs_per_s=814.3 sent=1000 ok=998 "
         "timeout=2 corrupt=0 late=0 tx_err=0 rtt_avg_ms=14.10 rtt_max_ms=30.00\nECHO done\n")
@@ -22,6 +27,29 @@ class TestBench(unittest.TestCase):
         self.assertEqual((f["secs"], f["resends"], f["identical"]), (10.95, 1, True))
         self.assertFalse(B.parse_file(FILE.replace("yes", "NO"))["identical"])
         self.assertIn("failed", B.parse_file("t FE FAILED: got 1 of 2 pieces"))
+
+    def test_lost_at(self):
+        line = "t INFO  [echo_speed node=0xaba9c1d16027863a] ECHO lost_at_s=1.0335,2.5\n"
+        self.assertEqual(L.lost_at(ECHO + line + line), [1.0335, 2.5, 1.0335, 2.5])
+
+    def test_socket_drops(self):
+        line = "p_raw UNCONN 0 0 ipv6:eth0 * skmem:(r0,rb212992,t0,tb212992,f0,w0,o0,bl0,d%d)\n"
+        self.assertEqual(L.socket_drops(line % 0 + line % 37), 37)
+        self.assertEqual(L.socket_drops(""), 0)
+
+    def test_soak_summary(self):
+        row = {"mbps": 9.1, "sent": 1000, "ok": 999, "corrupt": 0, "link_downs": 0, "port_errors": 0, "sqi": 7, "temp_c": 50.0,
+               "vbus_v": 23.8}
+        t = B.soak_summary([row, dict(row, mbps=0.0, sent=0, ok=0, sqi=None, link_downs=1, temp_c=61.0)], 3)
+        self.assertIn("SOAK 2 of 3 min", t)
+        self.assertIn("1 of 1000 unanswered (0.100 %), 0 corrupt, link downs 1", t)
+        self.assertIn("SQI 7-7, 50.0-61.0 C", t)
+        self.assertIn("nothing measured", B.soak_summary([], 3))
+        self.assertEqual(B.soak_faults([row, row], 2), [])
+        self.assertEqual(B.soak_faults([row, dict(row, link_downs=1)], 2), ["link went down"])
+        self.assertEqual(B.soak_faults([row, dict(row, ok=900, corrupt=2)], 3),
+                         ["not every minute measured", "corrupt messages", "a minute with over 1 % unanswered"])
+        self.assertEqual(B.soak_faults([dict(row, sent=0, ok=0)], 1), ["a minute with over 1 % unanswered"])
 
     def test_table(self):
         full = {"at": "2026-12-29T20:00:00+00:00", "label": "short", "cable_m": 1.0, "link_up_s": [1.1, 1.3, 1.2],

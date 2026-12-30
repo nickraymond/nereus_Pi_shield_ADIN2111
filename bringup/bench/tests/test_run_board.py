@@ -34,14 +34,15 @@ home = os.environ["HOME"]
 with open(home + "/calls", "a") as f:
     f.write(" ".join(sys.argv[1:]) + "\\n")
 if sys.argv[1] == "run":
-    print("Board NS-01, stages 1,2, log %s/data/NS-01/new_s1-5" % home, flush=True)
+    board = sys.argv[sys.argv.index("--board") + 1]
+    print("Board %s, stages 1,2, log %s/data/%s/new_s1-5" % (board, home, board), flush=True)
     time.sleep(float(os.environ.get("STUB_S", "0.1")))
     if "STUB_EXIT" in os.environ:
         sys.exit(int(os.environ["STUB_EXIT"]))
-    os.makedirs(home + "/data/NS-01/new_s1-5", exist_ok=True)
+    os.makedirs(home + "/data/" + board + "/new_s1-5", exist_ok=True)
     fail = os.environ.get("STUB_FAIL")
     status = "FAIL" if fail else "PASS"
-    with open(home + "/data/NS-01/new_s1-5/results.json", "w") as f:
+    with open(home + "/data/" + board + "/new_s1-5/results.json", "w") as f:
         json.dump({"status": status, "stages": {"1": {"status": status, "failed": ["S1_x"] if fail else []}}}, f)
     sys.exit(1 if fail else 0)
 """
@@ -113,6 +114,41 @@ class TestRunBoard(base.TestBus):
         self.assertTrue([x for x in files if x.startswith("bus_")])
         self.assertEqual(self.bus.state()["mode"], "off")
         self.assertEqual(self.spot.keys[sb.CONTROL], 1)
+
+    def test_bare_board_on_bm1_by_its_label(self):
+        self.start_guard()
+        r = rb.Run(self.cfg, dict(self.run_cfg, boards_ok=["0037"]), "0037", bus=self.bus, say=self.said.append,
+                   bare=True, power_bm1=True)
+        self.assertTrue(r.go(3))
+        self.assertIn("run --board 0037 --from 1 --to 5 --bare --no-qwiic --power-bm1 --no-tty --any-id", self.calls())
+
+    def test_soak(self):
+        self.start_guard()
+        os.makedirs(os.path.join(self.home, "repo/bm"))
+        p = os.path.join(self.home, "repo/bm/bench.py")
+        with open(p, "w") as f:
+            f.write("#!/bin/sh\necho \"$@\" >> $FAKE_HOME/calls\nsleep ${STUB_S:-0}\necho SOAK 2 of 2 min\nexit ${STUB_FAIL:-0}\n")
+        os.chmod(p, 0o755)
+        handle = self.spot.handle
+        self.volts = "4.072"
+        self.spot.handle = lambda line: (handle(line) if line != "sensors" else
+                                         self.volts and self.spot.log("BATT_V: %s SOLAR_I: 0.405" % self.volts))
+        r = self.runner()
+        r.soak = True
+        self.assertTrue(r.go(4))
+        self.assertIn("Spotter battery 4.072 V", self.said)
+        self.assertRegex(self.calls(), r"soak --minutes [12] --board NS-01")
+        self.assertIn("SOAK 2 of 2 min", " ".join(self.said))
+        self.assertEqual(self.bus.state()["mode"], "off")
+
+        for volts, why in (("3.61", "below min_battery_v"), (None, "twice")):
+            self.volts = volts
+            os.remove(os.path.join(self.home, "up"))
+            r = self.runner(battery_s=0.05)
+            r.soak = True
+            with mock.patch.dict(os.environ, STUB_S="20"), self.assertRaisesRegex(rb.RunError, why):
+                r.go(4)
+            self.assertEqual(self.bus.state()["mode"], "off")
 
     def test_board_without_a_bench_first_power_is_refused(self):
         self.start_guard()

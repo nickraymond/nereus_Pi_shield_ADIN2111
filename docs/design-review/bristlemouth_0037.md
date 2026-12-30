@@ -33,9 +33,43 @@ Data in one direction; the same amount flows back at the same time (the Spotter'
 No difference between the cables beyond run-to-run scatter (up to 2 %, once 4 %). SQI was at its maximum on both, so this does
 not show how long a cable can be. The line caps 1400-byte messages at about 9.3 Mbit/s.
 Ten minutes at 8 in flight: 8.55 Mbit/s, 204 of 458,128 unanswered (0.045 %), lost or damaged on the way (a damaged
-message is dropped before the app sees it); the port counted 0 errors. Where they get lost is not known.
+message is dropped before the app sees it); the port counted 0 errors. Where they get lost: next section.
 `file_echo` used 16-18 % of one core on the Pi, `echo_speed` at most 48 %.
 Packets are limited to 1500 bytes, so larger data is always split.
+
+## Lost messages: the ADIN2111's receive buffer (`bm/loss.py`, 20 m cable, 60 s per run)
+
+At 12 in flight the PHY received 48,420 frames and Linux got 48,338: 82 missing, and the chip's own counter
+`rx_dropped_fifo_full` said 82. CRC, alignment and PHY errors: 0. At reset the chip gives each of its 7 queues 4 kB (`FIFO_SIZE`
+0x2222222), less than 3 messages of 1400 bytes; the losses come when Linux doesn't fetch them in time. Two of the 7 queues
+(high priority) are never read by the Linux driver, so `bringup/pi/build_adin1110_fifo.sh` gives their memory to the normal
+receive queues: 8 kB per port (0x2204042), one added driver option, installed beside the kernel's own driver.
+
+| In flight | Kernel's driver, 4 kB: Mbit/s | Lost | 8 kB: Mbit/s | Lost |
+|---|---|---|---|---|
+| 2 | 3.72 | 0 of 19,920 | - | - |
+| 4 | 6.82 | 18 (0.049 %) | 7.09 | 0 of 38,006 |
+| 5 | 7.36 | 30 (0.076 %) | 7.55 | 0 of 40,468 |
+| 6 | 7.72 | 50 (0.121 %) | 7.91 | 0 of 42,376 |
+| 8 | 8.25 | 42 (0.095 %) | 8.20 | 6 (0.014 %) |
+| 12 | 9.01-9.08 | 61, 72 (0.125, 0.149 %) | 9.14, 9.05 | 19, 21 (0.039, 0.043 %) |
+
+One 60 s run per cell value. Buffer-full drops at 12 in flight: 57 of the 72 lost with 4 kB, 3 of the 21 with 8 kB, and 5 over all five loads
+of the first 8 kB series (25 lost). So the buffer caused most of the losses with 4 kB, and few of those left. `bench.py` with 8 kB, one run: 0.006 %
+lost in the minute, 0 pieces resent in three 12 MB files, 9.15 Mbit/s: fewer losses, not more speed. Of the 21 still lost in the last
+run, 12 never reached the kernel's port on the way out, 3 were buffer drops and 6 are unexplained.
+The losses tend to come every 0.53 s, cause not known; switching the unused port off (one PHY poll less) did not change it.
+
+## Power, shield and Pi Zero 2 W together (Spotter's bus readings, every 10 s, 9-10 per state)
+
+| State | Mean | Highest | Power |
+|---|---|---|---|
+| Idle, link up | 37.6 mA | 41.0 mA | 0.90 W |
+| Full speed, 9.17 Mbit/s | 51.0 mA | 68.8 mA | 1.22 W |
+| Both ports down | 35.8 mA | 49.5 mA | 0.86 W |
+| ADIN2111 off (reset and SPI lines low first) | 32.6 mA | 33.0 mA | 0.78 W |
+
+23.89 V, Pi at 39-42 C, no throttling. Peaks shorter than the readings are not seen. Link and neighbour came back after the ADIN2111 was off.
 
 ## A 12 MB video (H.264, 1080p, 11,987,687 bytes), three routes
 
@@ -64,6 +98,6 @@ shieldtest stage 6b (20 m cable, 12:06 PM Pacific): PASS, SQI 7, 31 Bristlemouth
 ## Open
 
 - A longer cable, to find the limit. BM2, once T2 is back.
-- Where the 0.03-0.1 % of messages get lost.
+- What delays Linux about every half second, and the few messages lost on the way out at full speed.
 - A file on the Spotter's SD card needs numbered pieces and a check of what arrived; the console route has both.
 - Full bus speed to a topside computer needs its own port on the bus (a second shield): not tried.

@@ -2,7 +2,8 @@
 
 From this stage on the runner's watched sleep samples the INA232 (~10 Hz) into power.csv and aborts a
 stage above its ceiling (limits.json ceilings_a). It is a monitor; the bench supply limit protects.
-The INA232 only sees current that enters at BM2 (J9): power must be fed there.
+The INA232 only sees current that enters at BM2 (J9): power must be fed there. With power on BM1 (`--power-bm1`, a
+Spotter on J10) the runner records every check of this current not tested (Context.unseen).
 Last, the Qwiic port J3 (I2C3): a BME280 breakout plugged in before power-on must answer with sane
 temperature, pressure and humidity (`--no-qwiic` leaves it out). `--detailed` also compares the temperature
 with a room thermometer.

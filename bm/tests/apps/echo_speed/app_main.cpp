@@ -11,7 +11,8 @@
 ///
 /// Environment: ECHO_STEP_S (5), ECHO_FINAL_S (30), ECHO_SIZES ("64,512,1024,1400"),
 ///              ECHO_WINDOWS ("1,2,4,8"), ECHO_NODE (hex id; default first neighbour).
-/// Lines to read: "ECHO step ..." / "ECHO final ..." / "ECHO done".
+/// Lines to read: "ECHO step ..." / "ECHO final ..." / "ECHO done"; "ECHO lost_at_s=..." = when the unanswered messages of
+/// the run before it were sent, in seconds from its start (the first 400).
 /// Rates are echo payload bits per second in ONE direction; the same amount
 /// flows the other way at the same time.
 
@@ -22,6 +23,7 @@
 #include <cstring>
 #include <ctime>
 #include <mutex>
+#include <string>
 #include <vector>
 
 #include "bm_log.h"
@@ -46,6 +48,7 @@ struct Result {
   int window = 0;
   uint32_t sent = 0, ok = 0, lost = 0, corrupt = 0, late = 0, tx_err = 0;
   double secs = 0, rtt_sum = 0, rtt_max = 0;
+  std::vector<double> lost_at;
   double mbps() const { return secs > 0 ? ok * size * 8 / secs / 1e6 : 0; }
   double loss_pct() const { return sent ? 100.0 * (sent - ok) / sent : 100; }
 };
@@ -142,6 +145,9 @@ static Result run(size_t size, int window, double secs, const char *what) {
       if (s.busy && t - s.sent > k_reply_timeout_s) {
         s.busy = false;
         s_r.lost++;
+        if (s_r.lost_at.size() < 400) {
+          s_r.lost_at.push_back(s.sent - t0);
+        }
       }
       if (!s.busy && sending) {
         s.busy = true;
@@ -171,6 +177,15 @@ static Result run(size_t size, int window, double secs, const char *what) {
               what, r.size, r.window, r.mbps(), r.ok / (r.secs > 0 ? r.secs : 1),
               r.sent, r.ok, r.lost, r.corrupt, r.late, r.tx_err,
               r.ok ? 1000 * r.rtt_sum / r.ok : 0, 1000 * r.rtt_max);
+  for (size_t i = 0; i < r.lost_at.size(); i += 20) { // 20 per line: a log line has a limited length
+    std::string t;
+    for (size_t j = i; j < i + 20 && j < r.lost_at.size(); j++) {
+      char v[24];
+      snprintf(v, sizeof(v), "%s%.4f", j > i ? "," : "", r.lost_at[j]);
+      t += v;
+    }
+    bm_log_info("ECHO lost_at_s=%s", t.c_str());
+  }
   return r;
 }
 
