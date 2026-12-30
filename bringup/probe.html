@@ -132,7 +132,7 @@ $("export").addEventListener("click", ()=>{
 $("import").addEventListener("click", ()=>$("file").click());
 $("file").addEventListener("change", ev=>{
   const f = ev.target.files[0]; if (!f) return;
-  f.text().then(txt=>{ const j = JSON.parse(txt); if (j.board) $("board").value=j.board;
+  f.text().then(txt=>{ const j = JSON.parse(txt); if (j.board) { $("board").value=j.board; localStorage.setItem("shieldprobe:last",j.board); }
     const d = load(); Object.assign(d, j.values||{}); if (j.operator) d._operator=j.operator; save(d); render(); });
 });
 $("clear").addEventListener("click", ()=>{ if (confirm("Clear all readings for "+$("board").value+"?")) { localStorage.removeItem(key()); render(); } });
