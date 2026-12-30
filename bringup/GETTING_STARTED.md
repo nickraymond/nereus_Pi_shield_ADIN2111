@@ -25,8 +25,8 @@ The full reference (all options, logs, the results table) is in [README.md](READ
 | Optional: a second shield + Pi ("reference board", hostname `nsref`), a short cable and a 30 m cable | tests 7, 8, 11 |
 | Optional: a Sofar Spotter | test 6 |
 
-**Safety rules.** The bench supply goes into J9 only (the one exception is test 6 `b`, where the Spotter
-feeds J10). Never plug USB power into the Pi while the shield powers it. Check
+**Safety rules.** The bench supply goes into J9 only. A Spotter may feed the board instead, at J9 or J10 (test 6, or
+any test with `--power-bm1`): **disconnect the bench supply first**. J9 and J10 share one power rail, so never connect both supplies. Never plug USB power into the Pi while the shield powers it. Check
 every Bristlemouth cable pin for pin before first use: a reversed cable shorts the bus. Keep the supply
 limit low: 100 mA for the first power without a Pi, 400 mA with the Pi, 600 mA with two boards.
 
@@ -57,7 +57,7 @@ leave out is recorded as `not tested`:
 | `--no-qwiic` | no BME280 on J3 (test 2) |
 | `--power-bm1` | the power comes in at J10, for example from a Spotter. The power monitor can't see that current, so **nothing stops the test on over-current** |
 
-For example, a bare board on a Spotter's cable at J10:
+For example, a bare board on a Spotter's cable at J10, with the bench supply disconnected:
 `sudo python3 -m shieldtest run --board 0037 --from 1 --to 5 --bare --no-qwiic --power-bm1 --no-tty`
 
 ## The tests
@@ -257,7 +257,7 @@ Expected: `S12_p0_oneway_mbps` and `S12_p1_oneway_mbps` at 6 or more, `S12_*_cor
 At full speed the ADIN2111's standard 4 kB receive buffer can overflow. On board 0037 about 0.15 % of the messages were
 lost that way or on the way out; with 8 kB it was about 0.04 %. With the shield on the Pi and test 1 passed:
 ```bash
-sudo bringup/pi/build_adin1110_fifo.sh
+sudo pi/build_adin1110_fifo.sh     # from bringup/
 sudo reboot
 cat /sys/module/adin1110/parameters/fifo_size    # after the reboot: 35668034
 ```
