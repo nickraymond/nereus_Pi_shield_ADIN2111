@@ -123,7 +123,8 @@ def prepare(port):
 
     def quality():
         eth = subprocess.run(["ethtool", ifn], capture_output=True, text=True).stdout
-        mse = [mii.mmd_read_stable(m, ifn, m.phy_addr(ifn), 0x01, 0x830B) for _ in range(5)]
+        # plain reads: the kernel's 1 Hz poll can spoil two in a row under traffic; the median of five drops them
+        mse = [mii.mmd_read(m, ifn, m.phy_addr(ifn), 0x01, 0x830B) for _ in range(5)]
         return {"sqi": parse_sqi(eth), "mse_raw": sorted(mse)[2], "vbus_v": round(ina.bus_v(), 2)}
     return ifn, node, quality
 
