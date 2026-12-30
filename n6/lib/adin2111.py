@@ -168,6 +168,14 @@ class ADIN2111:
         raise AdinError("no ADIN2111: ID register reads %s, want 0x%08X. All 0 or all F: check power, MISO and CS"
                         % ("with a wrong CRC" if v is None else "0x%08X" % v, PHY_ID_ADIN2111))
 
+    def check(self):
+        """Raise if the chip lost power or was reset since start(). Call it a few times a second and switch the shield off on
+        any error: the N6 has its own USB power, so CS and RST stay high into a dead chip. Nothing else notices reliably,
+        because an unpowered chip reads as all zeros, and zeros carry a valid CRC."""
+        if self.read(PHY_ID) != PHY_ID_ADIN2111 or not self.read(CONFIG1) & SYNC:
+            raise AdinError("the ADIN2111 stopped answering or was reset: the shield lost power. Was the bus held on for the "
+                            "whole test?")
+
     def start(self, ports=(1, 2)):
         """Bring the listed ports up and let frames through. Call once after a reset."""
         for p in (1, 2):

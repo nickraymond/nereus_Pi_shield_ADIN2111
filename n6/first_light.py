@@ -1,4 +1,5 @@
-"""First test of a shield on an OpenMV N6. From the repo, with the N6 on USB and the shield powered:
+"""First test of a shield on an OpenMV N6. From the repo, with the N6 on USB and the shield powered.
+The bus must be held on for the whole test, about 4 minutes (README):
 
     mpremote mount n6/lib run n6/first_light.py
 
@@ -34,23 +35,24 @@ def chip(sh):
     best = None
     for mhz in (1, 12.5, 25):
         sh.set_speed(mhz)
-        a = sh.on()
-        wrong = 0
+        wrong = crc = 0
+        note = ""
         try:
+            a = sh.on()
             for i in range(READS):
                 wrong += a.read(A.PHY_ID) != A.PHY_ID_ADIN2111
                 v = (i * 0x01234567) & 0xFFFFFFFF
                 a.write(0x37, v)  # MAC_SCRATCH_0
                 wrong += a.read(0x37) != v
+            crc = a.crc_errors
+            note = "ready in %d ms, %d wrong of %d, %d CRC errors" % (sh.ready_ms, wrong, 2 * READS, crc)
         except A.AdinError as e:
-            wrong, note = -1, str(e)
-        clean = wrong == 0 and a.crc_errors == 0
-        print("       %s MHz: ready in %d ms, %d wrong of %d, %d CRC errors%s   %s"
-              % (mhz, sh.ready_ms, wrong, 2 * READS, a.crc_errors, "" if wrong >= 0 else " " + note, sh.spi))
-        if not clean:
+            wrong, note = 1, str(e)
+        print("       %s MHz: %s   %s" % (mhz, note, sh.spi))
+        if wrong or crc:
             break
         best = mhz
-    say("chip", best is not None, "ADIN2111 found, clean up to %s MHz" % best)
+    say("chip", best is not None, "not even 1 MHz is clean" if best is None else "ADIN2111 found, clean up to %s MHz" % best)
     if best < 25:
         print("       25 MHz is not clean: shorten the wires before reading anything into the speeds below")
     sh.set_speed(best)
@@ -62,12 +64,14 @@ def inside(sh):
     a.loopback(LOOP_PORT)
     t = a.wait_link(LOOP_PORT)
     say("inside", t is not None, "BM%d looped inside the chip%s" % (LOOP_PORT, "" if t is None else ", up in %d ms" % t))
-    bad = 0
+    bad = []
     for w in (1, 2, 4):
         r = bench.run(a, LOOP_PORT, bench.LoopFrames(), w, STEP_S)
         print("       " + bench.line(r))
-        bad += r["damaged"]
-    say("inside", bad == 0 and r["ok"] > 0, "%d damaged frames, %d SPI errors" % (bad, a.spi_errors))
+        if not bench.clean(r):
+            bad.append(w)
+    say("inside", not bad, "%s, %d SPI errors" % ("damaged, or over 1 %% unanswered, with %s in flight" % bad if bad else
+                                                  "nothing damaged, under 1 % unanswered", a.spi_errors))
 
 
 def link(sh, node):
@@ -77,7 +81,7 @@ def link(sh, node):
     t = a.wait_link(BUS_PORT, 10000)
     say("link", t is not None, "BM%d %s" % (BUS_PORT, "no link in 10 s: is the neighbour powered?" if t is None else "up in %d ms" % t))
     print("       signal quality %d of 7 (error %d)" % a.sqi(BUS_PORT))
-    t0 = time.ticks_ms()
+    t0 = checked = time.ticks_ms()
     last = [None]
 
     def beat():
@@ -89,6 +93,9 @@ def link(sh, node):
     peer = None
     while peer is None and time.ticks_diff(time.ticks_ms(), t0) < 25000:  # Bristlemouth heartbeats come every 10 s
         beat()
+        if time.ticks_diff(time.ticks_ms(), checked) >= bench.CHECK_MS:
+            checked = time.ticks_ms()
+            a.check()
         got = a.recv()
         m = got and bcmp.parse(got[1])
         if m and m[0] == bcmp.HEARTBEAT and bcmp.checksum_ok(got[1]):
@@ -103,14 +110,14 @@ def echo(a, node, peer, beat):
         for w in (2, 4, 8, 12):
             r = bench.run(a, BUS_PORT, bench.EchoMessages(bcmp, node, peer, size), w, STEP_S, beat)
             print("       " + bench.line(r))
-            if r["ok"] and r["damaged"] == 0 and r["lost"] <= r["sent"] / 100 and (best is None or r["mbps"] > best["mbps"]):
+            if bench.clean(r) and (best is None or r["mbps"] > best["mbps"]):
                 best = r
     say("echo", best is not None, "no setting lost under 1 %" if best is None else "best: " + bench.line(best))
     r = bench.run(a, BUS_PORT, bench.EchoMessages(bcmp, node, peer, best["size"]), best["window"], FINAL_S, beat)
     print("       one minute: " + bench.line(r))
     c = a.counters(BUS_PORT)
     errors = {k: c[k] for k in ("rx_crc", "rx_align", "rx_length", "rx_phy", "rx_ifg", "rx_full")}
-    say("echo", r["damaged"] == 0 and r["lost"] <= r["sent"] / 100, "chip's error counters %s, %d SPI errors" % (errors, a.spi_errors))
+    say("echo", bench.clean(r), "over that minute. For information, not judged: chip's error counters %s, %d SPI errors" % (errors, a.spi_errors))
 
 
 def main():

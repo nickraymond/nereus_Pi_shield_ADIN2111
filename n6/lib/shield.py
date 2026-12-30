@@ -1,7 +1,8 @@
 """The shield on an OpenMV N6: pins, and switching the ADIN2111 on and off in the safe order.
 
 Pins: n6_adapter rev 0.4 pin map. The rule behind the order (DESIGN "ADIN power and boot"): never hold CS, RST, SCK or
-MOSI high while the ADIN is off, or the pin feeds the unpowered chip.
+MOSI high while the ADIN is off, or the pin feeds the unpowered chip. That includes losing the bus in the middle of a run:
+wrap what you do in try / finally: off(), and call ADIN2111.check() a few times a second (bench.run does).
 """
 
 import time

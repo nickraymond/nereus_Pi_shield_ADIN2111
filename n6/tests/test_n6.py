@@ -182,18 +182,98 @@ def test_echo():
     assert r["ok"] == r["sent"] > 5, r
 
 
-def test_first_light():
-    """The whole script, start to end, on a healthy board: it must finish and leave the shield off."""
+def first_light(neighbour=node, final="0.1", **chip):
+    """The whole script on a simulated board. -> what it printed, and how it ended. It must always leave the shield off."""
     out = []
-    sim.board = sim.Board()
-    sim.board.chip.neighbour = node
+    end = None
+    sim.board.chip.neighbour = neighbour
+    for k, v in chip.items():
+        setattr(sim.board.chip, k, v)
     with open(HERE + "/../first_light.py") as f:
-        src = f.read().replace("STEP_S, FINAL_S = 5, 60", "STEP_S, FINAL_S = 0.05, 0.1").replace("READS = 1000", "READS = 20")
-    exec(src, {"__name__": "first_light", "print": lambda *a: out.append(" ".join(str(x) for x in a))})
-    assert out[-1] == "ALL PASSED", "\n".join(out)
-    assert not any(sim.board.level.get(p) for p in ("P0", "P2", "P3", "P13", "P14"))
+        src = f.read().replace("STEP_S, FINAL_S = 5, 60", "STEP_S, FINAL_S = 0.05, " + final).replace("READS = 1000", "READS = 20")
+    try:
+        exec(src, {"__name__": "first_light", "print": lambda *a: out.append(" ".join(str(x) for x in a))})
+    except (SystemExit, A.AdinError, OSError) as e:
+        end = e
+    assert not any(sim.board.level.get(p) for p in ("P0", "P2", "P3", "P13", "P14")), "a pin was left high"
     if "-v" in sys.argv:
-        print("\n".join(out))
+        print("\n".join(out), repr(end))
+    return out, end
+
+
+def test_first_light():
+    sim.board = sim.Board()
+    out, end = first_light()
+    assert end is None and out[-1] == "ALL PASSED", "\n".join(out)
+
+
+def test_first_light_half_lost():
+    sim.board = sim.Board()
+    out, end = first_light(drop_every=2)
+    assert isinstance(end, SystemExit) and out[-1].startswith("inside FAIL"), "\n".join(out)
+
+
+def test_first_light_slow_wires():
+    sim.board = sim.Board()
+    sim.board.max_hz = 1000000
+    out, end = first_light()
+    assert end is None and out[-1] == "ALL PASSED" and "clean up to 1 MHz" in "\n".join(out), "\n".join(out)
+    sim.board = sim.Board()
+    sim.board.max_hz = 0
+    out, end = first_light()
+    assert isinstance(end, SystemExit) and out[-1].startswith("chip   FAIL"), "\n".join(out)
+
+
+def lost_power(out, end):
+    assert isinstance(end, A.AdinError) and "lost power" in str(end), (end, out)
+    assert "ALL PASSED" not in out
+    assert sim.board.cold_ms < 500, "pins high into a dead chip for %d ms" % sim.board.cold_ms
+
+
+def test_bus_off_waiting_for_neighbour():
+    sim.board = sim.Board()
+
+    def silent(f):
+        sim.board.cut()
+        return []
+
+    lost_power(*first_light(silent))
+
+
+def test_bus_off_in_last_step():
+    sim.board = sim.Board()
+    sent = [0, None]
+
+    def cutting(f):
+        # 1400-byte messages come last of all sizes; the 16 runs before the last take 0.05 s each
+        sent[0] += 1
+        if sent[1] is None:
+            sent[1] = sim.time.ticks_ms()
+        if sim.board.powered and sim.time.ticks_diff(sim.time.ticks_ms(), sent[1]) > 1500:
+            sim.board.cut()
+        return node(f)
+
+    out, end = first_light(cutting, "3")
+    assert any(x.startswith("echo   PASS best") for x in out), "\n".join(out)
+    lost_power(out, end)
+
+
+def test_bus_off_at_the_very_end():
+    """Too late for the check inside the loop: the one after it must catch it. Likewise a dip that only resets the chip."""
+    for what in ("cut", "dip"):
+        a = fresh().on()
+        a.start((1,))
+        sim.board.chip.neighbour = node
+        t = bench.EchoMessages(bcmp, 5, PEER, 64)
+        plain, a.check = a.check, lambda: None
+        bench.run(a, 1, t, 2, 0.05)
+        a.check = plain
+        if what == "cut":
+            sim.board.cut()
+        else:
+            sim.board.chip.reset()
+            sim.board.chip.ready_reads = 0
+        assert "lost power" in raises(A.AdinError, bench.run, a, 1, t, 2, 0)
 
 
 if __name__ == "__main__":

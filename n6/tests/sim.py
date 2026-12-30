@@ -24,6 +24,7 @@ class Chip:
 
     def __init__(self):
         self.vddio = False
+        self.dead = False       # lost its supply while in use
         self.flip_reads = 0     # damage the CRC of this many register reads
         self.drop_every = 0     # receive buffer 'full' for every nth frame
         self.neighbour = None   # callable(frame) -> list of frames
@@ -130,6 +131,8 @@ class Chip:
 
     def clock(self, data):
         """What the chip answers to these bytes, given everything since CS went low."""
+        if self.dead:
+            return bytes(len(data))  # MISO is pulled down
         assert self.selected, "SPI without CS"
         assert self.vddio, "SPI into an unpowered chip"
         start = len(self.buf)
@@ -186,6 +189,17 @@ class Board:
         self.chip = Chip()
         self.powered = powered  # 24 V on the shield
         self.level = {}
+        self.max_hz = 25000000  # above this the wires carry nothing
+        self.cut_ms = None
+
+    def cut(self):
+        """The bus goes off. The N6 keeps running from USB and is not told."""
+        self.powered = self.chip.vddio = False
+        self.chip.dead = True
+        self.cut_ms = time.ticks_ms()
+
+    def hot(self):
+        return [n for n in ("P0", "P2", "P3", "P14") if self.level.get(n)]
 
     def drive(self, name, v):
         old = self.level.get(name, 0)
@@ -196,8 +210,9 @@ class Board:
                 c.reset()
             c.vddio = bool(v and self.powered)
         if not c.vddio:
-            hot = [n for n in ("P0", "P2", "P3", "P14") if self.level.get(n)]
-            assert not hot or not self.powered, "%s high with the ADIN off" % hot
+            assert not self.hot() or not self.powered, "%s high with the ADIN off" % self.hot()
+            if self.cut_ms is not None and not self.hot():
+                self.cold_ms, self.cut_ms = time.ticks_diff(time.ticks_ms(), self.cut_ms), None  # how long pins stayed high
         if name == "P14" and v and not old and c.vddio:
             assert self.level.get("P3") == 1, "CS low at the end of reset"
             c.reset()
@@ -240,7 +255,7 @@ class SPI:
 
     def write_readinto(self, out, into):
         assert len(out) == len(into)
-        into[:] = board.chip.clock(out)
+        into[:] = board.chip.clock(out) if self.baudrate <= board.max_hz else bytes(len(out))
 
 
 class machine:

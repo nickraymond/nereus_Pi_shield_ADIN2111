@@ -5,6 +5,8 @@ import os
 import struct
 import time
 
+CHECK_MS = 250
+
 
 class LoopFrames:
     """Ethernet frames for a port in loopback, recognised when they come back."""
@@ -37,8 +39,13 @@ class EchoMessages:
         return m and self.echo.reply(m[0], m[2])
 
 
+def clean(r):
+    """Enough to call a run good: something came back, nothing damaged, under 1 % unanswered."""
+    return r["ok"] > 0 and r["damaged"] == 0 and r["lost"] <= r["sent"] / 100
+
+
 def run(adin, port, traffic, window, seconds, tick=None, timeout_ms=500):
-    """-> dict. tick(): called about every second, for heartbeats."""
+    """-> dict. tick(): called about every 250 ms, for heartbeats. Raises AdinError if the shield loses power."""
     ports = (port,)
     waiting = {}
     sent = ok = damaged = lost = late = other = seq = 0
@@ -65,9 +72,10 @@ def run(adin, port, traffic, window, seconds, tick=None, timeout_ms=500):
                 t_ok = now
             else:
                 damaged += 1
-        if diff(now, last) >= 1000 or (not sending and not got):
-            if diff(now, last) >= 1000:
+        if diff(now, last) >= CHECK_MS or (not sending and not got):
+            if diff(now, last) >= CHECK_MS:
                 last = now
+                adin.check()
                 if tick:
                     tick()
             for s in [s for s, t in waiting.items() if diff(now, t) > timeout_ms]:
@@ -75,6 +83,7 @@ def run(adin, port, traffic, window, seconds, tick=None, timeout_ms=500):
                 lost += 1
             if not sending and not waiting:
                 break
+    adin.check()
     s = max(diff(t_ok, t0), 1) / 1000
     return {"size": traffic.size, "window": window, "seconds": s, "sent": sent, "ok": ok, "lost": lost, "damaged": damaged,
             "late": late, "other": other, "mbps": ok * traffic.size * 8 / s / 1e6,
