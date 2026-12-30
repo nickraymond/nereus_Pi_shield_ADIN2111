@@ -19,6 +19,19 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-30 — Sprint S13 — Driver and first test for the OpenMV N6, before any hardware
+
+**Branch:** `sprint/13-n6-port`
+**Files touched:** new `n6/`; TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** ADIN2111 driver in MicroPython (generic SPI with CRC, 8 kB receive buffers), safe power order, Bristlemouth heartbeats and echo, speed
+test, wiring picture. 16 tests on a simulated chip under CPython and MicroPython; the whole first test passes against Sofar's bm_sbc.
+**Broke/surprised us:** in this SPI mode the frames themselves carry no CRC, only the register accesses, so Python does little work per byte and
+stock firmware may be fast enough. Not measured yet.
+QE: with the N6 on USB, a bus that goes off mid-run left CS and RST high into the dead chip, and the test would still have passed, because an
+unpowered chip reads as zeros and zeros carry a valid CRC. Now checked every 250 ms, and the run instructions hold the bus on first.
+**Next:** first run on an N6 with 0037 on jumper wires.
+
 ## 2026-12-30 — Sprint S12 — 0037 passes 20 power cycles and the overnight soak; customer guide corrected
 
 **Branch:** `sprint/12-vetting-results`

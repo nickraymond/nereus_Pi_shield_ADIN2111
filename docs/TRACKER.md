@@ -853,6 +853,22 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 
 ---
 
+### S13 — The shield on the OpenMV N6  `[~]`
+*Nick, 2026-12-30: "In the near future I want to port this work over to the N6 so that I can stack the shield into of my camera board
+directly", then "Add it as the next thing to do once we pass the long soak test". The Pi version stays the reference. Stock N6 only, no change to it.
+Code in `n6/`. No board edit.*
+- [~] ADIN2111 driver in MicroPython for the N6's stock firmware, and a first test script; passes on a simulated chip and against
+      Sofar's bm_sbc over a virtual link. Never run on an N6 yet
+- [ ] First run on an N6 with board 0037 on nine jumper wires (`n6/README.md`): chip, speed inside the chip, link and echo to the Spotter
+- [ ] Same benchmark as the Pi (9.2 Mbit/s each way, up to 0.05 % unanswered): decide from the result whether the driver has to move to C
+- [ ] Rest of the shield: INA232, ADS1115, motor, payload switch
+- [ ] Sofar's bm_core on the N6: pub/sub and the camera's messages
+- [ ] Camera and bus at the same time
+- [ ] Sleep: ADIN2111 off, N6 deep sleep and wake
+- [ ] Adapter board, once the pin map is proven (project files `n6_adapter/`, draft rev 0.4)
+
+---
+
 ## Nick-owned (not agent work — listed so the boundary is clear)
 
 Review & decide (independent net check, colleague review, freeze with a git
