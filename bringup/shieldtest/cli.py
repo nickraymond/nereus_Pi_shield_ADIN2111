@@ -11,7 +11,7 @@ import sys
 from . import report, runner, stages
 from .runner import ManualStore, default_data_root, load_json
 
-BOARD_RE = re.compile(r"^NS-(\d{2}|REF)$")
+BOARD_RE = re.compile(r"^(\d{4}|NS-\d{2}|NS-REF)$")   # the four digits on the board's label; NS-xx: older ids
 
 # Nominal answers for simulated dry runs (--sim --auto-answer): stage 0 readings and bench prompts
 SIM_ANSWERS = {"Q2": "4", "Q3": "24.0", "Q4": "3.31", "Q5": "1.80", "Q6": "5.11", "Q14": "0.0",
@@ -53,7 +53,7 @@ def sim_probe_values():
 
 def cmd_run(a):
     if not BOARD_RE.match(a.board) and not a.any_id:
-        sys.exit("board id %r: use NS-01 .. NS-20 or NS-REF (or --any-id)" % a.board)
+        sys.exit("board id %r: use the four digits on the board's label, e.g. 0037, or NS-REF (or --any-id)" % a.board)
     from .hw import make_hw
     hw = make_hw(sim=a.sim)
     # A dry run keeps its own data root unless --data is given, so it never touches a real board's files
@@ -165,7 +165,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     r = sub.add_parser("run", help="run stages on one board")
-    r.add_argument("--board", required=True, help="NS-01 .. NS-20 (sticker under the shield) or NS-REF")
+    r.add_argument("--board", required=True, help="the four digits on the board's label, e.g. 0037, or NS-REF")
     r.add_argument("--from", dest="first", default="0")
     r.add_argument("--to", dest="last", default="5")
     r.add_argument("--skip", help="comma-separated stage ids to leave out, e.g. 6")

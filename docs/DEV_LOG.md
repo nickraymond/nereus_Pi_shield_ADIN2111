@@ -19,6 +19,16 @@ what broke, what's next.*
 
 ---
 
+## 2026-12-30 — Sprint S12 — 0037 passes 20 power cycles and the overnight soak; customer guide corrected
+
+**Branch:** `sprint/12-vetting-results`
+**Files touched:** `bm/bench.py`, `bringup/shieldtest/` (mii.py, cli.py, probepage.py), `bringup/bench/spotter_bus.py`, `bringup/GETTING_STARTED.md`, `bringup/probe.html`, docs, tests
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** results in bristlemouth_0037.md. shieldtest and probe.html take the four digits on a board's label. The guard counts only this
+bridge's current when it waits for the Pi to be off.
+**Broke/surprised us:** the kernel's PHY poll spoils up to two register reads in a row under full traffic; that ended the first soak after 73 minutes.
+**Next:** the shield on the OpenMV N6.
+
 ## 2026-12-29 — Sprint S12 — Vetting 0037 on Spotter power without hands
 
 **Branch:** `sprint/12-spotter-vetting`

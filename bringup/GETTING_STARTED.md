@@ -40,13 +40,25 @@ limit low: 100 mA for the first power without a Pi, 400 mA with the Pi, 600 mA w
 4. Only for tests 7, 8 and 11: set up the reference board's Pi the same way (steps 1-3) with the hostname
    `nsref`, then from the host Pi run `ssh-copy-id pi@nsref` once. `ssh pi@nsref true` must return with no
    password prompt.
-5. Check the install without a shield: `cd bringup && python3 -m shieldtest run --board NS-01 --sim --auto-answer --from 0 --to 5`.
+5. Check the install without a shield: `cd bringup && python3 -m shieldtest run --board 0037 --sim --auto-answer --from 0 --to 5`.
    Every stage should show `PASS`. `--sim` uses a simulated board and saves its results apart from real ones.
 
-Pick a board id from `NS-01` to `NS-20` for your board and use it in every command. Run the tests on the
+Each board has a label with four digits, such as `0037`. Use yours in place of `0037` in every command. Run the tests on the
 Pi, from `bringup/`, with `sudo`. When a test needs you, it prints `WAITING <key>: <what to do>` and waits.
 Type the answer at the prompt: `done` after an action, `yes` or `no` for a question, or the number for a
 reading.
+
+If nobody is at the bench or some parts are missing, these options keep the tests from waiting for a person. What they
+leave out is recorded as `not tested`:
+
+| Option | Use it when |
+| --- | --- |
+| `--bare` | nothing is fitted: no resistors, no J8 plug (tests 3-5 check what needs no load) |
+| `--no-qwiic` | no BME280 on J3 (test 2) |
+| `--power-bm1` | the power comes in at J10, for example from a Spotter. The power monitor can't see that current, so **nothing stops the test on over-current** |
+
+For example, a bare board on a Spotter's cable at J10:
+`sudo python3 -m shieldtest run --board 0037 --from 1 --to 5 --bare --no-qwiic --power-bm1 --no-tty`
 
 ## The tests
 
@@ -85,8 +97,8 @@ Then power off, fit the Pi, raise the limit to 400 mA, power on and fill in the 
 
 Command: Export JSON from the page, copy the file to the Pi, then:
 ```bash
-python3 -m shieldtest import-probe --board NS-01 NS-01_probe.json
-sudo python3 -m shieldtest run --board NS-01 --from 0 --to 0
+python3 -m shieldtest import-probe --board 0037 0037_probe.json
+sudo python3 -m shieldtest run --board 0037 --from 0 --to 0
 ```
 Expected: `-- Stage 0: PASS`.
 
@@ -97,7 +109,7 @@ checks that Linux sees two ports with the 10BASE-T1L PHY driver, and that the re
 
 Setup: none (the Pi on the shield, 24 V into J9).
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 1 --to 1`
+Command: `sudo python3 -m shieldtest run --board 0037 --from 1 --to 1`
 
 Expected: it asks whether D8 is lit (answer `yes`). `S1_phy_id_*` read `0x0283BCA1`, `S1_crc_errors` = 0,
 `S1_netdevs` = 2, `-- Stage 1: PASS`.
@@ -111,9 +123,10 @@ Checks:
 - The Qwiic port works: a BME280 on J3 reports a sensible temperature (10-40 °C), pressure (850-1100 hPa)
   and humidity (5-95 %).
 
-Setup: plug the BME280 into J3 before power-on. Without one, add `--no-qwiic` to skip that part.
+Setup: import the readings of test 0 first (the test compares with them, and stops with `reference reading Q3 missing` without them).
+Plug the BME280 into J3 before power-on. Without one, add `--no-qwiic` to skip that part.
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 2 --to 2`
+Command: `sudo python3 -m shieldtest run --board 0037 --from 2 --to 2`
 
 Expected: `S2_bme280_found yes`, the three BME280 values in range, `-- Stage 2: PASS`.
 
@@ -124,7 +137,7 @@ fitted, and its ALERT/RDY pin toggles.
 
 Setup: the J8 plug, when the test asks for it.
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 3 --to 3`
+Command: `sudo python3 -m shieldtest run --board 0037 --from 3 --to 3`
 
 Expected: `S3_ain1_open_v` under 0.05 V, `S3_ain1_plug_v` near 3.3 V, `-- Stage 3: PASS`.
 
@@ -135,7 +148,7 @@ Checks: the MP6550 drives forward and reverse into 22 ohm, reads 74-110 mV on cu
 
 Setup: the 22 ohm resistor on J7 (pins 1-2 OUT1, 3-4 OUT2).
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 4 --to 4`
+Command: `sudo python3 -m shieldtest run --board 0037 --from 4 --to 4`
 
 Expected: `S4_visen_fwd_v` and `S4_visen_rev_v` 0.074-0.110 V, `-- Stage 4: PASS`.
 
@@ -146,11 +159,11 @@ load, with no fault in 20 toggles.
 
 Setup: the 1 kohm, 1 W resistor on J5 (pad 1 VBUS_OUT, pad 2 GND).
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 5 --to 5`
+Command: `sudo python3 -m shieldtest run --board 0037 --from 5 --to 5`
 
 Expected: `S5_toggle_faults` = 0, `-- Stage 5: PASS`.
 
-Tests 1 to 5 in one go: `sudo python3 -m shieldtest run --board NS-01 --from 1 --to 5`.
+Tests 1 to 5 in one go: `sudo python3 -m shieldtest run --board 0037 --from 1 --to 5`.
 
 The fault pin reads low while the payload is off. That is normal: the switch chip holds it low in shutdown.
 
@@ -162,7 +175,7 @@ errors. It runs once per port.
 Setup: power off. Connect the Spotter's Bristlemouth cable to J9 for setup `a`, or J10 for setup `b`, with no
 bench supply, then power on. On J10 the power monitor can't see the current, so there is no over-current stop.
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 6 --to 6 --setup a` (then `--setup b`)
+Command: `sudo python3 -m shieldtest run --board 0037 --from 6 --to 6 --setup a` (then `--setup b`)
 
 Expected: `-- Stage 6a: PASS`, then `-- Stage 6b: PASS`.
 
@@ -183,8 +196,8 @@ Test 8 is the same with the 30 m cable.
 
 Command:
 ```bash
-sudo python3 -m shieldtest run --board NS-01 --from 7 --to 7 --setup a --peer pi@nsref
-sudo python3 -m shieldtest run --board NS-01 --from 8 --to 8 --setup a --peer pi@nsref   # 30 m cable
+sudo python3 -m shieldtest run --board 0037 --from 7 --to 7 --setup a --peer pi@nsref
+sudo python3 -m shieldtest run --board 0037 --from 8 --to 8 --setup a --peer pi@nsref   # 30 m cable
 ```
 Then the same with `--setup b`. If you'd rather not look at the LEDs, add `--no-led`.
 
@@ -206,8 +219,8 @@ Setup: as in test 7 (setup `a` or `b`), with the cable you want to measure.
 
 Command, once per port and cable:
 ```bash
-sudo python3 -m shieldtest run --board NS-01 --from 11 --to 11 --setup a --cable-m 0.5 --peer pi@nsref
-sudo python3 -m shieldtest run --board NS-01 --from 11 --to 11 --setup a --cable-m 30 --peer pi@nsref
+sudo python3 -m shieldtest run --board 0037 --from 11 --to 11 --setup a --cable-m 0.5 --peer pi@nsref
+sudo python3 -m shieldtest run --board 0037 --from 11 --to 11 --setup a --cable-m 30 --peer pi@nsref
 ```
 
 Expected: `-- Stage 11a: PASS`. It fails if no UDP rate down to 2 Mbit/s gets through, or if the ping or
@@ -234,10 +247,21 @@ nothing reaches the connectors: a good result here says nothing about the transf
 
 Setup: 24 V into J9 as always; no Ethernet or Bristlemouth link on either port.
 
-Command: `sudo python3 -m shieldtest run --board NS-01 --from 12 --to 12`
+Command: `sudo python3 -m shieldtest run --board 0037 --from 12 --to 12`
 
 Expected: `S12_p0_oneway_mbps` and `S12_p1_oneway_mbps` at 6 or more, `S12_*_corrupt` = 0, `S12_restored yes`,
 `-- Stage 12: PASS`.
+
+## Larger receive buffers (recommended)
+
+At full speed the ADIN2111's standard 4 kB receive buffer can overflow. On board 0037 about 0.15 % of the messages were
+lost that way or on the way out; with 8 kB it was about 0.04 %. With the shield on the Pi and test 1 passed:
+```bash
+sudo bringup/pi/build_adin1110_fifo.sh
+sudo reboot
+cat /sys/module/adin1110/parameters/fifo_size    # after the reboot: 35668034
+```
+Run it again after a kernel update. `--remove` goes back to the standard driver.
 
 ## Port LEDs
 

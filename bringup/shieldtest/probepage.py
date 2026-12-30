@@ -34,7 +34,7 @@ tr.bad td.id{color:var(--bad)}td.catch{color:var(--mute);font-size:12px}
 </style></head><body>
 <header>
  <h1>Probe tracker</h1>
- <label>Board <select id="board"></select></label>
+ <label>Board <input id="board" size="7" placeholder="0037" autocomplete="off"></label>
  <label>Operator <input id="op" size="10"></label>
  <button class="primary" id="export">Export JSON</button>
  <button id="import">Import</button><input type="file" id="file" accept=".json" hidden>
@@ -54,13 +54,13 @@ If the supply sits at its current limit when the board is on, switch it off: abo
 cable, near 0 V to a short.</p>
 <p class="note">Type each reading as a
 plain number in the unit its row shows (volts, mA, seconds). Readings save in this browser per board. Export
-gives <code>NS-xx_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND).</p>
+gives <code>0037_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND).</p>
 <div id="sections"></div>
 </main>
 <script>
 const DATA = __DATA__;
 const NOT_SHORT = __NOT_SHORT__, LT1 = __LT1__, OPEN = __OPEN__;
-const BOARDS = Array.from({length:20},(_,i)=>"NS-"+String(i+1).padStart(2,"0")).concat(["NS-REF"]);
+const BOARD_OK = /^(\d{4}|NS-\d{2}|NS-REF)$/;   // same rule as shieldtest's BOARD_RE
 const $ = id => document.getElementById(id);
 
 function parseNum(s){
@@ -101,6 +101,9 @@ function save(d){ localStorage.setItem(key(), JSON.stringify(d)); }
 function render(){
   const d = load(); $("op").value = d._operator||"";
   const host = $("sections"); host.innerHTML = "";
+  const known = BOARD_OK.test($("board").value);
+  for (const b of ["export","clear","op"]) $(b).disabled = !known;
+  if (!known){ host.textContent = "Type the four digits on the board's label at the top, then Enter."; $("sum").textContent = ""; return; }
   for (const s of DATA.sections){
     const h = document.createElement("h2"); h.textContent = s.id+". "+s.title; host.appendChild(h);
     const t = document.createElement("table");
@@ -127,9 +130,8 @@ function summary(){
   for (const p of DATA.points){ const r = evaluate(p,d[p.id]); if (r!==null) done++; if (r===false) bad++; }
   $("sum").innerHTML = `${done}/${DATA.points.length} read · `+(bad?`<span class="bad">${bad} fail</span>`:`<span class="ok">0 fail</span>`);
 }
-$("board").innerHTML = BOARDS.map(b=>`<option>${b}</option>`).join("");
-$("board").value = localStorage.getItem("shieldprobe:last") || "NS-01";
-$("board").addEventListener("change", ()=>{ localStorage.setItem("shieldprobe:last",$("board").value); render(); });
+$("board").value = localStorage.getItem("shieldprobe:last") || "";
+$("board").addEventListener("change", ()=>{ $("board").value = $("board").value.trim().toUpperCase(); if (BOARD_OK.test($("board").value)) localStorage.setItem("shieldprobe:last",$("board").value); render(); });
 $("op").addEventListener("input", ()=>{ const d=load(); d._operator=$("op").value; save(d); });
 $("export").addEventListener("click", ()=>{
   const d = load(), values = {};
