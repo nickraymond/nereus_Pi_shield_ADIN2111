@@ -4,6 +4,7 @@ import importlib.util
 import os
 import sys
 import unittest
+from unittest import mock
 
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bm", "bench.py")
 spec = importlib.util.spec_from_file_location("bm_bench", PATH)
@@ -20,6 +21,13 @@ FILE = "t INFO [x] FE done bytes=12000000 secs=10.95 mbps=8.750 kBps=1094.0 rese
 
 
 class TestBench(unittest.TestCase):
+    def test_spoiled_register_reads(self):
+        """Reads seen on 0037 under full traffic; the true value is 32."""
+        for reads in ([32, 44, 6, 32, 32], [32, 16406, 6, 32, 32], [32, 32, 32, 16406, 6], [0, 6, 32, 32, 32]):
+            left = list(reads)
+            mii = mock.Mock(mmd_read=lambda *a: left.pop(0))
+            self.assertEqual(B.mse_raw(mii, mock.Mock(), "eth0"), 32)
+
     def test_parse(self):
         e = B.parse_echo(ECHO)
         self.assertEqual((len(e), e[0]["size"], e[0]["mbps"], e[0]["loss_pct"]), (1, 1400, 9.12, 0.2))
