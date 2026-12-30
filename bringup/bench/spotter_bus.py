@@ -536,7 +536,7 @@ class Bus:
         cfg, t0 = con.cfg, time.monotonic()
         time.sleep(cfg["settle_s"])
         while True:
-            got = [abs(float(m[2])) * 1000 for m in map(READING.search, con.since(mark)) if m]
+            got = [abs(float(m[2])) * 1000 for m in (READING.search(x) for x in con.since(mark) if cfg["bridge"] in x) if m]
             if not got or got[-1] <= cfg["pi_off_ma"]:
                 return
             if time.monotonic() - t0 >= cfg["settle_max_s"]:

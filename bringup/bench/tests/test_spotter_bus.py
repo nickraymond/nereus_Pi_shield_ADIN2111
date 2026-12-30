@@ -390,8 +390,9 @@ class TestBus(unittest.TestCase):
     def test_cut_waits_until_the_current_shows_the_pi_off(self):
         bus = self.make(settle_max_s=5)
         con = bus.console()
-        mark, line = con.mark(), "1.0 x, power | tick: 1, rtc: x, addr: 65, voltage: 23.9, current: %.4f"
+        mark, line = con.mark(), "1.0 " + NODE + ", power | tick: 1, rtc: x, addr: 65, voltage: 23.9, current: %.4f"
         self.spot.log(line % 0.051)
+        self.spot.log((line % 0.010).replace(NODE, "another node"))
         t = threading.Timer(0.4, lambda: self.spot.log(line % 0.015))
         t.start()
         t0 = time.monotonic()
