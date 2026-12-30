@@ -95,6 +95,38 @@ and CRC-32 match; with one piece taken out of the log it was named and no file w
 
 shieldtest stage 6b (20 m cable, 12:06 PM Pacific): PASS, SQI 7, 31 Bristlemouth frames, 0 receive errors, 23.82 V.
 
+## Vetting on Spotter power without hands, night of 2026-12-29
+
+20 power cycles (bus on 2 minutes, every 5 minutes, 3:50 to 5:27 PM Pacific), 20 of 20 good:
+
+| | Lowest | Median | Highest |
+|---|---|---|---|
+| BM1 link up, after the kernel starts | 21.4 s | 21.5 s | 21.6 s |
+| nereus004 answers, after the bus comes on | 33.9 s | 34.4 s | 35.3 s |
+| Pi off before the bus goes off | 65.6 s | 67.3 s | 76.7 s |
+| Speed in the 3 s check | 8.35 Mbit/s | 8.83 Mbit/s | 9.26 Mbit/s |
+
+Soak, 1400-byte messages at full speed with the 8 kB driver, 20 m coil, 115 measured minutes a run:
+
+| Run | Median | Unanswered | Pi, highest |
+|---|---|---|---|
+| 1 | 9.22 Mbit/s | 0.045 % | 43.5 C |
+| 2 | 9.22 Mbit/s | 0.042 % | 43.5 C |
+| 3 | 9.21 Mbit/s | 0.046 % | 44.0 C |
+| 4 | 9.22 Mbit/s | 0.042 % | 44.0 C |
+
+Together 9,952 of 22,723,233 messages unanswered (0.044 %), 0 corrupted, 0 link downs, 0 port errors, SQI 7, 23.74-23.80 V, Spotter battery
+4.07-4.08 V. An earlier run stopped after 73 good minutes: the bench program gave up on a register read that the kernel's 1 Hz poll had
+spoiled (0.71 % of reads under full traffic, at most two in a row wrong); it now takes the middle of five.
+
+The new `build_adin1110_fifo.sh` ran once on nereus004; after a reboot `fifo_size` = 35668034 and dmesg says `FIFO_SIZE 0x2204042`.
+
+The customer guide was followed from a fresh clone of main: Pi set-up, simulated run, tests 1-5 without hands, test 6 on J10, LEDs and report
+work. Not tried: installing on a freshly flashed card (this Pi was set up already), everything that needs hands, and test 12 (needs the cable off;
+passed before). Four gaps in the text are corrected.
+
+Raw data: `~/NereusData/nereus_Pi_shield_ADIN2111/bringup/0037/spotter-vetting-2026-12-29/` on the Mac.
+
 ## Open
 
 - A longer cable, to find the limit. BM2, once T2 is back.

@@ -22,7 +22,7 @@ tr.bad td.id{color:var(--bad)}td.catch{color:var(--mute);font-size:12px}
 </style></head><body>
 <header>
  <h1>Probe tracker</h1>
- <label>Board <select id="board"></select></label>
+ <label>Board <input id="board" size="7" placeholder="0037" autocomplete="off"></label>
  <label>Operator <input id="op" size="10"></label>
  <button class="primary" id="export">Export JSON</button>
  <button id="import">Import</button><input type="file" id="file" accept=".json" hidden>
@@ -42,13 +42,13 @@ If the supply sits at its current limit when the board is on, switch it off: abo
 cable, near 0 V to a short.</p>
 <p class="note">Type each reading as a
 plain number in the unit its row shows (volts, mA, seconds). Readings save in this browser per board. Export
-gives <code>NS-xx_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND).</p>
+gives <code>0037_probe.json</code> for <code>shieldtest import-probe</code>. Meter black lead on TP23 (GND).</p>
 <div id="sections"></div>
 </main>
 <script>
 const DATA = {"sections":[{"id":"0b","title":"First power, no Pi: 24 V into J9 (pins 3-4 +, 1-2 -), supply limit 100 mA","unit":"V"},{"id":"0c","title":"Pi on the shield: supply limit 400 mA, no USB on the Pi","unit":"V"}],"points":[{"id":"Q2","s":"0b","from":"Supply current","to":"at 24 V","kind":"range","min":0,"max":50,"unit":"mA","catches":"hard stop above 50 mA"},{"id":"Q3","s":"0b","from":"TP22 VBUS","to":"GND","kind":"range","min":23.8,"max":24.2,"unit":"V","catches":"supply / lead"},{"id":"Q4","s":"0b","from":"TP20 3V3","to":"GND","kind":"range","min":3.2,"max":3.4,"unit":"V","catches":"3V3 buck U5"},{"id":"Q5","s":"0b","from":"TP21 1V8","to":"GND","kind":"range","min":1.75,"max":1.85,"unit":"V","catches":"1V8 buck U7"},{"id":"Q6","s":"0b","from":"TP38 5V_PI","to":"GND","kind":"range","min":4.95,"max":5.28,"unit":"V","catches":"5 V buck U10 (R38 13.3k: 5.11 V nominal); flag > 5.25 V"},{"id":"Q14","s":"0b","from":"J1 pin 1 PI_3V3","to":"GND","kind":"range","min":-0.05,"max":0.5,"unit":"V","catches":"J1 solder bridge to 5 V or to the shield's 3V3 (no Pi yet: should read ~0 V; 0.5 V max to confirm on unit 1)"},{"id":"Q15","s":"0b","from":"LED D8 (centre, ADIN PWR)","to":"look","kind":"visual","catches":"D8 lit with no Pi: ADIN powered without ADIN_PWR (R43 pull-down holds it off, DESIGN D21) or D8 / JP2 wrong. Type ok when dark"},{"id":"Q11","s":"0c","from":"Pi boots and answers SSH","to":"seconds after power","kind":"range","min":0,"max":90,"unit":"s","catches":"Pi power / SD"},{"id":"Q12","s":"0c","from":"Supply current, Pi idle","to":"at 24 V","kind":"range","min":40,"max":120,"unit":"mA","catches":"hard stop above 300 mA"}]};
 const NOT_SHORT = 100, LT1 = 1, OPEN = 100000;
-const BOARDS = Array.from({length:20},(_,i)=>"NS-"+String(i+1).padStart(2,"0")).concat(["NS-REF"]);
+const BOARD_OK = /^(\d{4}|NS-\d{2}|NS-REF)$/;   // same rule as shieldtest's BOARD_RE
 const $ = id => document.getElementById(id);
 
 function parseNum(s){
@@ -89,6 +89,9 @@ function save(d){ localStorage.setItem(key(), JSON.stringify(d)); }
 function render(){
   const d = load(); $("op").value = d._operator||"";
   const host = $("sections"); host.innerHTML = "";
+  const known = BOARD_OK.test($("board").value);
+  for (const b of ["export","clear","op"]) $(b).disabled = !known;
+  if (!known){ host.textContent = "Type the four digits on the board's label at the top, then Enter."; $("sum").textContent = ""; return; }
   for (const s of DATA.sections){
     const h = document.createElement("h2"); h.textContent = s.id+". "+s.title; host.appendChild(h);
     const t = document.createElement("table");
@@ -115,9 +118,8 @@ function summary(){
   for (const p of DATA.points){ const r = evaluate(p,d[p.id]); if (r!==null) done++; if (r===false) bad++; }
   $("sum").innerHTML = `${done}/${DATA.points.length} read · `+(bad?`<span class="bad">${bad} fail</span>`:`<span class="ok">0 fail</span>`);
 }
-$("board").innerHTML = BOARDS.map(b=>`<option>${b}</option>`).join("");
-$("board").value = localStorage.getItem("shieldprobe:last") || "NS-01";
-$("board").addEventListener("change", ()=>{ localStorage.setItem("shieldprobe:last",$("board").value); render(); });
+$("board").value = localStorage.getItem("shieldprobe:last") || "";
+$("board").addEventListener("change", ()=>{ $("board").value = $("board").value.trim().toUpperCase(); if (BOARD_OK.test($("board").value)) localStorage.setItem("shieldprobe:last",$("board").value); render(); });
 $("op").addEventListener("input", ()=>{ const d=load(); d._operator=$("op").value; save(d); });
 $("export").addEventListener("click", ()=>{
   const d = load(), values = {};

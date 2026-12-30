@@ -44,8 +44,8 @@ Spotter's readings (Q12), shieldtest stages 1-5 with `--fitted`, results copied 
 ```bash
 python3 run_board.py --board 0037 --bare --power-bm1    # nothing fitted, Spotter on BM1; passed on 0037 2026-12-29
 python3 run_board.py --board 0037 --soak --minutes 120  # no stages: full-speed Bristlemouth traffic, ends on a low battery
-python3 run_board.py --board NS-01 --sim       # dry run on the shield's Pi: simulated board, own supply, bus not used
-nohup python3 run_board.py --board NS-01 --minutes 30 > run.out 2>&1 &
+python3 run_board.py --board 0037 --sim       # dry run on the shield's Pi: simulated board, own supply, bus not used
+nohup python3 run_board.py --board 0037 --minutes 30 > run.out 2>&1 &
 ```
 
 - A board runs only if its id is in `boards_ok` in `spotter_bus.json`. Add it once its first power (stage 0) has passed on

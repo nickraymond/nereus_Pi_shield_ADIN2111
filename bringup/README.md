@@ -65,7 +65,7 @@ spidev and back, and stages 7, 8 and 11 turn kernel IPv6 back on for their link-
    `nsref`). Clone this repo on it.
 2. `sudo bringup/pi/setup_host.sh` (shows the config.txt lines and asks), then reboot.
 3. If it reports a missing module: `sudo bringup/pi/build_adin_modules.sh`.
-4. Dry run without a shield: `cd bringup && python3 -m shieldtest run --board NS-01 --sim --auto-answer --from 0 --to 8 --skip 6 --peer pi@nsref`
+4. Dry run without a shield: `cd bringup && python3 -m shieldtest run --board 0037 --sim --auto-answer --from 0 --to 8 --skip 6 --peer pi@nsref`
 5. NS-REF's Pi gets the same image. From the DUT Pi, `ssh pi@nsref true` must work without a password
    (`ssh-copy-id`), because stages 7-8 start iperf3 there.
 
@@ -82,7 +82,7 @@ Run as root on the DUT Pi (GPIO, SPI, sysfs), from `bringup/`:
 
 ```bash
 sudo python3 -m shieldtest run --board NS-07 --from 1 --to 5          # repeat run, stages 1-5
-sudo python3 -m shieldtest run --board NS-01 --from 1 --to 5 --detailed --overload   # unit 1
+sudo python3 -m shieldtest run --board 0037 --from 1 --to 5 --detailed --overload   # unit 1
 ```
 
 Stage 0 first: fill probe.html for the board, Export, copy the file to the Pi, then
