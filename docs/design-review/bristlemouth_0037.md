@@ -117,7 +117,7 @@ Soak, 1400-byte messages at full speed with the 8 kB driver, 20 m coil, 115 meas
 
 Together 9,952 of 22,723,233 messages unanswered (0.044 %), 0 corrupted, 0 link downs, 0 port errors, SQI 7, 23.74-23.80 V, Spotter battery
 4.07-4.08 V. An earlier run stopped after 73 good minutes: the bench program gave up on a register read that the kernel's 1 Hz poll had
-spoiled (0.71 % of reads under full traffic, at most two in a row wrong); it now takes the middle of five.
+spoiled (0.71 % of reads under full traffic; two wrong in a row in each of the 10 failures looked at); it now takes the middle of five.
 
 The new `build_adin1110_fifo.sh` ran once on nereus004; after a reboot `fifo_size` = 35668034 and dmesg says `FIFO_SIZE 0x2204042`.
 

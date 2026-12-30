@@ -30,7 +30,7 @@ LED1_PINMUX_MASK = 0x000E     # bits 3:1; 0 = LED_1
 LED_CNTRL = 0x8C82
 LED1_EN = 1 << 15
 LED1_FUNCTION_MASK = 0x1F00   # bits 12:8; 0 = LINKUP_TXRX_ACTIVITY
-TRIES = 10  # under full traffic the kernel's 1 Hz poll spoils up to two reads in a row (0037, 2026-12-29)
+TRIES = 10  # under full traffic the kernel's 1 Hz poll can spoil two reads in a row (0037, 2026-12-29)
 
 
 class MiiError(OSError):
