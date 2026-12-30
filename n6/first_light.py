@@ -40,7 +40,8 @@ def chip(sh):
         try:
             a = sh.on()
             for i in range(READS):
-                wrong += a.read(A.PHY_ID) != A.PHY_ID_ADIN2111
+                if a.read(A.PHY_ID) != A.PHY_ID_ADIN2111:
+                    raise A.AdinError("wrong ID at read %d" % i)  # perhaps no power: don't go on with the pins high
                 v = (i * 0x01234567) & 0xFFFFFFFF
                 a.write(0x37, v)  # MAC_SCRATCH_0
                 wrong += a.read(0x37) != v
