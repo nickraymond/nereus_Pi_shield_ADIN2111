@@ -95,7 +95,7 @@ th{background:var(--code-bg)}
   <h1>Mote → Pi Zero 2W shield</h1>
   <p class="sub">Turning a copy of the BM mote into <code>Nereus_Pi_Shield_Adin2111</code>. Claude Code owns schematic capture up to a design-review package; you own review, layout and bring-up. Filter by owner, tap any item for detail.</p>
   <div class="status">
-    <p><strong>Updated 2026-12-29 · Now: S12, board 0037 (T2 off) runs on nereus004: SPI, power monitor and the checks that need nothing fitted pass; 9.8 Mbit/s each way inside the chip. Cable, load and plug tests need someone at the bench.</strong></p>
+    <p><strong>Updated 2026-12-30 · Now: S13, the shield on the OpenMV N6: driver and first test written, waiting for board 0037 to be wired to an N6. S12: 0037 passed the overnight soak on the Pi; cable, load and plug tests need someone at the bench.</strong></p>
     <p><strong>Earlier, 2026-11-12: S10, the project is renamed Nereus_Pi_Shield_Adin2111 and sits at the repo root (branch sprint/10-repo-rename, draft PR 37; you waived QE for it so the files can go to Sofar)</strong> Names only: nets, parts, copper and silkscreen are unchanged; the board equals the freeze tag apart from hidden BOM fields and 143 sheet file names. The ADIN strap tables are checked against the datasheet: all four rows match, and the OPEN Alliance option you asked about is the "+ protection" row. Fresh schematic.pdf and a new board.pdf are in docs/design-review. State before (2026-11-11, PR 35): the board is fully routed under JLC's rules: 0 open connections, parity 0, and 3 DRC errors left on purpose (skew on Sofar's data pairs, waiting on Sofar). You froze the layout on 2026-11-11 (tag s9-layout-freeze, board of step 24). After the freeze: the cover sheet shows the board's top and bottom view (step 25), and the BOM review is done (docs/design-review/bom_review_2026-11.md): 51 of 53 lines are ready to order, and the parts you bought on 10/18 and 10/20 read "Complete" at JLC except U1. PR 35 carried all of it to main; QE's first round asked for changes (docs/design-review/qe/S9.md), all answered. You answered QE's questions the same evening: R38 stays 13.3 kΩ with a bench check, F1 stays for this unpotted build, the two old board files are gone, JP1 is a selector as built (DESIGN D52 to D55). QE approved in round 3 and PR 35 was merged to main the same evening. J1 is the 8.5 mm socket (your decision), so every part decision of the BOM is made. Open: U1 has not reached JLC (it stops the PCBA order), and the JLC export.</p>
     <p><strong>Rating:</strong> the mote's own, ~20 W absolute max = 890 mA per port inductor at 24 V; every power-path part stays as Sofar built it, except the payload load switch (D17). 50 W waits for a later spin, scoped with the motor (see Later). <strong>Potted:</strong> newly sourced parts can't be electrolytics or PPTCs; vetted Sofar parts stay as they are.</p>
     <p class="small">This page mirrors <code>docs/TRACKER.md</code>. Agents set <span class="repo">✓ in repo</span> with every PR. Your own ticks are saved in this browser only.</p>
@@ -355,6 +355,17 @@ const S = [
   ["LEDs, link budget, customer guide", `<p>Your list of 2026-12-26: D8 checked dark at first power and lit with the Pi, D9 / D10 each blink for their own port; stage 11 measures speed per port and cable length; bringup/GETTING_STARTED.md walks a customer through every test. PR #51 merged 2026-12-26; not run on a board yet.</p>`, null, 1],
   ["Bench tests on the Mac", `<p>Your message of 2026-12-26: all 119 bench and app tests run on the Mac in 17 s (bringup/bench/tests/run_all.sh). The guard code is unchanged. On Linux (4 cores) 119 of 119 passed too, 14-15 s, 4 runs in a row. PR #50.</p>`, null, 1],
   ["QE review and PR", `<p>PR #40 merged 2026-12-22 after QE approved in round 3.</p>`, null, 1]
+]},
+{ t:"S13 — The shield on the OpenMV N6", o:"agent", w:"Claude Code", c:"--prj",
+  intro:"Your ask of 2026-12-30: port the work to the N6 so the shield stacks onto your camera board. The Pi version stays the reference; stock N6 only. Code in n6/.",
+  items:[
+  ["Driver and first test written", `<p>MicroPython on the N6's stock firmware, nothing flashed. Passes on a simulated chip and against Sofar's own Bristlemouth software; never run on an N6 yet.</p>`],
+  ["First run on an N6", `<p>Board 0037 on nine jumper wires: chip, speed inside the chip, link and echo to the Spotter. Wiring in n6/README.md.</p>`],
+  ["Speed against the Pi", `<p>The Pi does 9.2 Mbit/s each way. The result decides whether the driver has to move to C.</p>`],
+  ["Rest of the shield", `<p>Power monitor, ADC, motor, payload switch.</p>`],
+  ["Sofar's Bristlemouth stack on the N6", `<p>Pub/sub and the camera's messages.</p>`],
+  ["Camera and bus together, then sleep", `<p>Send while capturing; ADIN2111 off and the N6 in deep sleep between runs.</p>`],
+  ["Adapter board", `<p>Once the pin map is proven; draft schematic rev 0.4.</p>`]
 ]},
 { t:"Questions for Sofar", o:"nick", w:"You", c:"--prj",
   intro:"Open with Sofar: Q13 only. You said on 2026-11-12 that all the others are resolved (their answers are not yet written into docs/SOFAR_QUESTIONS.md). Q3 was answered from the datasheet; Q1, Q4 and Q5 are deferred with the 50 W spin.",
