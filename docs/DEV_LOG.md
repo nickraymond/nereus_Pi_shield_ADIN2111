@@ -28,8 +28,10 @@ what broke, what's next.*
 status, open items and the way back at the top of TRACKER S12; tag `pi-bringup-2027-01-01`; README leads a developer to the guide. The port to another
 host board (PR 59, 2026-12-30) is out of this repo on Nick's word and goes on in a separate one; no Pi code used it.
 Checked in the cloud, no hardware: 151 of 151 bench and app tests, the simulated run of stages 0-5, `bm/build.sh`, 31 of 31 in
-`veth_chain_test.sh`, and the device-tree overlay compiles.
-**Broke/surprised us:** the guide never said to install git, which Raspberry Pi OS Lite may not have.
+`veth_chain_test.sh`. The install ran on a clean Raspberry Pi OS Lite image (2026-12-24, arm64) under emulation, with the kernel name and the Pi's serial
+number supplied by hand: `setup_host.sh` twice (the second changes nothing), `build_adin_modules.sh`, the `fifo_size` driver
+and `bm/build.sh` all build.
+**Broke/surprised us:** the guide never said to install git, which Raspberry Pi OS Lite doesn't have, nor cmake for `bm/`. QE: `bm/README.md` built in `/tmp`, too small on the Pi.
 **Next:** nothing planned. To resume: TRACKER S12, "Outstanding".
 
 ## 2026-12-30 — Sprint S12 — 0037 passes 20 power cycles and the overnight soak; customer guide corrected

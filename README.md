@@ -23,7 +23,8 @@ Full list, and how to return to this point: `docs/TRACKER.md`, sprint S12.
 ## Test a board on your own Pi
 
 Follow [bringup/GETTING_STARTED.md](bringup/GETTING_STARTED.md): Pi set-up, one command per test, and what a good board shows. **Measure the
-board before its first power, as test 0 says.** The guide has been followed on a Pi that was already set up, not yet on a freshly flashed card.
+board before its first power, as test 0 says.** The guide has been followed on a Pi that was already set up. Its install steps also ran on a clean Raspberry Pi OS Lite image (2026-12-24) under emulation, not yet on a
+freshly flashed card with a shield.
 
 To try the test app without a board, on any computer with Python 3:
 

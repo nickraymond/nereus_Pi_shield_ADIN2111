@@ -817,12 +817,12 @@ main once the order is placed. Branch `2026-12-04`. Board `067d1f9` stays frozen
 **Stopping point, 2027-01-01.** Nick is moving on to other hardware; the Pi work stops here with nothing half-finished in code.
 
 *Go back to it:* tag `pi-bringup-2027-01-01`. `git checkout pi-bringup-2027-01-01` to look or run,
-`git switch -c <branch> pi-bringup-2027-01-01` to work on from there. The code that board 0037 last ran is the same apart from wording,
-board-number checks in `shieldtest` and the probe page (compare with `git diff a1348c8 pi-bringup-2027-01-01 -- bm bringup`).
+`git switch -c <branch> pi-bringup-2027-01-01` to work on from there. Which commit board 0037 last ran is not recorded; since its last results were
+merged (`a1348c8`, 2026-12-30) only guides, comments and the probe page's import changed: `git diff a1348c8 pi-bringup-2027-01-01 -- bm bringup`.
 
 *Done on hardware* (board 0037, Pi Zero 2 W, BM1 only; numbers in `docs/design-review/bringup_0037.md` and `bristlemouth_0037.md`):
 rails, Pi boots from the shield, ADIN2111 over SPI, power monitor read-out, both port LEDs, Bristlemouth to a Spotter at 9.2 Mbit/s each way on
-20 m of cable, 20 of 20 power cycles, 460 min soak, clean shutdown before the bus is cut, one-command unattended run.
+20 m of cable, 20 of 20 power cycles, a soak of four runs of 115 min, clean shutdown before the bus is cut, one-command unattended run.
 ADC, motor driver and payload switch pass with nothing connected; their load checks are open.
 
 *Outstanding, needs someone at the bench:*
@@ -831,12 +831,14 @@ ADC, motor driver and payload switch pass with nothing connected; their load che
 3. Stages 7, 8 and 11 (Ethernet to a second board, 30 m cable, link budget): need a second working board. A cable longer than 20 m
 4. The customer guide from a freshly flashed SD card, by someone new to it
 5. Detailed run on unit 1, then 3 clean boards, then the rest (plan of 2026-12-20)
+6. Two proofs of the Spotter power cutoff (`bringup/bench/README.md`): it still cuts with the Pi hung, and `restore` ends with the Pi shut down.
 
 *Outstanding, software:* stages 9 and 10 are stubs; one flat-out port can starve the other; numbered pieces for files to the Spotter's SD card;
 the silent Spotter console after a reboot of nereus000; the kernel modules must be rebuilt by hand after a kernel update.
 
 *Can a developer install this on their own Pi and run the bring-up?* The steps exist (`bringup/GETTING_STARTED.md`) and worked from a fresh clone on
-nereus004, which was already set up. What is missing is item 4 above, and a board that isn't shorted (item 1). Without a board,
+nereus004, which was already set up. On 2027-01-01 the install also ran on a clean Raspberry Pi OS Lite image (2026-12-24, kernel 6.18.65) under emulation:
+packages, overlay, config.txt and both drivers build. Emulation has no reboot, SPI or shield, so that the drivers load is not shown there. What is missing is item 4 above, and a board that isn't shorted (item 1). Without a board,
 the simulated run needs only Python. The repo has no LICENSE file, so it doesn't say what others may do with the code (Nick's call).
 
 *Nick, 2026-12-17: code ready before the boards land; Pi Zero 2 W host; a sequential test an agent can run on the bench,
