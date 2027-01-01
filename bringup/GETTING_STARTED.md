@@ -32,8 +32,12 @@ limit low: 100 mA for the first power without a Pi, 400 mA with the Pi, 600 mA w
 
 ## Set up the host Pi (once)
 
-1. Flash Raspberry Pi OS Lite (64-bit) with Wi-Fi and SSH on, and the hostname `shieldhost`. Clone this repository
-   on the Pi.
+1. Flash Raspberry Pi OS Lite (64-bit) with Wi-Fi and SSH on, and the hostname `shieldhost`. Then on the Pi:
+   ```bash
+   sudo apt-get update && sudo apt-get install -y git
+   git clone --depth 1 https://github.com/nickraymond/nereus_Pi_shield_ADIN2111.git
+   cd nereus_Pi_shield_ADIN2111
+   ```
 2. `sudo bringup/pi/setup_host.sh`. This installs packages, builds the device-tree overlay, and adds the
    lines in `pi/config.txt.snippet` to `config.txt` after asking. Then reboot.
 3. If step 2 reports a missing ADIN module: `sudo bringup/pi/build_adin_modules.sh`, then reboot.
