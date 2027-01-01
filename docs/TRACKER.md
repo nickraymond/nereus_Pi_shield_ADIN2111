@@ -1,7 +1,7 @@
 # TRACKER.md — Sprint Ladder & Rules
 
 *The agent entry point and the single source of truth for progress.*
-*Last updated: 2026-11-12 · Owner/gate: **Nick***
+*Last updated: 2027-01-01 · Owner/gate: **Nick***
 *Since 2026-11-12 (S10, DESIGN D57) the JLC board's project is `Nereus_Pi_Shield_Adin2111/` at the repo root. In the dated
 items below, `experiments/nick_raw_routing/`, `nick_raw_routing.*` and `BM_Mote_1_*` are its old names, and
 `nereus_Pi_shield_ADIN2111/` is the schematic-only project of S0–S6 (out of the tree; tag `archive/schematic-only-project`).*
@@ -813,7 +813,34 @@ main once the order is placed. Branch `2026-12-04`. Board `067d1f9` stays frozen
 
 ---
 
-### S12 — Bench bring-up code for the 20 JLC shields  `[~]`
+### S12 — Bench bring-up code for the 20 JLC shields  `[~]` (paused 2027-01-01)
+**Stopping point, 2027-01-01.** Nick is moving on to other hardware; the Pi work stops here with nothing half-finished in code.
+
+*Go back to it:* tag `pi-bringup-2027-01-01`. `git checkout pi-bringup-2027-01-01` to look or run,
+`git switch -c <branch> pi-bringup-2027-01-01` to work on from there. Which commit board 0037 last ran is not recorded; since its last results were
+merged (`a1348c8`, 2026-12-30) only guides, comments and the probe page's import changed: `git diff a1348c8 pi-bringup-2027-01-01 -- bm bringup`.
+
+*Done on hardware* (board 0037, Pi Zero 2 W, BM1 only; numbers in `docs/design-review/bringup_0037.md` and `bristlemouth_0037.md`):
+rails, Pi boots from the shield, ADIN2111 over SPI, power monitor read-out, both port LEDs, Bristlemouth to a Spotter at 9.2 Mbit/s each way on
+20 m of cable, 20 of 20 power cycles, a soak of four runs of 115 min, clean shutdown before the bus is cut, one-command unattended run.
+ADC, motor driver and payload switch pass with nothing connected; their load checks are open.
+
+*Outstanding, needs someone at the bench:*
+1. The other 19 boards: read low between TP22 and TP23, unpowered. Bridge under T2 pads 3-4 confirmed on 0037 only. Rework or JLC claim is Nick's call
+2. Board 0037: T2 back on, then everything on BM2; J1 pin 1; INA232 against a meter; BME280 on J3; J8 plug; 22 ohm on J7; 1 kohm on J5; `--overload`
+3. Stages 7, 8 and 11 (Ethernet to a second board, 30 m cable, link budget): need a second working board. A cable longer than 20 m
+4. The customer guide from a freshly flashed SD card, by someone new to it
+5. Detailed run on unit 1, then 3 clean boards, then the rest (plan of 2026-12-20)
+6. Two proofs of the Spotter power cutoff (`bringup/bench/README.md`): it still cuts with the Pi hung, and `restore` ends with the Pi shut down.
+
+*Outstanding, software:* stages 9 and 10 are stubs; one flat-out port can starve the other; numbered pieces for files to the Spotter's SD card;
+the silent Spotter console after a reboot of nereus000; the kernel modules must be rebuilt by hand after a kernel update.
+
+*Can a developer install this on their own Pi and run the bring-up?* The steps exist (`bringup/GETTING_STARTED.md`) and worked from a fresh clone on
+nereus004, which was already set up. On 2027-01-01 the install also ran on a clean Raspberry Pi OS Lite image (2026-12-24, kernel 6.18.65) under emulation:
+packages, overlay, config.txt and both drivers build. Emulation has no reboot, SPI or shield, so that the drivers load is not shown there. What is missing is item 4 above, and a board that isn't shorted (item 1). Without a board,
+the simulated run needs only Python. The repo has no LICENSE file, so it doesn't say what others may do with the code (Nick's call).
+
 *Nick, 2026-12-17: code ready before the boards land; Pi Zero 2 W host; a sequential test an agent can run on the bench,
 with logs and a results table; minimal external hardware. Plan doc: https://claude.ai/artifact/Yaewt9GDD5PRaENTVAQNJk. Branch `sprint/12-bringup`. No board edit.*
 - [x] Plan written, reviewed (17 findings folded in), Nick's answers of 2026-12-20 in (Spotter = bus host, NS-REF on a 2nd Pi Zero 2 W, detailed unit 1 then repeat after 3 clean boards, probe page in repo)
@@ -842,7 +869,6 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Lost Bristlemouth messages (up to 0.2 % at full speed): most of them are the ADIN2111's 4 kB receive buffer overflowing; driver option for 8 kB, `bringup/pi/build_adin1110_fifo.sh`: none lost to 7.9 Mbit/s (one 60 s run each), about 0.04 % at full speed, mostly not the buffer (`docs/design-review/bristlemouth_0037.md`)
 - [x] Vetting 0037 on Spotter power without hands (Nick 2026-12-29: "Ok keep testing while I'm away."): 20 of 20 power cycles; soak passed, four runs of 115 min at 9.22 Mbit/s, 0.044 % unanswered; customer guide followed, 4 gaps corrected
 - [ ] Customer guide: the first-time install on a freshly flashed card, and the steps that need hands
-- [ ] Next: the shield on the OpenMV N6 (Nick 2026-12-29: "Add it as the next thing to do once we pass the long soak test.")
 - [ ] SPOT-33507C's console can go silent after a reboot of nereus000 (seen once in three on 2026-12-23, firmware v2.16.11-3); cause unknown: the USB hub on nereus000 failed too, but only after the `reset` (`docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`); next time try the hub reset alone first, without `reset`. Recovery in `bringup/bench/README.md`
 - [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only
 - [x] Raw log lines of the 2026-12-23 proofs saved: `docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`
@@ -850,22 +876,6 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [ ] First power of board 1 (Nick, 2026-12-26): the supply went to its 100 mA limit and the voltage dropped; + to - beeped on both BM connectors, TP22 to TP23 did not. J9 / J10 polarity checked in the netlist, layout and silkscreen: right. Cause found 2026-12-28 (Nick): solder bridge under T2, pads 3-4, on 0037; T2 is off, rails good, BM1 is its only data port. Nick reads all 20 boards low between TP22 and TP23: the others stay unpowered
 - [x] Ohm check and cable polarity check before first power, in probe.html and GETTING_STARTED.md
 - [x] PR #40 merged 2026-12-22 (31bb9a7) on Nick's word, after QE round 3 APPROVED WITH NITS
-
----
-
-### S13 — The shield on the OpenMV N6  `[~]`
-*Nick, 2026-12-30: "In the near future I want to port this work over to the N6 so that I can stack the shield into of my camera board
-directly", then "Add it as the next thing to do once we pass the long soak test". The Pi version stays the reference. Stock N6 only, no change to it.
-Code in `n6/`. No board edit.*
-- [~] ADIN2111 driver in MicroPython for the N6's stock firmware, and a first test script; passes on a simulated chip and against
-      Sofar's bm_sbc over a virtual link. Never run on an N6 yet
-- [ ] First run on an N6 with board 0037 on nine jumper wires (`n6/README.md`): chip, speed inside the chip, link and echo to the Spotter
-- [ ] Same benchmark as the Pi (9.2 Mbit/s each way, up to 0.05 % unanswered): decide from the result whether the driver has to move to C
-- [ ] Rest of the shield: INA232, ADS1115, motor, payload switch
-- [ ] Sofar's bm_core on the N6: pub/sub and the camera's messages
-- [ ] Camera and bus at the same time
-- [ ] Sleep: ADIN2111 off, N6 deep sleep and wake
-- [ ] Adapter board, once the pin map is proven (project files `n6_adapter/`, draft rev 0.4)
 
 ---
 

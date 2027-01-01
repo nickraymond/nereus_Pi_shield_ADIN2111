@@ -8,10 +8,38 @@ max, 890 mA per port inductor at 24 V; 50 W in a later revision). Potted.
 Claude Code does the schematic capture, up to a design-review package. Nick
 reviews, lays out, routes and brings up the board.
 
+## Status (2027-01-01)
+
+The Pi bring-up is paused at a stopping point, tag `pi-bringup-2027-01-01`. One board (0037) has been run, on its BM1 port.
+
+| | |
+| --- | --- |
+| Works on board 0037 | Pi powered from the shield, ADIN2111 over SPI, port LEDs, Bristlemouth to a Spotter at 9.2 Mbit/s each way over 20 m, overnight soak |
+| Passes with nothing connected, load checks open | ADC, motor driver, payload switch |
+| Not tested | BM2 data, Qwiic sensor, Ethernet between two boards, cables over 20 m, the other 19 boards (held back: low resistance on the 24 V rail) |
+
+Full list, and how to return to this point: `docs/TRACKER.md`, sprint S12.
+
+## Test a board on your own Pi
+
+Follow [bringup/GETTING_STARTED.md](bringup/GETTING_STARTED.md): Pi set-up, one command per test, and what a good board shows. **Measure the
+board before its first power, as test 0 says.** The guide has been followed on a Pi that was already set up. Its install steps also ran on a clean Raspberry Pi OS Lite image (2026-12-24) under emulation, not yet on a
+freshly flashed card with a shield.
+
+To try the test app without a board, on any computer with Python 3:
+
+```bash
+cd bringup && python3 -m shieldtest run --board 0037 --sim --auto-answer --from 0 --to 5
+```
+
+Bristlemouth on the Pi: [bm/README.md](bm/README.md).
+
 ## Folders
 
 ```
 Nereus_Pi_Shield_Adin2111/   live KiCad 10 project, the board ordered at JLC — open Nereus_Pi_Shield_Adin2111.kicad_pro
+bringup/                     board tests: customer guide, test app, Pi set-up, unattended bench runs
+bm/                          Bristlemouth on the Pi over the ADIN2111
 docs/                        spec, tracker, design log, power-path study
 docs/JLC_ORDER_2026-12-04.md first build at JLC: PCB/PCBA settings, stackup, inventory parts, rotations
 docs/design-review/          ERC, netlist, PDF and the review package

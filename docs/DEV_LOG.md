@@ -19,18 +19,20 @@ what broke, what's next.*
 
 ---
 
-## 2026-12-30 — Sprint S13 — Driver and first test for the OpenMV N6, before any hardware
+## 2027-01-01 — Sprint S12 — Pi bring-up paused at a tagged stopping point
 
-**Branch:** `sprint/13-n6-port`
-**Files touched:** new `n6/`; TRACKER, checklist, this log
+**Branch:** `sprint/12-pi-stopping-point`
+**Files touched:** README, `bringup/GETTING_STARTED.md`, TRACKER, checklist, this log; a camera-board port removed
 **ERC:** n/a  ·  **Net diff:** n/a
-**Done:** ADIN2111 driver in MicroPython (generic SPI with CRC, 8 kB receive buffers), safe power order, Bristlemouth heartbeats and echo, speed
-test, wiring picture. 16 tests on a simulated chip under CPython and MicroPython; the whole first test passes against Sofar's bm_sbc.
-**Broke/surprised us:** in this SPI mode the frames themselves carry no CRC, only the register accesses, so Python does little work per byte and
-stock firmware may be fast enough. Not measured yet.
-QE: with the N6 on USB, a bus that goes off mid-run left CS and RST high into the dead chip, and the test would still have passed, because an
-unpowered chip reads as zeros and zeros carry a valid CRC. Now checked every 250 ms, and the run instructions hold the bus on first.
-**Next:** first run on an N6 with 0037 on jumper wires.
+**Done (Nick: "The code has a clean ending place for where we stopped, log this so we can roll back to the pi development as needed"):**
+status, open items and the way back at the top of TRACKER S12; tag `pi-bringup-2027-01-01`; README leads a developer to the guide. The port to another
+host board (PR 59, 2026-12-30) is out of this repo on Nick's word and goes on in a separate one; no Pi code used it.
+Checked in the cloud, no hardware: 151 of 151 bench and app tests, the simulated run of stages 0-5, `bm/build.sh`, 31 of 31 in
+`veth_chain_test.sh`. The install ran on a clean Raspberry Pi OS Lite image (2026-12-24, arm64) under emulation, with the kernel name and the Pi's serial
+number supplied by hand: `setup_host.sh` twice (the second changes nothing), `build_adin_modules.sh`, the `fifo_size` driver
+and `bm/build.sh` all build.
+**Broke/surprised us:** the guide never said to install git, which Raspberry Pi OS Lite doesn't have, nor cmake for `bm/`. QE: `bm/README.md` built in `/tmp`, too small on the Pi.
+**Next:** nothing planned. To resume: TRACKER S12, "Outstanding".
 
 ## 2026-12-30 — Sprint S12 — 0037 passes 20 power cycles and the overnight soak; customer guide corrected
 
@@ -40,7 +42,7 @@ unpowered chip reads as zeros and zeros carry a valid CRC. Now checked every 250
 **Done:** results in bristlemouth_0037.md. shieldtest and probe.html take the four digits on a board's label. The guard counts only this
 bridge's current when it waits for the Pi to be off.
 **Broke/surprised us:** the kernel's PHY poll spoils up to two register reads in a row under full traffic; that ended the first soak after 73 minutes.
-**Next:** the shield on the OpenMV N6.
+**Next:** a longer cable and the steps that need hands.
 
 ## 2026-12-29 — Sprint S12 — Vetting 0037 on Spotter power without hands
 

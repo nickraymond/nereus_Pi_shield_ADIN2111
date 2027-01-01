@@ -28,9 +28,10 @@ Nothing here is pushed upstream. `build.sh` fetches bm_sbc at a pinned commit an
 ## Run on the Pi
 
 ```
-bm/build.sh                                   # needs cmake >= 3.29 (pip install --user cmake on bookworm)
+sudo apt-get install -y cmake                 # 3.29 or later; on bookworm: pip install --user cmake
+bm/build.sh ~/bm_sbc_build                    # not in /tmp: too small on a Zero 2 W
 ARGS=$(sudo bm/adin_ifaces.sh)                # e.g. --adin eth0,eth1
-sudo /tmp/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode --node-id $(bm/node_id.py) $ARGS --log-stdout
+sudo ~/bm_sbc_build/bm_sbc/build/all/bm_sbc_multinode --node-id $(bm/node_id.py) $ARGS --log-stdout
 ```
 
 Root (or CAP_NET_RAW) is needed for the raw sockets. Kernel IPv6 must stay off on the two ports, or Linux
