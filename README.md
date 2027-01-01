@@ -54,16 +54,25 @@ Main holds this board and its production files only (Nick, 2026-12-04). The mote
 ## License
 
 [Creative Commons Attribution-NoDerivatives 4.0 International](LICENSE) (CC BY-ND 4.0), the license of the Bristlemouth mote board this
-shield is based on, as cited on the schematic's cover sheet. You may use and share this repository unchanged, with credit; you may change it for your own use but not share
-the changed version.
+shield is based on, as cited on the schematic's cover sheet. In short: you may share this repository unchanged, also commercially, with
+credit, a link to the license and the notices kept. You may change it for your own use, but not share the changed version. The `LICENSE` text decides.
 
-Credit: "Nereus Pi Shield ADIN2111 by Nick Buemond, derived from the Sofar Bristlemouth mote 000639-AB".
+Credit: "Nereus Pi Shield ADIN2111 by Nick Buemond, derived from the Sofar Bristlemouth mote 000639-AB, CC BY-ND 4.0".
 
-Not covered:
-- The Bristlemouth name and logo: trademarks of Sofar Ocean Technologies, Inc.
-- Work of others, which keeps its own terms: `bringup/pi/patches/` changes the Linux adin1110 driver (GPL-2.0 or BSD-2-Clause, and the patch
-  is offered under the same); `bm/patches/` changes Sofar's bm_sbc and bm_core; some KiCad symbols and footprints come from part makers and
-  Ultra Librarian.
+It covers only what Nick Buemond has the right to license, on main from the commit that added it. The board is a changed version of Sofar's
+mote. The mote design stays Sofar's, and Sofar's permission to share this version is not on record here yet (`docs/SOFAR_QUESTIONS.md`, Q8).
+
+Trademarks and the work of others keep their own terms, including:
+
+- the Bristlemouth name and logo (trademarks of Sofar Ocean Technologies, Inc.) and the Creative Commons logo;
+- Sofar's symbols and footprints: `BM_Mote_000639-AB-altium-import.kicad_sym` and `mote.pretty/`;
+- KiCad's stock symbols, footprints and 3D models (CC BY-SA 4.0 with KiCad's exception for designs that use them);
+- part makers' and library sites' files inside the KiCad project and its STEP model: 3D models, a Taiyo Yuden SPICE model, Ultra Librarian
+  symbols, the TPS62840 symbol;
+- `urchin.kicad_sym` and `urchin.pretty/`, from the UrchinCam project;
+- `bringup/pi/patches/`, a change to the Linux adin1110 driver: GPL-2.0 or BSD-2-Clause, like the driver;
+- `bm/patches/`, changes to Sofar's bm_sbc and bm_core: no license file was found in either on 2027-01-01;
+- the reference designs in the archive tags.
 
 ## Working on it
 
