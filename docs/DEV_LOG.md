@@ -19,6 +19,16 @@ what broke, what's next.*
 
 ---
 
+## 2027-01-01 — Sprint S12 — License file, the mote's CC BY-ND 4.0
+
+**Branch:** `sprint/12-license`
+**Files touched:** new `LICENSE`; README, TRACKER, checklist, this log
+**ERC:** n/a  ·  **Net diff:** n/a
+**Done:** `LICENSE` on Nick's word, the license the schematic's cover cites; README says what it covers and what keeps its own terms.
+**Broke/surprised us:** no published source of the mote's license found besides the notice copied from Sofar's files. A forum user asked Sofar on 2026-08-25
+for a more open one (bristlemouth.discourse.group topic 589); the one reply (2026-09-02) says it may be updated. Sofar's firmware (bm_protocol) is Apache-2.0.
+**Next:** Sofar's answer to Q8 on record.
+
 ## 2027-01-01 — Sprint S12 — Pi bring-up paused at a tagged stopping point
 
 **Branch:** `sprint/12-pi-stopping-point`

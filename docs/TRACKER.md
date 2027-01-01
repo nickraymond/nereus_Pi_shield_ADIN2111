@@ -767,7 +767,7 @@ outline or silkscreen changed. Evidence: `~/NereusData/nereus_Pi_shield_ADIN2111
 - [x] Licence decided (Nick, rename session's chat, 2026-11-12, as typed): "I am keeping and inheriting the sale lisence as Sofar"
       (the same licence as Sofar's). The cover keeps Sofar's CC BY-ND 4.0 notice, the attribution and the logo word
       for word, as S10 left them; no file changed for this. Q8 stays on the list for Sofar as a request to confirm.
-      The GitHub repository is public and has no LICENSE file
+      The GitHub repository is public (LICENSE file added 2027-01-01, S12)
 - [x] Pushed on Nick's word (rename session's chat, 2026-11-12: "The Push onpen draft PR - this is the last step now I am
       sending to Sofar"): branch, tags `s9-layout-freeze` and `archive/schematic-only-project`, **draft PR 37**
       (https://github.com/nickraymond/nereus_Pi_shield_ADIN2111/pull/37)
@@ -839,7 +839,7 @@ the silent Spotter console after a reboot of nereus000; the kernel modules must 
 *Can a developer install this on their own Pi and run the bring-up?* The steps exist (`bringup/GETTING_STARTED.md`) and worked from a fresh clone on
 nereus004, which was already set up. On 2027-01-01 the install also ran on a clean Raspberry Pi OS Lite image (2026-12-24, kernel 6.18.65) under emulation:
 packages, overlay, config.txt and both drivers build. Emulation has no reboot, SPI or shield, so that the drivers load is not shown there. What is missing is item 4 above, and a board that isn't shorted (item 1). Without a board,
-the simulated run needs only Python. The repo has no LICENSE file, so it doesn't say what others may do with the code (Nick's call).
+the simulated run needs only Python. License: see the item below.
 
 *Nick, 2026-12-17: code ready before the boards land; Pi Zero 2 W host; a sequential test an agent can run on the bench,
 with logs and a results table; minimal external hardware. Plan doc: https://claude.ai/artifact/Yaewt9GDD5PRaENTVAQNJk. Branch `sprint/12-bringup`. No board edit.*
@@ -868,6 +868,10 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [~] One command for a whole unattended run (Nick 2026-12-23: "I'd rather you try than wait for me and not work on code"): `bringup/bench/run_board.py`, bus on → stages 1–5 → results → bus off; refuses a board without a bench first power; 24 tests with stand-ins for the Spotter and SSH; PR #46 merged 2026-12-23 (`1dfe1c5`); board 0037 passed stages 1-5 on Spotter power 2026-12-29 (`--bare --power-bm1`)
 - [x] Lost Bristlemouth messages (up to 0.2 % at full speed): most of them are the ADIN2111's 4 kB receive buffer overflowing; driver option for 8 kB, `bringup/pi/build_adin1110_fifo.sh`: none lost to 7.9 Mbit/s (one 60 s run each), about 0.04 % at full speed, mostly not the buffer (`docs/design-review/bristlemouth_0037.md`)
 - [x] Vetting 0037 on Spotter power without hands (Nick 2026-12-29: "Ok keep testing while I'm away."): 20 of 20 power cycles; soak passed, four runs of 115 min at 9.22 Mbit/s, 0.044 % unanswered; customer guide followed, 4 gaps corrected
+- [x] License file (Nick 2027-01-01: "The repo needs to have the same license as the BM mote board which is cited in the drawing of the schematic."):
+      `LICENSE` = CC BY-ND 4.0, text from the SPDX license list; scope and exceptions in README
+- [ ] Sofar's permission to share this changed mote design publicly: CC BY-ND 4.0 section 2(a)(1)(B) doesn't give it. SOFAR_QUESTIONS Q8 is marked
+      resolved on Nick's word, but the answer is not recorded. Nick to add who answered, when and what
 - [ ] Customer guide: the first-time install on a freshly flashed card, and the steps that need hands
 - [ ] SPOT-33507C's console can go silent after a reboot of nereus000 (seen once in three on 2026-12-23, firmware v2.16.11-3); cause unknown: the USB hub on nereus000 failed too, but only after the `reset` (`docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`); next time try the hub reset alone first, without `reset`. Recovery in `bringup/bench/README.md`
 - [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only

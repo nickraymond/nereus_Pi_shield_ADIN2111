@@ -3,7 +3,7 @@
 *Questions about the Sofar mote design that only Sofar can answer. Nick sends
 them; record the answer, date and who answered, then move the fact into
 SPEC.md or POWER_PATH.md with "Sofar, <name>, <date>" as its source.*
-*Last updated: 2026-11-12*
+*Last updated: 2027-01-01*
 
 State key: `[ ]` not sent · `[>]` sent, waiting · `[x]` answered · `[-]` deferred (don't send yet)
 
@@ -12,6 +12,7 @@ State key: `[ ]` not sent · `[>]` sent, waiting · `[x]` answered · `[-]` defe
 | # | State | Question | Why we're asking | Answer (who, date) |
 |---|---|---|---|---|
 | Q13 | [ ] | The BM data pairs between U1 and T1 / T2 on 000639-AB are not length-matched: BM1_DATA_N 8.01 mm vs BM1_DATA_P 9.47 mm (1.46 mm apart), BM2_DATA_N 21.30 mm vs BM2_DATA_P 18.25 mm (3.05 mm apart); each net has two vias and runs on the top layer and Internal 1. Is that deliberate, or the result of the space available? Is there a skew limit to hold if these lines are ever re-routed? | We copied this copper 1:1 (pads, 71 track and via items and the positions of U1, T1, T2 compared with the mote file, 2026-11-10) and keep it as drawn. The board's own rule asks for 0.5 mm, which the mote does not meet either. Noted on the PoDL sheet beside T1 | |
+| Q14 | [ ] | bm_sbc and bm_core on GitHub have no license file that we found (main and develop, 2027-01-01); bm_protocol is Apache-2.0. Which license applies to them, and may we publish our patches to them? | `bm/patches/` in this public repo changes both. Nick to send | |
 
 ## Resolved or answered
 
