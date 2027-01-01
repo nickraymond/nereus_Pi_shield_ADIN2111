@@ -60,7 +60,7 @@ credit, a link to the license and the notices kept. You may change it for your o
 Credit: "Nereus Pi Shield ADIN2111 by Nick Buemond, derived from the Sofar Bristlemouth mote 000639-AB, CC BY-ND 4.0".
 
 It covers only what Nick Buemond has the right to license, on main from the commit that added it. The board is a changed version of Sofar's
-mote. The mote design stays Sofar's, and Sofar's permission to share this version is not on record here yet (`docs/SOFAR_QUESTIONS.md`, Q8).
+mote. The mote design stays Sofar's. Sofar's CTO agreed to sharing this version, as Nick Buemond reported on 2027-01-01 (`docs/SOFAR_QUESTIONS.md`, Q8).
 
 Trademarks and the work of others keep their own terms, including:
 
