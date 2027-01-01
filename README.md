@@ -51,6 +51,20 @@ Main holds this board and its production files only (Nick, 2026-12-04). The mote
 `Archive/`, `experiments/`, `Outlines/` and the project's `history/` and `layout_ref/` are in git history: tag
 `archive/main-before-slim-2026-12-04`.
 
+## License
+
+[Creative Commons Attribution-NoDerivatives 4.0 International](LICENSE) (CC BY-ND 4.0), the license of the Bristlemouth mote board this
+shield is based on, as cited on the schematic's cover sheet. You may use and share this repository unchanged, with credit; you may change it for your own use but not share
+the changed version.
+
+Credit: "Nereus Pi Shield ADIN2111 by Nick Buemond, derived from the Sofar Bristlemouth mote 000639-AB".
+
+Not covered:
+- The Bristlemouth name and logo: trademarks of Sofar Ocean Technologies, Inc.
+- Work of others, which keeps its own terms: `bringup/pi/patches/` changes the Linux adin1110 driver (GPL-2.0 or BSD-2-Clause, and the patch
+  is offered under the same); `bm/patches/` changes Sofar's bm_sbc and bm_core; some KiCad symbols and footprints come from part makers and
+  Ultra Librarian.
+
 ## Working on it
 
 - Agents: start with `CLAUDE.md`, then `/agent-entry`.
