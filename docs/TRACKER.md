@@ -870,8 +870,8 @@ with logs and a results table; minimal external hardware. Plan doc: https://clau
 - [x] Vetting 0037 on Spotter power without hands (Nick 2026-12-29: "Ok keep testing while I'm away."): 20 of 20 power cycles; soak passed, four runs of 115 min at 9.22 Mbit/s, 0.044 % unanswered; customer guide followed, 4 gaps corrected
 - [x] License file (Nick 2027-01-01: "The repo needs to have the same license as the BM mote board which is cited in the drawing of the schematic."):
       `LICENSE` = CC BY-ND 4.0, text from the SPDX license list; scope and exceptions in README
-- [ ] Sofar's permission to share this changed mote design publicly: CC BY-ND 4.0 section 2(a)(1)(B) doesn't give it. SOFAR_QUESTIONS Q8 is marked
-      resolved on Nick's word, but the answer is not recorded. Nick to add who answered, when and what
+- [x] Sofar's permission to share this changed mote design publicly, which CC BY-ND 4.0 section 2(a)(1)(B) doesn't give: Nick, 2027-01-01: "CTO at Sofar
+      said yes." (SOFAR_QUESTIONS Q8; name, date and wording not recorded)
 - [ ] Customer guide: the first-time install on a freshly flashed card, and the steps that need hands
 - [ ] SPOT-33507C's console can go silent after a reboot of nereus000 (seen once in three on 2026-12-23, firmware v2.16.11-3); cause unknown: the USB hub on nereus000 failed too, but only after the `reset` (`docs/design-review/qe/S12_bus_cutoff_raw_20261223.txt`); next time try the hub reset alone first, without `reset`. Recovery in `bringup/bench/README.md`
 - [x] The guard sends its cut even when the console prints nothing (QE PR #47); simulated Spotter only

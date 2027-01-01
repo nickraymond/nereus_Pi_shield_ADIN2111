@@ -27,7 +27,8 @@ what broke, what's next.*
 **Done:** `LICENSE` on Nick's word, the license the schematic's cover cites; README says what it covers and what keeps its own terms.
 **Broke/surprised us:** no published source of the mote's license found besides the notice copied from Sofar's files. A forum user asked Sofar on 2026-08-25
 for a more open one (bristlemouth.discourse.group topic 589); the one reply (2026-09-02) says it may be updated. Sofar's firmware (bm_protocol) is Apache-2.0.
-**Next:** Sofar's answer to Q8 on record.
+**Later the same day:** Q8 on record, Nick: "CTO at Sofar said yes." (branch `sprint/12-sofar-permission`)
+**Next:** Q14 to Sofar.
 
 ## 2027-01-01 — Sprint S12 — Pi bring-up paused at a tagged stopping point
 
